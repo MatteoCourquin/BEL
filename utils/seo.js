@@ -80,10 +80,42 @@ export const organizationGraph = () => ({
 });
 
 // Project titles follow "Commune - Project name"; the prefix is the project location.
-const projectLocation = (title) => {
+export const projectCommune = (title) => {
   const [commune, ...rest] = title.split(' - ');
   return rest.length ? commune.trim() : undefined;
 };
+
+// One entry per commune, alphabetical, pointing to its most recent project (projects are sorted by date desc).
+export const projectCommunes = (projects) => {
+  const byCommune = new Map();
+  projects.forEach((project) => {
+    const commune = projectCommune(project.title);
+    if (commune && !byCommune.has(commune)) byCommune.set(commune, { name: commune, slug: project.slug, count: 0 });
+    if (commune) byCommune.get(commune).count += 1;
+  });
+  return [...byCommune.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+};
+
+const MAX_DESCRIPTION_LENGTH = 155;
+
+// Meta description: the project's own summary when it says more than its title, else a generic sentence.
+export const projectDescription = (project) => {
+  const summary = (project.shortdescription || '').replace(/\s+/g, ' ').trim();
+  const text = summary.length > 40
+    ? summary
+    : `${project.title} (${project.tags}) : réalisation de BEL, bureau d'études VRD dans le Morbihan.`;
+  return text.length > MAX_DESCRIPTION_LENGTH ? `${text.slice(0, MAX_DESCRIPTION_LENGTH - 1).trimEnd()}…` : text;
+};
+
+export const faqGraph = (faq) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+});
 
 const breadcrumb = (items) => ({
   '@type': 'BreadcrumbList',
@@ -97,7 +129,7 @@ const breadcrumb = (items) => ({
 
 export const projectGraph = (project) => {
   const path = projectPath(project.slug);
-  const location = projectLocation(project.title);
+  const location = projectCommune(project.title);
   const work = {
     '@type': 'CreativeWork',
     '@id': `${SITE_URL}${path}#project`,

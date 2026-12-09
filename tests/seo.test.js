@@ -4,14 +4,18 @@ import {
   SITE_URL,
   absoluteAssetUrl,
   cleanTitle,
+  faqGraph,
   organizationGraph,
   projectGraph,
   projectListGraph,
+  projectCommunes,
+  projectDescription,
   projectPath,
   projectSlugs,
   serializeJsonLd,
   sitemapXml,
 } from '../utils/seo.js';
+import { HOME_FAQ } from '../utils/content.js';
 
 const project = {
   title: 'Baden - Giratoire de Tourlarec',
@@ -87,4 +91,35 @@ test('sitemapXml escapes values and only writes lastmod when known', () => {
   const xml = sitemapXml([{ path: '/' }, { path: '/a&b', lastmod: '2024-01-01T00:00:00Z' }]);
   assert.match(xml, /<url><loc>https:\/\/www\.be-legavre\.com\/<\/loc><\/url>/);
   assert.match(xml, /<loc>https:\/\/www\.be-legavre\.com\/a&amp;b<\/loc><lastmod>2024-01-01T00:00:00Z<\/lastmod>/);
+});
+
+test('projectCommunes lists each commune once, alphabetically, with its latest project', () => {
+  const communes = projectCommunes([
+    { title: 'Sarzeau - Port', slug: 'sarzeau-port' },
+    { title: 'Baden - Giratoire', slug: 'baden-giratoire' },
+    { title: 'Baden - Voie cyclable', slug: 'baden-voiecyclable' },
+    { title: 'Projet sans commune', slug: 'projetsanscommune' },
+  ]);
+  assert.deepEqual(communes, [
+    { name: 'Baden', slug: 'baden-giratoire', count: 2 },
+    { name: 'Sarzeau', slug: 'sarzeau-port', count: 1 },
+  ]);
+});
+
+test('faqGraph maps questions and answers to a FAQPage', () => {
+  const graph = faqGraph([{ question: 'Q ?', answer: 'R.' }]);
+  assert.equal(graph['@type'], 'FAQPage');
+  assert.deepEqual(graph.mainEntity[0], { '@type': 'Question', name: 'Q ?', acceptedAnswer: { '@type': 'Answer', text: 'R.' } });
+});
+
+test('HOME_FAQ entries all have a question and an answer', () => {
+  assert.ok(HOME_FAQ.length >= 5);
+  HOME_FAQ.forEach(({ question, answer }) => assert.ok(question.endsWith('?') && answer.length > 40));
+});
+
+test('projectDescription prefers a meaningful summary and caps the length', () => {
+  const generic = projectDescription({ title: 'Baden - Tourlarec', tags: 'Programmes de voiries communales', shortdescription: 'Tourlarec' });
+  assert.equal(generic, 'Baden - Tourlarec (Programmes de voiries communales) : réalisation de BEL, bureau d\'études VRD dans le Morbihan.');
+  const long = projectDescription({ title: 'X', tags: 'Y', shortdescription: 'a '.repeat(200) });
+  assert.ok(long.length <= 155 && long.endsWith('…'));
 });
