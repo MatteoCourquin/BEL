@@ -36,7 +36,7 @@
           </NuxtLink>
         </div>
         <span
-          class="w-[5px] h-[5px] hidden md:block -translate-x-1/2 absolute bottom-0 bg-gold rounded-full dot-translate transition-all duration-300"
+          :class="['w-[5px] h-[5px] hidden md:block -translate-x-1/2 absolute bottom-0 bg-gold rounded-full dot-translate', isDotAnimated && 'transition-all duration-300']"
           :style="{
             left: dotPositionLeft + 'px',
             opacity: dotOpacity,
@@ -97,38 +97,53 @@ export default {
       isMenuOpen: false,
       dotPositionLeft: 0,
       dotOpacity: 0,
+      isDotAnimated: false,
     };
-  },
-  watch: {
-    $route() {
-      this.setActiveLink();
-    },
   },
   methods: {
     toggleMenu() {
       this.isMenuOpen = !this.isMenuOpen;
     },
-    setActiveLink() {
-      let link = this.$route.name;
-      this.dotOpacity = '1';
+    setActiveLink(route = this.$route) {
+      let link = String(route.name ?? '');
       if (link.startsWith('realisation')) {
         link = 'realisations';
       }
-      if (this.$refs[link] && this.$refs[link].$el) {
-        const linkRect = this.$refs[link].$el.getBoundingClientRect();
-        const parentRect = this.$refs.wrapperHeader.getBoundingClientRect();
-        if (link === 'index' || link === 'contact') {
-          this.dotOpacity = '0';
-        }
-        this.dotPositionLeft =
-          linkRect.right - linkRect.width / 2 - parentRect.left;
-      } else {
+      const linkElement = this.$refs[link]?.$el;
+      if (!linkElement || link === 'index' || link === 'contact') {
         this.dotOpacity = '0';
+        return;
       }
+      const linkRect = linkElement.getBoundingClientRect();
+      const parentRect = this.$refs.wrapperHeader.getBoundingClientRect();
+      this.dotOpacity = '1';
+      this.dotPositionLeft = linkRect.left + linkRect.width / 2 - parentRect.left;
+    },
+    onResize() {
+      this.setActiveLink();
     },
   },
   mounted() {
-    this.setActiveLink(useRoute().name);
+    // Move the dot when navigation starts, not once the next page has loaded.
+    this.removeBeforeEach = this.$router.beforeEach((to) => {
+      this.setActiveLink(to);
+    });
+    this.removeAfterEach = this.$router.afterEach((to, from, failure) => {
+      if (failure) this.setActiveLink();
+    });
+    window.addEventListener('resize', this.onResize);
+    // Link widths change once the web font is loaded.
+    document.fonts?.ready.then(() => this.setActiveLink());
+    this.setActiveLink();
+    // Place the dot without sliding in from the left on first paint, then animate later moves.
+    requestAnimationFrame(() => {
+      this.isDotAnimated = true;
+    });
+  },
+  beforeUnmount() {
+    this.removeBeforeEach?.();
+    this.removeAfterEach?.();
+    window.removeEventListener('resize', this.onResize);
   },
 };
 </script>
