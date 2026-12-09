@@ -77,7 +77,6 @@
       </address>
     </div>
   </section>
-  <!-- TODO before merge: replace every [À compléter] with facts validated by BEL. -->
   <section id="mentions-legales" class="max-w-default pb-y-default px-x-default mx-auto">
     <h2 class="h4 pb-6">Mentions légales et données personnelles</h2>
     <div class="flex flex-col gap-6 w-full lg:w-2/3 !text-sm">
@@ -101,7 +100,7 @@
         <h3 class="!text-lg font-inter-bold pb-2">Données personnelles</h3>
         <p>Les informations envoyées via le formulaire de contact (prénom, nom, e-mail, téléphone, message) servent
           uniquement à répondre à votre demande. Elles sont transmises par e-mail à BEL au moyen du service EmailJS et
-          ne sont ni cédées ni utilisées à des fins commerciales. Durée de conservation : [À compléter].</p>
+          ne sont ni cédées ni utilisées à des fins commerciales. Elles sont conservées 3 ans à compter de notre dernier échange, puis supprimées.</p>
         <p class="pt-2">Vous disposez d'un droit d'accès, de rectification, d'effacement et d'opposition sur vos données :
           écrivez à etudes@be-legavre.com. Vous pouvez aussi adresser une réclamation à la CNIL (www.cnil.fr).</p>
       </div>
