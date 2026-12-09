@@ -76,6 +76,9 @@ export default {
     const computedProject = computed(() =>
       projects.value.find((project) => project.slug === formatSlug(route.params.projet))
     );
+    if (!computedProject.value) {
+      throw createError({ statusCode: 404, statusMessage: 'Réalisation introuvable', fatal: true });
+    }
     const title = computed(() => computedProject.value && `${computedProject.value.title} • BEL Bureau d'Études Legavre`);
 
     usePageSeo({
