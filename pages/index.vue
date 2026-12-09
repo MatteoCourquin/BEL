@@ -19,23 +19,38 @@
     </div>
   </section>
   <Section variant="heading3" title="Domaines d'intervention">
-    <ul class="px-x-default max-w-default mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+    <ol class="px-x-default max-w-default mx-auto border-t border-gray">
       <li v-for="(service, index) in services" :key="index"
-        class="flex flex-col border border-gray hover:border-gold transition-colors duration-300 rounded-medium p-8">
-        <div class="w-10 h-10 flex items-center">
-          <ServiceIcon :name="service.icon" />
+        class="grid grid-cols-1 lg:grid-cols-[96px_minmax(0,1fr)_512px] gap-6 lg:gap-12 py-10 border-b border-gray">
+        <div class="flex lg:flex-col items-center lg:items-start gap-4">
+          <span class="font-michroma text-3xl text-gold tabular-nums">{{ String(index + 1).padStart(2, '0') }}</span>
+          <span class="w-8 h-8 flex items-center text-black" aria-hidden="true">
+            <ServiceIcon :name="service.icon" />
+          </span>
         </div>
-        <h3 class="!text-xl !leading-snug font-inter-bold pt-6 pb-3">{{ service.title }}</h3>
-        <p class="!text-sm pb-6">{{ service.description }}</p>
-        <ul v-if="projectsOf(service).length" class="flex flex-col gap-2 pb-6 border-t border-gray pt-4">
-          <li v-for="project in projectsOf(service)" :key="project.slug">
-            <NuxtLink :to="projectPath(project.slug)" class="!text-sm hover:text-gold transition-colors">{{ project.title }}</NuxtLink>
+        <div class="max-w-[560px]">
+          <h3 class="!text-2xl !leading-tight font-inter-bold pb-4">{{ service.title }}</h3>
+          <p class="pb-6">{{ service.description }}</p>
+          <NuxtLink :to="{ path: '/realisations', query: { tab: formatSlug(service.title) } }"
+            class="group inline-flex items-center gap-2 !text-gold !text-sm font-michroma lowercase">
+            Voir les réalisations
+            <span class="transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
+          </NuxtLink>
+        </div>
+        <ul v-if="projectsOf(service).length" class="flex gap-4 overflow-x-auto no-scrollbar lg:overflow-visible">
+          <li v-for="project in projectsOf(service)" :key="project.slug" class="w-40 shrink-0">
+            <NuxtLink :to="projectPath(project.slug)" class="group block">
+              <span class="block overflow-hidden rounded-small aspect-[4/3] bg-gray">
+                <img :src="'https:' + project.photos[0] + '?w=320&h=240&fit=fill&fm=webp&q=70'"
+                  :alt="'Illustration du projet ' + project.title" width="160" height="120" loading="lazy"
+                  class="w-full h-full object-cover grayscale outline outline-1 -outline-offset-1 outline-black/10 transition-[filter,transform] duration-300 ease-out group-hover:grayscale-0 group-hover:scale-[1.03]">
+              </span>
+              <span class="block pt-2 !text-xs leading-snug group-hover:text-gold transition-colors duration-200">{{ project.title }}</span>
+            </NuxtLink>
           </li>
         </ul>
-        <NuxtLink :to="{ path: '/realisations', query: { tab: formatSlug(service.title) } }"
-          class="mt-auto !text-gold !text-sm font-michroma lowercase hover:underline">Voir les réalisations →</NuxtLink>
       </li>
-    </ul>
+    </ol>
   </Section>
   <Section variant="heading3" title="BEL en chiffres">
     <dl class="px-x-default max-w-default mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
