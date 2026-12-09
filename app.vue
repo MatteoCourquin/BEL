@@ -57,13 +57,16 @@ const fetchProjects = async ($client) => {
   try {
     const res = await $client.getEntries({
       content_type: "projets",
-      order: "-fields.date"
+      order: PROJECT_ORDER,
+      limit: 1000
     });
 
     if (!res || !res.items) return [];
 
-    const formattedData = res.items.map((item) => ({
-      title: item.fields.name,
+    const slugs = projectSlugs(res.items.map((item) => item.fields.name));
+    const formattedData = res.items.map((item, index) => ({
+      title: cleanTitle(item.fields.name),
+      slug: slugs[index],
       date: item.fields.date,
       tags: item.fields.tags,
       shortdescription: formatShortDescription(item.fields.description.content),

@@ -74,7 +74,7 @@ export default {
     const route = useRoute();
     const projects = useProjects();
     const computedProject = computed(() =>
-      projects.value.find((project) => formatSlug(project.title) === formatSlug(route.params.projet))
+      projects.value.find((project) => project.slug === formatSlug(route.params.projet))
     );
     const title = computed(() => computedProject.value && `${computedProject.value.title} • BEL Bureau d'Études Legavre`);
 

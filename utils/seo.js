@@ -6,7 +6,23 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/ogimage.png`;
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
-export const projectPath = (title) => `/realisation/${formatSlug(title)}`;
+// Ties on date are broken by creation date so slug suffixes stay stable between requests.
+export const PROJECT_ORDER = '-fields.date,sys.createdAt';
+
+export const cleanTitle = (title) => title.replace(/\s+/g, ' ').trim();
+
+// Titles differing only by spaces share a slug: suffix later ones (-2, -3…) so every entry keeps its own URL.
+export const projectSlugs = (titles) => {
+  const counts = new Map();
+  return titles.map((title) => {
+    const base = formatSlug(title);
+    const count = (counts.get(base) ?? 0) + 1;
+    counts.set(base, count);
+    return count === 1 ? base : `${base}-${count}`;
+  });
+};
+
+export const projectPath = (slug) => `/realisation/${slug}`;
 
 // Contentful returns protocol-relative asset URLs ("//images.ctfassets.net/...").
 export const absoluteAssetUrl = (url) => (url.startsWith('//') ? `https:${url}` : url);
@@ -79,12 +95,12 @@ const breadcrumb = (items) => ({
 });
 
 export const projectGraph = (project) => {
-  const path = projectPath(project.title);
+  const path = projectPath(project.slug);
   const location = projectLocation(project.title);
   const work = {
     '@type': 'CreativeWork',
     '@id': `${SITE_URL}${path}#project`,
-    name: project.title.trim(),
+    name: project.title,
     url: `${SITE_URL}${path}`,
     dateCreated: project.date,
     image: project.photos.map(absoluteAssetUrl),
@@ -120,8 +136,8 @@ export const projectListGraph = (projects) => ({
       itemListElement: projects.map((project, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        url: `${SITE_URL}${projectPath(project.title)}`,
-        name: project.title.trim(),
+        url: `${SITE_URL}${projectPath(project.slug)}`,
+        name: project.title,
       })),
     },
   ],
@@ -132,8 +148,6 @@ const escapeXml = (value) =>
 
 export const sitemapXml = (entries) => {
   const urls = entries
-    // Contentful can hold two entries with the same title (same slug): keep the first one only.
-    .filter((entry, index) => entries.findIndex((other) => other.path === entry.path) === index)
     .map(({ path, lastmod }) => {
       const lastmodTag = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : '';
       return `  <url><loc>${escapeXml(`${SITE_URL}${path}`)}</loc>${lastmodTag}</url>`;

@@ -36,7 +36,7 @@
     <div ref="slider" class="flex gap-8 md:gap-14 overflow-x-scroll md:pt-10 no-scrollbar">
       <div ref="sliderItem" v-for="(project, index) in computedProjects" :key="index"
         class="margin-x-slider w-3/4 sm:w-2/4 lg:w-1/3 min-w-[200px] aspect-square shrink-0 rounded-bl-small rounded-tr-small relative group max-w-md">
-        <NuxtLink :to="'realisation/' + formatSlug(project.title)">
+        <NuxtLink :to="projectPath(project.slug)">
           <Circle orientation="right" className="hidden md:block top-0 right-0 translate-x-10 -translate-y-10"
             variant="project"></Circle>
           <img

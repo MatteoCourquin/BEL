@@ -3,16 +3,19 @@ import assert from 'node:assert/strict';
 import {
   SITE_URL,
   absoluteAssetUrl,
+  cleanTitle,
   organizationGraph,
   projectGraph,
   projectListGraph,
   projectPath,
+  projectSlugs,
   serializeJsonLd,
   sitemapXml,
 } from '../utils/seo.js';
 
 const project = {
   title: 'Baden - Giratoire de Tourlarec',
+  slug: 'baden-giratoiredetourlarec',
   date: '2023-05-01',
   shortdescription: 'Création d’un giratoire.',
   photos: ['//images.ctfassets.net/a.jpg', 'https://example.com/b.jpg'],
@@ -24,8 +27,19 @@ test('serializeJsonLd escapes "<" so a value cannot close the script tag', () =>
   assert.deepEqual(JSON.parse(output), { name: '</script><script>alert(1)</script>' });
 });
 
-test('projectPath matches the slug used by site links', () => {
-  assert.equal(projectPath('Baden - Giratoire de Tourlarec'), '/realisation/baden-giratoiredetourlarec');
+test('projectSlugs keeps existing slugs and suffixes titles that differ only by spaces', () => {
+  assert.deepEqual(
+    projectSlugs(['Baden - Giratoire de Tourlarec', 'Saint-Gildas-de-Rhuys - Bot Penal ', 'Saint-Gildas-de-Rhuys - Bot Penal', 'Saint-Gildas-de-Rhuys -  Bot Penal']),
+    ['baden-giratoiredetourlarec', 'saint-gildas-de-rhuys-botpenal', 'saint-gildas-de-rhuys-botpenal-2', 'saint-gildas-de-rhuys-botpenal-3'],
+  );
+});
+
+test('projectPath prefixes the slug', () => {
+  assert.equal(projectPath('baden-giratoiredetourlarec'), '/realisation/baden-giratoiredetourlarec');
+});
+
+test('cleanTitle trims and collapses whitespace', () => {
+  assert.equal(cleanTitle('Saint-Gildas-de-Rhuys -  Kerdouin  '), 'Saint-Gildas-de-Rhuys - Kerdouin');
 });
 
 test('absoluteAssetUrl adds https to protocol-relative URLs only', () => {
@@ -58,7 +72,7 @@ test('projectGraph omits location and abstract when unknown', () => {
 });
 
 test('projectListGraph lists projects in order with absolute URLs', () => {
-  const [, list] = projectListGraph([project, { ...project, title: 'Arzon - Chemin du Prince' }])['@graph'];
+  const [, list] = projectListGraph([project, { ...project, title: 'Arzon - Chemin du Prince', slug: 'arzon-cheminduprince' }])['@graph'];
   assert.deepEqual(
     list.itemListElement.map((item) => [item.position, item.url]),
     [
@@ -66,12 +80,6 @@ test('projectListGraph lists projects in order with absolute URLs', () => {
       [2, `${SITE_URL}/realisation/arzon-cheminduprince`],
     ],
   );
-});
-
-test('sitemapXml keeps a single entry per path', () => {
-  const xml = sitemapXml([{ path: '/a', lastmod: '2024-01-01' }, { path: '/a', lastmod: '2025-01-01' }]);
-  assert.equal(xml.match(/<url>/g).length, 1);
-  assert.match(xml, /2024-01-01/);
 });
 
 test('sitemapXml escapes values and only writes lastmod when known', () => {

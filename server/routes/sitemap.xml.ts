@@ -1,5 +1,5 @@
 import * as contentful from 'contentful';
-import { projectPath, sitemapXml } from '../../utils/seo.js';
+import { PROJECT_ORDER, projectPath, projectSlugs, sitemapXml } from '../../utils/seo.js';
 
 const createClient = (contentful as any).createClient || (contentful as any).default?.createClient;
 
@@ -8,10 +8,11 @@ const STATIC_PATHS = ['/', '/realisations', '/equipe', '/presse', '/contact'];
 export default defineEventHandler(async (event) => {
   const { contentfulSpaceId, contentfulAccessToken } = useRuntimeConfig().public;
   const client = createClient({ space: contentfulSpaceId, accessToken: contentfulAccessToken });
-  const { items } = await client.getEntries({ content_type: 'projets', select: ['fields.name', 'sys.updatedAt'] });
+  const { items } = await client.getEntries({ content_type: 'projets', order: PROJECT_ORDER, limit: 1000, select: ['fields.name', 'sys.updatedAt'] });
 
-  const projectEntries = items.map((item: any) => ({
-    path: projectPath(item.fields.name),
+  const slugs = projectSlugs(items.map((item: any) => item.fields.name));
+  const projectEntries = items.map((item: any, index: number) => ({
+    path: projectPath(slugs[index]),
     lastmod: item.sys.updatedAt,
   }));
 
