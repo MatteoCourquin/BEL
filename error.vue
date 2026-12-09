@@ -11,7 +11,7 @@
   timeout === 1 ?
   'seconde' : 'secondes' }}.
           </p>
-          <NuxtLink to="/" class="bg-gold hover:bg-gray transition-colors px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold">
+          <NuxtLink to="/" class="bg-gold-dark hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold">
             Retour à l'accueil
           </NuxtLink>
         </div>

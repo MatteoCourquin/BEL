@@ -20,35 +20,14 @@
   </section>
   <Section variant="heading3" title="Domaines d'intervention">
     <ol class="px-x-default max-w-default mx-auto border-t border-gray">
-      <li v-for="(service, index) in services" :key="index"
-        class="grid grid-cols-1 lg:grid-cols-[96px_minmax(0,1fr)_512px] gap-6 lg:gap-12 py-10 border-b border-gray">
-        <div class="flex lg:flex-col items-center lg:items-start gap-4">
-          <span class="font-michroma text-3xl text-gold tabular-nums">{{ String(index + 1).padStart(2, '0') }}</span>
-          <span class="w-8 h-8 flex items-center text-black" aria-hidden="true">
-            <ServiceIcon :name="service.icon" />
-          </span>
-        </div>
-        <div class="max-w-[560px]">
-          <h3 class="!text-2xl !leading-tight font-inter-bold pb-4">{{ service.title }}</h3>
-          <p class="pb-6">{{ service.description }}</p>
-          <NuxtLink :to="{ path: '/realisations', query: { tab: formatSlug(service.title) } }"
-            class="group inline-flex items-center gap-2 !text-gold !text-sm font-michroma lowercase">
-            Voir les réalisations
-            <span class="transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
-          </NuxtLink>
-        </div>
-        <ul v-if="projectsOf(service).length" class="flex gap-4 overflow-x-auto no-scrollbar lg:overflow-visible">
-          <li v-for="project in projectsOf(service)" :key="project.slug" class="w-40 shrink-0">
-            <NuxtLink :to="projectPath(project.slug)" class="group block">
-              <span class="block overflow-hidden rounded-small aspect-[4/3] bg-gray">
-                <img :src="'https:' + project.photos[0] + '?w=320&h=240&fit=fill&fm=webp&q=70'"
-                  :alt="'Illustration du projet ' + project.title" width="160" height="120" loading="lazy"
-                  class="w-full h-full object-cover grayscale outline outline-1 -outline-offset-1 outline-black/10 transition-[filter,transform] duration-300 ease-out group-hover:grayscale-0 group-hover:scale-[1.03]">
-              </span>
-              <span class="block pt-2 !text-xs leading-snug group-hover:text-gold transition-colors duration-200">{{ project.title }}</span>
-            </NuxtLink>
-          </li>
-        </ul>
+      <li v-for="(service, index) in services" :key="index" class="border-b border-gray">
+        <NuxtLink :to="{ path: '/realisations', query: { tab: formatSlug(service.title) } }"
+          class="group grid grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] md:grid-cols-[3rem_minmax(0,18rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-8 gap-y-2 items-baseline py-6">
+          <span class="font-michroma !text-sm text-gold-dark tabular-nums">{{ String(index + 1).padStart(2, '0') }}</span>
+          <h3 class="!text-lg md:!text-xl !leading-snug font-inter-bold transition-colors duration-200 group-hover:text-gold-dark">{{ service.title }}</h3>
+          <span class="col-start-3 row-start-1 md:col-start-4 justify-self-end text-gold-dark transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
+          <p class="col-start-2 col-span-2 md:col-start-3 md:col-span-1 md:row-start-1 !text-sm">{{ service.description }}</p>
+        </NuxtLink>
       </li>
     </ol>
   </Section>
@@ -56,7 +35,7 @@
     <dl class="px-x-default max-w-default mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
       <div v-for="(figure, index) in figures" :key="index" class="flex flex-col gap-2">
         <dt class="!text-sm">{{ figure.label }}</dt>
-        <dd class="order-first font-michroma text-3xl md:text-5xl text-gold whitespace-nowrap">{{ figure.value }}</dd>
+        <dd class="order-first font-michroma text-3xl md:text-5xl text-gold-dark whitespace-nowrap">{{ figure.value }}</dd>
       </div>
     </dl>
   </Section>
@@ -69,7 +48,10 @@
             variant="project"></Circle>
           <img
             class="absolute top-0 left-0 w-full h-full object-cover z-0 rounded-bl-small rounded-tr-small overflow-hidden grayscale group-hover:grayscale-0 transition-all duration-500"
-            :src="'https:' + project.photos[0]" :alt="'Illustration du projet ' + project.title">
+            :src="contentfulImage(project.photos[0], { width: 640, ratio: 1, quality: 60 })"
+            :srcset="contentfulSrcset(project.photos[0], [320, 480, 640, 960], { ratio: 1, quality: 60 })"
+            sizes="(min-width: 1024px) 448px, (min-width: 640px) 50vw, 75vw" width="448" height="448" loading="lazy"
+            :alt="'Illustration du projet ' + project.title">
           <div
             class="absolute bottom-0 h-1/2 w-full bg-gradient-to-t from-black to-transparent flex flex-col justify-end p-4 rounded-bl-small">
             <h3 class="h4 !text-white pb-2 md:pb-4 whitespace-nowrap overflow-hidden text-ellipsis">{{ project.title }}</h3>
@@ -88,8 +70,8 @@
       <div v-for="(advantage, index) in advantages" :key="index"
         class="border border-gold rounded-medium p-8 md:p-10 lg:last-of-type:col-start-auto lg:last-of-type:col-end-auto last-of-type:col-start-auto last-of-type:col-end-auto sm:last-of-type:col-start-1 sm:last-of-type:col-end-3">
         <img :src="'icons' + advantage.logo" :alt="'icone pour ' + advantage.title">
-        <h3 class="py-4 !text-gold !text-xl font-inter-bold">{{ advantage.title }}</h3>
-        <p class="!text-gold !text-sm">{{ advantage.description }}</p>
+        <h3 class="py-4 !text-gold-dark !text-xl font-inter-bold">{{ advantage.title }}</h3>
+        <p class="!text-gold-dark !text-sm">{{ advantage.description }}</p>
       </div>
     </div>
   </Section>
@@ -114,8 +96,8 @@
         <h3 class="!text-xl !leading-snug font-inter-bold">
           <button type="button" class="w-full flex justify-between items-center gap-4 py-5 text-left group"
             :aria-expanded="openFaq === index" :aria-controls="'faq-answer-' + index" @click="toggleFaq(index)">
-            <span :class="['transition-colors duration-300 group-hover:text-gold', openFaq === index && 'text-gold']">{{ item.question }}</span>
-            <span :class="['text-gold text-2xl leading-none transition-transform duration-300', openFaq === index && 'rotate-45']"
+            <span :class="['transition-colors duration-300 group-hover:text-gold-dark', openFaq === index && 'text-gold-dark']">{{ item.question }}</span>
+            <span :class="['text-gold-dark text-2xl leading-none transition-transform duration-300', openFaq === index && 'rotate-45']"
               aria-hidden="true">+</span>
           </button>
         </h3>
@@ -135,8 +117,8 @@
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="border-b border-gold">
-            <th scope="col" class="py-3 pr-4 font-michroma !text-sm text-gold w-1/3">Mission</th>
-            <th scope="col" class="py-3 font-michroma !text-sm text-gold">Contenu</th>
+            <th scope="col" class="py-3 pr-4 font-michroma !text-sm text-gold-dark w-1/3">Mission</th>
+            <th scope="col" class="py-3 font-michroma !text-sm text-gold-dark">Contenu</th>
           </tr>
         </thead>
         <tbody>
@@ -169,32 +151,22 @@ export default {
         {
           title: "Aménagements urbains",
           description: "Requalification de centres-bourgs, entrées de bourg, places et rues : nous concevons des espaces publics qui partagent la voirie entre piétons, cyclistes et véhicules, intègrent la gestion des eaux pluviales et sécurisent les déplacements. Nous coordonnons les concessionnaires de réseaux pour limiter la gêne pendant les travaux.",
-          logo: "/map.svg",
-          icon: "map"
         },
         {
           title: "Aménagements autour de l’habitat",
           description: "Lotissements et opérations de logements : conception des voiries internes, des réseaux (eaux usées, eaux pluviales, eau potable, électricité, télécoms, éclairage) et des espaces communs, en lien avec les règles d'urbanisme de la commune et les gestionnaires de réseaux.",
-          logo: "/house.svg",
-          icon: "house"
         },
         {
           title: "Zones d’activités et centres techniques",
           description: "Création et extension de zones d'activités, aménagement des abords de centres techniques : voiries adaptées aux poids lourds, stationnements, réseaux et gestion des eaux pluviales à l'échelle de la parcelle ou de la zone.",
-          logo: "/building.svg",
-          icon: "building"
         },
         {
           title: "Aménagements paysagers autour d’Equipements Publics",
           description: "Abords d'équipements publics, aires de jeux, city parks, cimetières : nous associons VRD et paysage pour des aménagements durables, qui font une place à la gestion de l'eau et à la préservation de la biodiversité.",
-          logo: "/landscape.svg",
-          icon: "landscape"
         },
         {
           title: "Programmes de voiries communales",
           description: "Programmes de voirie communale, giratoires, aménagements de sécurité et liaisons douces : diagnostic, conception, consultation des entreprises et suivi des chantiers, au plus près des services techniques de la commune.",
-          logo: "/road.svg",
-          icon: "road"
         },
       ],
       missions: [
@@ -291,9 +263,6 @@ export default {
     toggleFaq(index) {
       this.openFaq = this.openFaq === index ? null : index;
     },
-    projectsOf(service) {
-      return useProjects().value.filter((project) => formatSlug(project.tags) === formatSlug(service.title)).slice(0, 3);
-    },
     scrollRight() {
       const container = this.$refs.slider;
       this.paddingProjects = window.innerWidth >= 768 ? 56 : 32;
@@ -343,7 +312,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import "@/scss/main.scss";
+@import '@/scss/tokens';
 
 .border-image {
 

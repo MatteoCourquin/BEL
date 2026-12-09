@@ -28,21 +28,3 @@ export default {
   },
 };
 </script>
-
-<style scoped lang='scss'>
-@import "@/scss/main.scss";
-
-.animate-spin-circle {
-  animation: spin-circle 6s linear infinite;
-}
-
-.wrapper-circle:hover .arrow-right,
-.group:hover .arrow-right {
-  animation: move-right .4s cubic-bezier(.66, 0, .35, 1) forwards;
-}
-
-.wrapper-circle:hover .arrow-bottom,
-.group:hover .arrow-bottom {
-  animation: move-bottom .4s cubic-bezier(.66, 0, .35, 1) forwards;
-}
-</style>

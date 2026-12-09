@@ -12,7 +12,9 @@
       className="cursor-pointer hidden md:block top-2/3 right-1 -translate-x-1/2 -translate-y-1/2" variant="team">
     </Circle>
     <div class="translate-y-10 h-full grow flex overflow-hidden">
-      <img src="/images/equipe.webp" alt="Équipe du Bureau d'études Legavre" class="rounded-md object-cover w-full" />
+      <img src="/images/equipe.webp" srcset="/images/equipe-800.webp 800w, /images/equipe.webp 1600w"
+        sizes="(min-width: 1280px) 1280px, 100vw" width="1600" height="1651" fetchpriority="high"
+        alt="Équipe du Bureau d'études Legavre" class="rounded-md object-cover w-full" />
     </div>
   </section>
   <section
@@ -20,7 +22,8 @@
     <h2 class="h3 py-10">Notre équipe d'experts</h2>
     <div class="w-full grid grid-equipe justify-items-center justify-center gap-10">
       <div v-for="(member, index) in  team " :key="index" class="w-full">
-        <img :src="member.image" :alt="'Photo de ' + member.name" class="rounded-md aspect-square object-cover w-full" />
+        <img :src="member.image" :alt="'Photo de ' + member.name" width="720" height="720" loading="lazy"
+          class="rounded-md aspect-square object-cover w-full" />
         <h3 class="h4 py-2 md:py-4">{{ member.name }}</h3>
         <p class="font-inter-bold">{{ member.job }}</p>
         <div :ref="'description' + index" class="equipe-description pt-2 md:pt-4" v-html=member.description></div>
@@ -118,7 +121,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import '@/scss/main.scss';
+@import '@/scss/tokens';
 
 .grid-equipe {
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));

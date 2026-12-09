@@ -54,7 +54,7 @@
           </p>
         </div>
         <NuxtLink to="/contact"
-          class="bg-white hover:bg-gold !text-black hover:!text-white transition-colors px-10 py-1 rounded-small uppercase font-inter-semi-bold">
+          class="bg-white hover:bg-gold-dark !text-black hover:!text-white transition-colors px-10 py-1 rounded-small uppercase font-inter-semi-bold">
           Contact
         </NuxtLink>
       </div>
@@ -62,7 +62,7 @@
       <div class="flex flex-col-reverse md:flex-row items-start md:items-center justify-between text-white">
         <p class="text-sm text-white mt-3 md:mt-0">© 1988 - {{ dateYear }} Bureau Études Legavre. Tous droits réservés.
         </p>
-        <NuxtLink to="/mentions-legales" class="text-sm !text-white hover:!text-gold transition-colors">Mentions légales</NuxtLink>
+        <NuxtLink to="/mentions-legales" class="text-sm !text-white hover:!text-gold-dark transition-colors">Mentions légales</NuxtLink>
       </div>
     </div>
   </footer>

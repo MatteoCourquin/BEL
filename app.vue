@@ -4,12 +4,8 @@
   </NuxtLayout>
 </template>
 
-<style lang="scss">
-@import '@/scss/main.scss';
-</style>
 
 <script setup>
-const { $client } = useNuxtApp();
 
 useJsonLd('organization-jsonld', organizationGraph);
 
@@ -109,11 +105,16 @@ const fetchArticles = async ($client) => {
 const projectsState = useProjects();
 const articlesState = useArticles();
 
-const [projects, articles] = await Promise.all([
-  fetchProjects($client),
-  fetchArticles($client)
-]);
+// Content is fetched while rendering on the server (and at `nuxt generate`): the browser reuses the
+// serialized state, so the Contentful SDK never ships to the client.
+if (import.meta.server) {
+  const { $client } = useNuxtApp();
+  const [projects, articles] = await Promise.all([
+    fetchProjects($client),
+    fetchArticles($client)
+  ]);
 
-projectsState.value = projects;
-articlesState.value = articles;
+  projectsState.value = projects;
+  articlesState.value = articles;
+}
 </script>

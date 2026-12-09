@@ -44,11 +44,3 @@ export default {
   methods: {},
 }
 </script>
-
-<style scoped lang='scss'>
-@import '@/scss/main.scss';
-
-.gradient-white {
-  background: radial-gradient(#ffffff, #ffffff00);
-}
-</style>

@@ -4,12 +4,14 @@
     <div
       class="flex justify-center items-center pb-10 lg:pb-0 lg:col-start-2 lg:col-end-3 lg:row-end-2 overflow-hidden lg:overflow-visible px-0 lg:px-x-default">
       <Swiper class="w-7/12 md:w-9/12 lg:w-[90%] h-fit flex justify-center items-center select-none"
-        :modules="[SwiperAutoplay, SwiperEffectCards]" :slides-per-view="1" :loop="false" :effect="'cards'"
+        :modules="swiperModules" :slides-per-view="1" :loop="false" :effect="'cards'"
         @swiper="onSwiper" @slideChange="onSlideChange">
         <SwiperSlide v-for="(article, index) in computedArticles" :key="index"
           class="w-full h-fit rounded-small shadow-lg cursor-pointer">
-          <img class="rounded-small w-full h-[50vh] max-h-96 object-cover" :src="'https:' + article.photo"
-            :loading="index === 0 ? 'eager' : 'lazy'"
+          <img class="rounded-small w-full h-[50vh] max-h-96 object-cover"
+            :src="contentfulImage(article.photo, { width: 640 })"
+            :srcset="contentfulSrcset(article.photo, [480, 640, 960])" sizes="(min-width: 1024px) 40vw, 60vw"
+            :loading="index === 0 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'auto'"
             @click="openImage(article.photo)" :alt="'Illustration de l\'article ' + article.title">
         </SwiperSlide>
         <div class="relative h-16">
@@ -33,7 +35,7 @@
               stroke-linecap="square" />
           </svg>
         </div>
-        <img class="max-w-[90vw] max-h-[90vh] select-none" :src="urlImage" alt="">
+        <img v-if="urlImage" class="max-w-[90vw] max-h-[90vh] select-none" :src="contentfulImage(urlImage, { width: 1600, quality: 80 })" alt="">
         <div @click="nextImage(currentArticle)"
           class="z-10 absolute top-0 right-0 h-full w-20 backdrop-filter bg-transparent hover:bg-[#ffffff6c] transition-colors cursor-pointer flex justify-center items-center">
           <svg width="14" height="9" viewBox="0 0 14 9" fill="none" xmlns="http://www.w3.org/2000/svg"
@@ -61,7 +63,7 @@
         <button type="button" class="w-full text-left py-4 flex flex-col items-start gap-1 group"
           @click="showArticle(index)">
           <span class="font-michroma !text-sm">{{ article.subtitle }}</span>
-          <h3 class="!text-lg !leading-snug font-inter-bold group-hover:text-gold transition-colors">{{ article.title }}</h3>
+          <h3 class="!text-lg !leading-snug font-inter-bold group-hover:text-gold-dark transition-colors">{{ article.title }}</h3>
           <span class="text-xs">{{ formatDate(article.date) }}</span>
         </button>
       </li>
@@ -70,7 +72,14 @@
 </template>
 
 <script>
+// Imported here only: Swiper is the presse page's dependency, not the whole site's.
+import { Swiper, SwiperSlide } from 'swiper/vue';
+import { EffectCards } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/effect-cards';
+
 export default {
+  components: { Swiper, SwiperSlide },
   setup() {
     usePageSeo({
       path: "/presse",
@@ -82,6 +91,7 @@ export default {
   data() {
     return {
       currentArticle: 0,
+      swiperModules: [EffectCards],
       isImageOpen: false,
       urlImage: '',
       galleryImages: [],

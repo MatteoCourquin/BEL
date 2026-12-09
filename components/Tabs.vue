@@ -4,7 +4,7 @@
       class="cursor-pointer px-2 md:px-4 last-of-type:pr-0 first-of-type:pl-0 border-b border-gray margin-x-slider relative"
       :ref="formatSlug(tab)" @click="setActiveItem(formatSlug(tab))">
       <p
-        :class="['whitespace-nowrap relative font-michroma', formatSlug(tab) === activeTab ? 'border-tabs-items-gold !text-gold' : 'text-black']">
+        :class="['whitespace-nowrap relative font-michroma', formatSlug(tab) === activeTab ? 'border-tabs-items-gold !text-gold-dark' : 'text-black']">
         {{ tab }}</p>
     </div>
   </div>
@@ -73,7 +73,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import "@/scss/main.scss";
+@import '@/scss/tokens';
 
 .border-tabs-items-gold {
   &::after {

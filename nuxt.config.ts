@@ -12,6 +12,10 @@ export default defineNuxtConfig({
         { name: "theme-color", content: "#ffffff"},
       ],
       link: [
+        // Fonts are discovered late (inside CSS) and both render above the fold: preload them.
+        { rel: "preconnect", href: "https://images.ctfassets.net", crossorigin: "" },
+        { rel: "preload", href: "/fonts/inter-latin.woff2", as: "font", type: "font/woff2", crossorigin: "" },
+        { rel: "preload", href: "/fonts/michroma-latin.woff2", as: "font", type: "font/woff2", crossorigin: "" },
         { rel: "apple-touch-icon", sizes: "180x180", href: "/favicon/apple-touch-icon.png"},
         { rel: "icon", type: "image/png", sizes: "32x32", href:"/favicon/favicon-32x32.png"},
         { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon/favicon-16x16.png"},
@@ -31,13 +35,13 @@ export default defineNuxtConfig({
       routes: ['/sitemap.xml'],
     },
   },
+  // Server-only: content is fetched at render/generate time, so the token never reaches the browser.
   runtimeConfig: {
-    public: {
-      contentfulSpaceId: process.env.VITE_CONTENTFUL_SPACE_ID || '',
-      contentfulAccessToken: process.env.VITE_CONTENTFUL_ACCESS_TOKEN || '',
-    },
+    contentfulSpaceId: process.env.VITE_CONTENTFUL_SPACE_ID || '',
+    contentfulAccessToken: process.env.VITE_CONTENTFUL_ACCESS_TOKEN || '',
   },
-  css: ['@/css/main.css'],
+  // Global styles load once here; component styles import only '@/scss/tokens'.
+  css: ['@/css/main.css', '@/scss/main.scss'],
   vite: {
     resolve: {
       alias: {
@@ -46,7 +50,6 @@ export default defineNuxtConfig({
       },
     },
   },
-  modules: ['nuxt-swiper'],
   postcss: {
     plugins: {
       tailwindcss: {},

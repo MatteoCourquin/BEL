@@ -43,7 +43,7 @@
             id="description" ref="description" name="description"></textarea>
         </div>
         <button @click="sendEmail"
-          class="hover:bg-gray transition-colors cursor-pointer mt-10 w-full md:w-auto px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold bg-gold">Envoyer</button>
+          class="hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out cursor-pointer mt-10 w-full md:w-auto px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold bg-gold-dark">Envoyer</button>
         <p class="pt-4 !text-xs">Les informations saisies servent uniquement à répondre à votre demande.
           <NuxtLink to="/mentions-legales" class="underline">En savoir plus sur vos données</NuxtLink>.</p>
       </div>
@@ -61,7 +61,7 @@
         'seconde' : 'secondes' }}
       </p>
       <NuxtLink to="/"
-        class="bg-gold hover:bg-gray transition-colors px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold w-fit">
+        class="bg-gold-dark hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold w-fit">
         accueil</NuxtLink>
     </div>
   </section>
@@ -189,7 +189,7 @@ export default {
 </script> -->
 
 <style scoped lang='scss'>
-@import "@/scss/main.scss";
+@import '@/scss/tokens';
 
 .placeholder-input::placeholder {
   color: $color-gray;

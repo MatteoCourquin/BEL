@@ -3,7 +3,7 @@
     <!-- Cas 1 : Le projet a une vidéo -> Grand cadre vidéo centré sous le titre -->
     <div v-if="computedProject.video" class="max-w-default mx-auto px-x-default py-y-default">
       <div>
-        <p class="!text-gold pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
+        <p class="!text-gold-dark pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
         <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedProject.date) }}</p>
         <h1 class="h3 pb-8 md:pb-12 uppercase">{{ computedProject.title }}</h1>
       </div>
@@ -14,10 +14,10 @@
           controls
           loop
           playsinline
-          preload="auto"
+          preload="none"
           :muted="!isDesktop"
           :src="'https:' + computedProject.video"
-          :poster="computedProject.photos && computedProject.photos.length ? 'https:' + computedProject.photos[0] + '?w=1400&fm=webp&q=80' : undefined"
+          :poster="posterUrl"
         ></video>
       </div>
       <div v-if="computedProject.description" class="w-full md:w-2/3" v-html="computedProject.description"></div>
@@ -28,18 +28,22 @@
       v-else
       class="md:h-screen-header py-y-default flex flex-col md:flex-row gap-10 overflow-hidden pr-x-default md:px-0 ml-hero-project">
       <div class="md:w-1/2 overflow-y-scroll no-scrollbar">
-        <p class="!text-gold pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
+        <p class="!text-gold-dark pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
         <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedProject.date) }}</p>
         <h1 class="h3 pb-10">{{ computedProject.title }}</h1>
         <p v-html="computedProject.description"></p>
       </div>
       <div class="flex-col h-full w-1/2 justify-center md:flex hidden">
         <div class="border-image translate-x-4 h-2/5 pb-5">
-          <img :src="'https:' + computedProject.photos[1]" :alt="'photos du projet ' + computedProject.title"
+          <img :src="contentfulImage(computedProject.photos[1], { width: 960 })"
+            :srcset="contentfulSrcset(computedProject.photos[1], [640, 960, 1280])" sizes="50vw" fetchpriority="high"
+            :alt="'photos du projet ' + computedProject.title"
             class="rounded-small w-full h-full object-cover" />
         </div>
         <div class="h-2/5 pt-5 relative">
-          <img class="object-cover w-full h-full translate-x-4 rounded-small" :src="'https:' + computedProject.photos[0]"
+          <img class="object-cover w-full h-full translate-x-4 rounded-small"
+            :src="contentfulImage(computedProject.photos[0], { width: 960 })"
+            :srcset="contentfulSrcset(computedProject.photos[0], [640, 960, 1280])" sizes="50vw"
             :alt="'photos du projet ' + computedProject.title">
           <Circle orientation="bottom" @click="scroll"
             className="cursor-pointer bottom-1 left-1 -translate-x-9 translate-y-1/2" variant="photos"></Circle>
@@ -57,7 +61,9 @@
           <div v-for="(photo, index) in computedProject.photos" :key="index" class="list-none grow h-64">
             <img
               @click="openImage(index)"
-              :src="'https:' + photo"
+              :src="contentfulImage(photo, { width: 640 })"
+              :srcset="contentfulSrcset(photo, [320, 480, 640, 960])"
+              sizes="(min-width: 768px) 33vw, 100vw" loading="lazy" fetchpriority="low"
               :alt="'photos du projet ' + computedProject.title"
               class="rounded-small w-full h-full object-cover hover:scale-[1.02] cursor-pointer transition-all"
             >
@@ -69,9 +75,12 @@
       <ul class="max-w-default mx-auto px-x-default grid grid-cols-1 md:grid-cols-3 gap-8">
         <li v-for="project in similarProjects" :key="project.slug">
           <NuxtLink :to="projectPath(project.slug)" class="group block">
-            <img :src="'https:' + project.photos[0]" :alt="'Illustration du projet ' + project.title"
+            <img :src="contentfulImage(project.photos[0], { width: 480, ratio: 16 / 9 })"
+              :srcset="contentfulSrcset(project.photos[0], [320, 480, 640], { ratio: 16 / 9 })"
+              sizes="(min-width: 768px) 33vw, 100vw" width="480" height="270" loading="lazy"
+              :alt="'Illustration du projet ' + project.title"
               class="rounded-small w-full aspect-video object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
-            <h3 class="!text-xl pt-4 group-hover:text-gold transition-colors">{{ project.title }}</h3>
+            <h3 class="!text-xl pt-4 group-hover:text-gold-dark transition-colors">{{ project.title }}</h3>
           </NuxtLink>
         </li>
       </ul>
@@ -101,11 +110,20 @@ export default {
       path: computed(() => route.path),
       title: computed(() => computedProject.value && `${computedProject.value.title} · Réalisation VRD BEL`),
       description: computed(() => computedProject.value && projectDescription(computedProject.value)),
-      image: computed(() => computedProject.value?.photos[0] ? absoluteAssetUrl(computedProject.value.photos[0]) : DEFAULT_OG_IMAGE),
+      image: computed(() => computedProject.value?.photos[0] ? contentfulImage(computedProject.value.photos[0], { width: 1200, ratio: 1200 / 630, format: 'jpg', quality: 80 }) : DEFAULT_OG_IMAGE),
+    });
+    // The video poster is the LCP element: preload it so the browser does not wait for the <video> to be parsed.
+    const posterUrl = computed(() =>
+      computedProject.value?.video && computedProject.value.photos.length
+        ? contentfulImage(computedProject.value.photos[0], { width: 720, ratio: 16 / 9, quality: 60 })
+        : undefined
+    );
+    useHead({
+      link: computed(() => (posterUrl.value ? [{ rel: 'preload', as: 'image', href: posterUrl.value, fetchpriority: 'high' }] : [])),
     });
     useJsonLd('project-jsonld', () => (computedProject.value ? projectGraph(computedProject.value) : {}));
 
-    return { computedProject, similarProjects };
+    return { computedProject, similarProjects, posterUrl };
   },
   data() {
     return {
@@ -154,7 +172,12 @@ export default {
         });
       }, { rootMargin: '200px' });
 
-      this.videoObserver.observe(video);
+      // Start the (heavy) video only once the page has loaded, so it never competes with the poster and fonts.
+      if (document.readyState === 'complete') {
+        this.videoObserver.observe(video);
+      } else {
+        window.addEventListener('load', () => this.videoObserver?.observe(video), { once: true });
+      }
     },
   },
   watch: {
@@ -185,7 +208,7 @@ export default {
 </script>
 
 <style scoped lang='scss'>
-@import "@/scss/main.scss";
+@import '@/scss/tokens';
 
 .gallery::after {
   content: '';

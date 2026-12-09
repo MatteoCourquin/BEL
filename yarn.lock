@@ -1502,7 +1502,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nuxt/kit@npm:3.8.1, @nuxt/kit@npm:^3.7.0, @nuxt/kit@npm:^3.7.4, @nuxt/kit@npm:^3.8.1":
+"@nuxt/kit@npm:3.8.1, @nuxt/kit@npm:^3.7.4, @nuxt/kit@npm:^3.8.1":
   version: 3.8.1
   resolution: "@nuxt/kit@npm:3.8.1"
   dependencies:
@@ -4478,13 +4478,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"gsap@npm:^3.12.2":
-  version: 3.12.2
-  resolution: "gsap@npm:3.12.2"
-  checksum: 10c0/46f3c63065806e7690fd43b0f2097ffd0def663db4f03bf935eac3246bbbbf3189f41e56a51243f493ad087be1d73f58723cbcdbe76b69d6e7cd74d749514cbb
-  languageName: node
-  linkType: hard
-
 "gzip-size@npm:^7.0.0":
   version: 7.0.0
   resolution: "gzip-size@npm:7.0.0"
@@ -6156,26 +6149,15 @@ __metadata:
     "@emailjs/browser": "npm:^3.11.0"
     "@nuxt/devtools": "npm:latest"
     contentful: "npm:^10.6.5"
-    gsap: "npm:^3.12.2"
     nuxt: "npm:^3.8.0"
-    nuxt-swiper: "npm:^1.2.2"
     sass: "npm:^1.69.5"
     sass-loader: "npm:^13.3.2"
+    swiper: "npm:^10.3.1"
     tailwindcss: "npm:^3.3.5"
     vue: "npm:^3.3.7"
     vue-router: "npm:^4.2.5"
   languageName: unknown
   linkType: soft
-
-"nuxt-swiper@npm:^1.2.2":
-  version: 1.2.2
-  resolution: "nuxt-swiper@npm:1.2.2"
-  dependencies:
-    "@nuxt/kit": "npm:^3.7.0"
-    swiper: "npm:^10.2.0"
-  checksum: 10c0/99206dcfe7d414b459c7f7db360647dc188e5d7b89cd285045595eca9cd197d04c70c82ada5ab00eca8b17b3c133d4a9fe2cc596d46245b81b449ce7f090b9ac
-  languageName: node
-  linkType: hard
 
 "nuxt@npm:^3.8.0":
   version: 3.8.1
@@ -7918,7 +7900,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"swiper@npm:^10.2.0":
+"swiper@npm:^10.3.1":
   version: 10.3.1
   resolution: "swiper@npm:10.3.1"
   checksum: 10c0/1e9ad5480cbf451d99fab280553d5105eb314f381d98610771f0808cac03962d87967a190696686d62bce8e4ebcbf34962c369f9d502b34fef1582ced17f6f98

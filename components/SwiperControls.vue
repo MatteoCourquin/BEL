@@ -17,6 +17,8 @@
 </template>
 
 <script setup lang="ts">
+import { useSwiper } from 'swiper/vue'
+
 const swiper = useSwiper()
 </script>
 

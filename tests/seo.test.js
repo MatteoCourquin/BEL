@@ -16,6 +16,7 @@ import {
   sitemapXml,
 } from '../utils/seo.js';
 import { HOME_FAQ } from '../utils/content.js';
+import { contentfulImage, contentfulSrcset } from '../utils/image.js';
 
 const project = {
   title: 'Baden - Giratoire de Tourlarec',
@@ -124,4 +125,19 @@ test('projectDescription prefers a meaningful summary and caps the length', () =
   assert.equal(generic, 'Baden - Tourlarec (Programmes de voiries communales) : réalisation de BEL, bureau d\'études VRD dans le Morbihan.');
   const long = projectDescription({ title: 'X', tags: 'Y', shortdescription: 'a '.repeat(200) });
   assert.ok(long.length <= 155 && long.endsWith('…'));
+});
+
+test('contentfulImage requests a resized webp rendition', () => {
+  assert.equal(contentfulImage('//images.ctfassets.net/a.jpg', { width: 640 }), 'https://images.ctfassets.net/a.jpg?fm=webp&q=70&w=640');
+  assert.equal(
+    contentfulImage('//images.ctfassets.net/a.jpg', { width: 400, ratio: 4 / 3, format: 'jpg', quality: 80 }),
+    'https://images.ctfassets.net/a.jpg?fm=jpg&q=80&w=400&h=300&fit=fill',
+  );
+});
+
+test('contentfulSrcset lists one candidate per width', () => {
+  assert.equal(
+    contentfulSrcset('//x/a.jpg', [320, 640], { ratio: 1 }),
+    'https://x/a.jpg?fm=webp&q=70&w=320&h=320&fit=fill 320w, https://x/a.jpg?fm=webp&q=70&w=640&h=640&fit=fill 640w',
+  );
 });

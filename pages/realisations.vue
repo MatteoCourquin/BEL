@@ -20,9 +20,14 @@
             <span class="font-inter-black text-5xl">{{ getDay(project.date) }}</span>
             <span class="pl-2">{{ getMonth(project.date) }}</span>
           </div>
-          <img class="rounded-small aspect-video object-cover h-full w-full" :src="'https:' + project.photos[0]" :alt="'Illustration du projet ' + project.title">
+          <img class="rounded-small aspect-video object-cover h-full w-full"
+            :src="contentfulImage(project.photos[0], { width: 480, ratio: 16 / 9 })"
+            :srcset="contentfulSrcset(project.photos[0], [320, 480, 640], { ratio: 16 / 9 })"
+            sizes="(min-width: 768px) 320px, 100vw" width="320" height="180"
+            :loading="index < 2 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'auto'"
+            :alt="'Illustration du projet ' + project.title">
           <div class="w-full">
-            <p class="text-gold !text-sm lowercase font-michroma">#{{ project.tags }}</p>
+            <p class="text-gold-dark !text-sm lowercase font-michroma">#{{ project.tags }}</p>
             <h3 class="!text-2xl py-2 md:whitespace-nowrap text-ellipsis w-full overflow-hidden">{{ project.title }}</h3>
             <p class="overflow-hidden text-ellipsis projects-description w-full">{{ project.shortdescription }}</p>
           </div>
@@ -105,7 +110,7 @@ export default {
 
 <style scoped lang="scss">
 .grid-cols-projects {
-  grid-template-columns: 110px minmax(200px, 1.4fr) 4fr;
+  grid-template-columns: 110px minmax(200px, 1.4fr) minmax(0, 4fr);
 
   @media screen and (max-width: 768px) {
     grid-template-columns: 1fr;

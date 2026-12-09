@@ -125,13 +125,10 @@ export default {
   },
   methods: {
     fullUrl(path) {
-      if (!path) return '';
-      return path.startsWith('http') ? path : `https:${path}`;
+      return path ? contentfulImage(path, { width: 1600, quality: 80 }) : '';
     },
     thumbUrl(path) {
-      const base = this.fullUrl(path);
-      const separator = base.includes('?') ? '&' : '?';
-      return `${base}${separator}w=240&fm=webp&q=70`;
+      return contentfulImage(path, { width: 240 });
     },
     setThumbRef(el, index) {
       if (el) this.thumbRefs[index] = el;
@@ -176,7 +173,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import '@/scss/main.scss';
+@import '@/scss/tokens';
 
 .lightbox {
   position: fixed;
