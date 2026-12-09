@@ -3,7 +3,7 @@ import { PROJECT_ORDER, projectPath, projectSlugs, sitemapXml } from '~~/utils/s
 
 const createClient = (contentful as any).createClient || (contentful as any).default?.createClient;
 
-const STATIC_PATHS = ['/', '/realisations', '/equipe', '/presse', '/contact'];
+const STATIC_PATHS = ['/', '/realisations', '/equipe', '/presse', '/contact', '/mentions-legales'];
 
 export default defineEventHandler(async (event) => {
   const { contentfulSpaceId, contentfulAccessToken } = useRuntimeConfig().public;

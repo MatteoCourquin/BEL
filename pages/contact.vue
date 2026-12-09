@@ -45,7 +45,7 @@
         <button @click="sendEmail"
           class="hover:bg-gray transition-colors cursor-pointer mt-10 w-full md:w-auto px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold bg-gold">Envoyer</button>
         <p class="pt-4 !text-xs">Les informations saisies servent uniquement à répondre à votre demande.
-          <NuxtLink to="/contact#mentions-legales" class="underline">En savoir plus sur vos données</NuxtLink>.</p>
+          <NuxtLink to="/mentions-legales" class="underline">En savoir plus sur vos données</NuxtLink>.</p>
       </div>
     </div>
     <div v-else class="flex flex-col w-full">
@@ -75,39 +75,6 @@
         <p><a href="mailto:etudes@be-legavre.com" class="link inline-block">etudes@be-legavre.com</a></p>
         <p>Du lundi au vendredi, de 8 h à 18 h (fermé le week-end)</p>
       </address>
-    </div>
-  </section>
-  <section id="mentions-legales" class="max-w-default pb-y-default px-x-default mx-auto">
-    <h2 class="h4 pb-6">Mentions légales et données personnelles</h2>
-    <div class="flex flex-col gap-6 w-full lg:w-2/3 !text-sm">
-      <div>
-        <h3 class="!text-lg font-inter-bold pb-2">Éditeur du site</h3>
-        <p>Bureau d'Études Legavre (BEL), SARL au capital de 7 622,45 €, 7 rue Surcouf, ZA d'Atlantheix,
-          56450 Theix-Noyalo. Téléphone : 02 97 47 53 27. E-mail : etudes@be-legavre.com.
-          SIREN 347 446 437, RCS Vannes. SIRET du siège : 347 446 437 00035.</p>
-        <p>Directeur de la publication : Franck Legavre, gérant.</p>
-      </div>
-      <div>
-        <h3 class="!text-lg font-inter-bold pb-2">Hébergement</h3>
-        <p>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.</p>
-      </div>
-      <div>
-        <h3 class="!text-lg font-inter-bold pb-2">Propriété intellectuelle</h3>
-        <p>Les textes, photographies et visuels de ce site sont la propriété de BEL ou de leurs auteurs. Toute
-          reproduction sans autorisation est interdite.</p>
-      </div>
-      <div>
-        <h3 class="!text-lg font-inter-bold pb-2">Données personnelles</h3>
-        <p>Les informations envoyées via le formulaire de contact (prénom, nom, e-mail, téléphone, message) servent
-          uniquement à répondre à votre demande. Elles sont transmises par e-mail à BEL au moyen du service EmailJS et
-          ne sont ni cédées ni utilisées à des fins commerciales. Elles sont conservées 3 ans à compter de notre dernier échange, puis supprimées.</p>
-        <p class="pt-2">Vous disposez d'un droit d'accès, de rectification, d'effacement et d'opposition sur vos données :
-          écrivez à etudes@be-legavre.com. Vous pouvez aussi adresser une réclamation à la CNIL (www.cnil.fr).</p>
-      </div>
-      <div>
-        <h3 class="!text-lg font-inter-bold pb-2">Cookies</h3>
-        <p>Ce site n'utilise pas de cookies de mesure d'audience ni de cookies publicitaires.</p>
-      </div>
     </div>
   </section>
 </template>

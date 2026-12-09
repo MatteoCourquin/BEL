@@ -62,7 +62,7 @@
       <div class="flex flex-col-reverse md:flex-row items-start md:items-center justify-between text-white">
         <p class="text-sm text-white mt-3 md:mt-0">© 1988 - {{ dateYear }} Bureau Études Legavre. Tous droits réservés.
         </p>
-        <NuxtLink to="/contact#mentions-legales" class="text-sm !text-white hover:!text-gold transition-colors">Mentions légales</NuxtLink>
+        <NuxtLink to="/mentions-legales" class="text-sm !text-white hover:!text-gold transition-colors">Mentions légales</NuxtLink>
       </div>
     </div>
   </footer>
