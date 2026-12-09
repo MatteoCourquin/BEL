@@ -37,13 +37,14 @@ export const organizationGraph = () => ({
       '@type': ['Organization', 'ProfessionalService'],
       '@id': ORGANIZATION_ID,
       name: SITE_NAME,
+      legalName: "Bureau d'Études Legavre",
       alternateName: ['BEL', "Bureau d'Études Legavre", 'BET Legavre'],
       description:
         "Bureau d'études VRD et maître d'œuvre voirie et réseaux divers près de Vannes, dans le Morbihan, depuis 1988.",
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/favicon/apple-touch-icon.png`,
       image: DEFAULT_OG_IMAGE,
-      foundingDate: '1988',
+      foundingDate: '1988-07-04',
       telephone: '+33297475327',
       email: 'etudes@be-legavre.com',
       address: {

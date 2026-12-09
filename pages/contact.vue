@@ -84,9 +84,10 @@
     <div class="flex flex-col gap-6 w-full lg:w-2/3 !text-sm">
       <div>
         <h3 class="!text-lg font-inter-bold pb-2">Éditeur du site</h3>
-        <p>Bureau d'Études Legavre (BEL), [forme juridique et capital à compléter], 7 rue Surcouf, ZA d'Atlantheix,
-          56450 Theix-Noyalo. Téléphone : 02 97 47 53 27. E-mail : etudes@be-legavre.com. SIREN : [À compléter].</p>
-        <p>Directeur de la publication : [À compléter].</p>
+        <p>Bureau d'Études Legavre (BEL), SARL au capital de [À compléter] €, 7 rue Surcouf, ZA d'Atlantheix,
+          56450 Theix-Noyalo. Téléphone : 02 97 47 53 27. E-mail : etudes@be-legavre.com.
+          SIREN 347 446 437, RCS Vannes. SIRET du siège : 347 446 437 00035.</p>
+        <p>Directeur de la publication : Franck Legavre, gérant.</p>
       </div>
       <div>
         <h3 class="!text-lg font-inter-bold pb-2">Hébergement</h3>

@@ -56,7 +56,8 @@ test('organizationGraph exposes NAP data and the founding year', () => {
   assert.equal(organization.address.addressLocality, 'Theix-Noyalo');
   assert.equal(organization.telephone, '+33297475327');
   assert.equal(organization.email, 'etudes@be-legavre.com');
-  assert.equal(organization.foundingDate, '1988');
+  assert.equal(organization.foundingDate, '1988-07-04');
+  assert.equal(organization.legalName, "Bureau d'Études Legavre");
   assert.deepEqual(website.publisher, { '@id': organization['@id'] });
 });
 

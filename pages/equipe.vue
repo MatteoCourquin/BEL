@@ -17,7 +17,6 @@
   </section>
   <section class="max-w-default pt-y-default mt-10 mx-auto px-x-default">
     <h2 class="h3 py-10">BEL en bref</h2>
-    <!-- TODO before merge: replace every [À compléter] with facts validated by BEL. -->
     <dl class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-8 border-t border-gray">
       <template v-for="(fact, index) in facts" :key="index">
         <dt class="font-inter-bold pt-4 md:pb-4 md:border-b border-gray">{{ fact.label }}</dt>
@@ -53,19 +52,19 @@ export default {
   data() {
     return {
       facts: [
-        { label: "Raison sociale", value: "Bureau d'Études Legavre (BEL)" },
-        { label: "Création", value: "1988" },
+        { label: "Raison sociale", value: "Bureau d'Études Legavre (BEL), SARL" },
+        { label: "Création", value: "4 juillet 1988" },
         { label: "Activité", value: "Maîtrise d'œuvre VRD (voirie et réseaux divers) et aménagements paysagers" },
         { label: "Adresse", value: "7 rue Surcouf, ZA d'Atlantheix, 56450 Theix-Noyalo" },
         { label: "Zone d'intervention", value: "Morbihan (80 % des projets), Bretagne et départements limitrophes" },
-        { label: "Gérant", value: "Franck [nom à compléter], gérant depuis 2008" },
-        { label: "SIREN", value: "[À compléter]" },
-        { label: "Qualifications", value: "[À compléter]" },
+        { label: "Gérance", value: "Franck Legavre et Audes Legavre" },
+        { label: "SIREN", value: "347 446 437" },
+        { label: "Code NAF", value: "71.12B – Ingénierie, études techniques" },
         { label: "Contact", value: "02 97 47 53 27 · etudes@be-legavre.com" },
       ],
       team: [
         {
-          name: "Franck",
+          name: "Franck Legavre",
           job: "Maître d’œuvre VRD • Gérant du Bureau d’Etudes VRD depuis 2008",
           description: `
               <p>Responsable du développement des études VRD Franck apporte toute sa réactivité et sa connaissance des techniques routières et des réseaux. Gérant du bureau d'études depuis 2008, il est votre interlocuteur privilégié pour toutes les questions d'aménagements VRD.</p>
@@ -80,7 +79,7 @@ export default {
           image: "/images/franck.webp",
         },
         {
-          name: "Audes",
+          name: "Audes Legavre",
           job: "Dessinatrice • Projeteuse aménagements paysagers",
           description: `
             <p>Audes est votre interlocutrice privilégiée pour toutes les questions d'aménagements paysagers</p>
