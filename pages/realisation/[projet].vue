@@ -5,7 +5,7 @@
       <div>
         <p class="!text-gold pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
         <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedProject.date) }}</p>
-        <h3 class="pb-8 md:pb-12 uppercase">{{ computedProject.title }}</h3>
+        <h1 class="h3 pb-8 md:pb-12 uppercase">{{ computedProject.title }}</h1>
       </div>
       <div class="w-full rounded-small overflow-hidden mb-12 shadow-md aspect-video bg-black flex items-center justify-center">
         <video
@@ -20,6 +20,7 @@
           :poster="computedProject.photos && computedProject.photos.length ? 'https:' + computedProject.photos[0] + '?w=1400&fm=webp&q=80' : undefined"
         ></video>
       </div>
+      <div v-if="computedProject.description" class="w-full md:w-2/3" v-html="computedProject.description"></div>
     </div>
 
     <!-- Cas 2 : Le projet n'a PAS de vidéo -> Conserver le design original (texte descriptif + 2 visuels) -->
@@ -29,7 +30,7 @@
       <div class="md:w-1/2 overflow-y-scroll no-scrollbar">
         <p class="!text-gold pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
         <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedProject.date) }}</p>
-        <h3 class="pb-10">{{ computedProject.title }}</h3>
+        <h1 class="h3 pb-10">{{ computedProject.title }}</h1>
         <p v-html="computedProject.description"></p>
       </div>
       <div class="flex-col h-full w-1/2 justify-center md:flex hidden">
@@ -64,6 +65,17 @@
         </div>
       </div>
     </Section>
+    <Section v-if="similarProjects.length" variant="heading3" title="Réalisations similaires">
+      <ul class="max-w-default mx-auto px-x-default grid grid-cols-1 md:grid-cols-3 gap-8">
+        <li v-for="project in similarProjects" :key="project.slug">
+          <NuxtLink :to="projectPath(project.slug)" class="group block">
+            <img :src="'https:' + project.photos[0]" :alt="'Illustration du projet ' + project.title"
+              class="rounded-small w-full aspect-video object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
+            <h3 class="!text-xl pt-4 group-hover:text-gold transition-colors">{{ project.title }}</h3>
+          </NuxtLink>
+        </li>
+      </ul>
+    </Section>
   </div>
 </template>
 
@@ -79,17 +91,21 @@ export default {
     if (!computedProject.value) {
       throw createError({ statusCode: 404, statusMessage: 'Réalisation introuvable', fatal: true });
     }
-    const title = computed(() => computedProject.value && `${computedProject.value.title} • BEL Bureau d'Études Legavre`);
+    const similarProjects = computed(() =>
+      projects.value
+        .filter((project) => project.tags === computedProject.value?.tags && project.slug !== computedProject.value?.slug)
+        .slice(0, 3)
+    );
 
     usePageSeo({
       path: computed(() => route.path),
-      title,
-      description: computed(() => computedProject.value && `${computedProject.value.title} de BEL Bureau d'Études Legavre`),
+      title: computed(() => computedProject.value && `${computedProject.value.title} · Réalisation VRD BEL`),
+      description: computed(() => computedProject.value && projectDescription(computedProject.value)),
       image: computed(() => computedProject.value?.photos[0] ? absoluteAssetUrl(computedProject.value.photos[0]) : DEFAULT_OG_IMAGE),
     });
     useJsonLd('project-jsonld', () => (computedProject.value ? projectGraph(computedProject.value) : {}));
 
-    return { computedProject };
+    return { computedProject, similarProjects };
   },
   data() {
     return {
