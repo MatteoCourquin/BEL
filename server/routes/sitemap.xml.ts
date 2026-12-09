@@ -1,5 +1,5 @@
 import * as contentful from 'contentful';
-import { PROJECT_ORDER, projectPath, projectSlugs, sitemapXml } from '../../utils/seo.js';
+import { PROJECT_ORDER, projectPath, projectSlugs, sitemapXml } from '~~/utils/seo.js';
 
 const createClient = (contentful as any).createClient || (contentful as any).default?.createClient;
 

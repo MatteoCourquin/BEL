@@ -25,6 +25,12 @@ export default defineNuxtConfig({
   // DEV
   // // ssr: false,
   devtools: { enabled: false },
+  // The site is deployed with `nuxt generate`: no page links to the sitemap, so the crawler would skip it.
+  nitro: {
+    prerender: {
+      routes: ['/sitemap.xml'],
+    },
+  },
   runtimeConfig: {
     public: {
       contentfulSpaceId: process.env.VITE_CONTENTFUL_SPACE_ID || '',
