@@ -73,8 +73,7 @@
         <p>7 rue Surcouf, ZA d'Atlantheix<br>56450 Theix-Noyalo</p>
         <p><a href="tel:+33297475327" class="link inline-block">02 97 47 53 27</a></p>
         <p><a href="mailto:etudes@be-legavre.com" class="link inline-block">etudes@be-legavre.com</a></p>
-        <!-- TODO before merge: opening hours validated by BEL. -->
-        <p>Horaires : [À compléter]</p>
+        <p>Du lundi au vendredi, de 8 h à 18 h (fermé le week-end)</p>
       </address>
     </div>
   </section>
@@ -84,7 +83,7 @@
     <div class="flex flex-col gap-6 w-full lg:w-2/3 !text-sm">
       <div>
         <h3 class="!text-lg font-inter-bold pb-2">Éditeur du site</h3>
-        <p>Bureau d'Études Legavre (BEL), SARL au capital de [À compléter] €, 7 rue Surcouf, ZA d'Atlantheix,
+        <p>Bureau d'Études Legavre (BEL), SARL au capital de 7 622,45 €, 7 rue Surcouf, ZA d'Atlantheix,
           56450 Theix-Noyalo. Téléphone : 02 97 47 53 27. E-mail : etudes@be-legavre.com.
           SIREN 347 446 437, RCS Vannes. SIRET du siège : 347 446 437 00035.</p>
         <p>Directeur de la publication : Franck Legavre, gérant.</p>

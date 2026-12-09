@@ -55,6 +55,14 @@ export const organizationGraph = () => ({
         addressRegion: 'Bretagne',
         addressCountry: 'FR',
       },
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+          opens: '08:00',
+          closes: '18:00',
+        },
+      ],
       areaServed: [
         { '@type': 'AdministrativeArea', name: 'Morbihan' },
         { '@type': 'City', name: 'Vannes' },
