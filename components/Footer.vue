@@ -28,7 +28,7 @@
               </svg>
 
             </span>
-            <a href="mailto:etudes@be-legavre.fr">etudes@be-legavre.com</a>
+            <a href="mailto:etudes@be-legavre.com">etudes@be-legavre.com</a>
           </p>
           <p class="text-white flex items-center mr-8">
             <span class="mr-2">

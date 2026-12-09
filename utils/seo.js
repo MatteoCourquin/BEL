@@ -45,6 +45,7 @@ export const organizationGraph = () => ({
       image: DEFAULT_OG_IMAGE,
       foundingDate: '1988',
       telephone: '+33297475327',
+      email: 'etudes@be-legavre.com',
       address: {
         '@type': 'PostalAddress',
         streetAddress: "7 rue Surcouf, ZA d'Atlantheix",
