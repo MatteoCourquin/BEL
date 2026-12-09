@@ -4,7 +4,8 @@
       <Title>{{ computedProject.title }} • BEL Bureau d'Études Legavre</Title>
       <Meta name="title" :content="`${computedProject.title} • BEL Bureau d'Études Legavre`" />
       <Meta name="description" :content="`${computedProject.title} de BEL Bureau d'Études Legavre`" />
-      <Meta name="robots" content="noindex" />
+      <Meta name="robots" content="index" />
+      <Link rel="canonical" :href="`https://www.be-legavre.com${$route.path}`" />
     </Head>
     <!-- Cas 1 : Le projet a une vidéo -> Grand cadre vidéo centré sous le titre -->
     <div v-if="computedProject.video" class="max-w-default mx-auto px-x-default py-y-default">
