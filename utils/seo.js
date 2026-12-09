@@ -197,3 +197,13 @@ export const sitemapXml = (entries) => {
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 };
+
+export const sitemapUrls = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+
+// IndexNow (Bing, Yandex…): the key file must be served at the site root to prove ownership.
+export const indexNowPayload = (urls, key) => ({
+  host: new URL(SITE_URL).host,
+  key,
+  keyLocation: `${SITE_URL}/${key}.txt`,
+  urlList: urls,
+});

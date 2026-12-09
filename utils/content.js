@@ -1,5 +1,3 @@
-// Draft copy for the SEO content pass: to be validated by BEL before merge.
-
 export const HOME_FAQ = [
   {
     question: "Qu'est-ce qu'un bureau d'études VRD ?",

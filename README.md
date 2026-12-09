@@ -86,5 +86,7 @@ yarn test
 
 - Per-page `<title>`, description, canonical and Open Graph tags are set with `usePageSeo()` (`composables/seo.js`).
 - JSON-LD structured data is built by pure functions in `utils/seo.js` and injected with `useJsonLd()`: organization on every page, breadcrumb and project data on `/realisations` and `/realisation/[slug]`.
-- `/sitemap.xml` is built from Contentful projects (`server/routes/sitemap.xml.ts`). It is listed in `nitro.prerender.routes` so `nuxt generate` writes it as a static file; rebuild the site after publishing projects. `public/robots.txt` points to it.
+- `/sitemap.xml` is built from Contentful projects (`server/routes/sitemap.xml.ts`). It is listed in `nitro.prerender.routes` so `nuxt generate` writes it as a static file; rebuild the site after publishing projects. `public/robots.txt` points to it and explicitly allows AI search crawlers.
+- `public/llms.txt` summarizes the company and its key pages for AI answer engines.
+- After a production deploy, run `yarn indexnow` to submit every sitemap URL to IndexNow (Bing, Yandex…). The key file is `public/dc80a09df0f831bf821e57795aea7cb3.txt`.
 # bel

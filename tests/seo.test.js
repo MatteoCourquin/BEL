@@ -14,6 +14,8 @@ import {
   projectSlugs,
   serializeJsonLd,
   sitemapXml,
+  sitemapUrls,
+  indexNowPayload,
 } from '../utils/seo.js';
 import { HOME_FAQ } from '../utils/content.js';
 import { contentfulImage, contentfulSrcset } from '../utils/image.js';
@@ -140,4 +142,15 @@ test('contentfulSrcset lists one candidate per width', () => {
     contentfulSrcset('//x/a.jpg', [320, 640], { ratio: 1 }),
     'https://x/a.jpg?fm=webp&q=70&w=320&h=320&fit=fill 320w, https://x/a.jpg?fm=webp&q=70&w=640&h=640&fit=fill 640w',
   );
+});
+
+test('sitemapUrls extracts every loc and indexNowPayload targets the site host', () => {
+  const urls = sitemapUrls(sitemapXml([{ path: '/' }, { path: '/contact' }]));
+  assert.deepEqual(urls, [`${SITE_URL}/`, `${SITE_URL}/contact`]);
+  assert.deepEqual(indexNowPayload(urls, 'abc'), {
+    host: 'www.be-legavre.com',
+    key: 'abc',
+    keyLocation: `${SITE_URL}/abc.txt`,
+    urlList: urls,
+  });
 });
