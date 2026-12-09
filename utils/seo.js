@@ -1,0 +1,143 @@
+import { formatSlug } from '../composables/slug.js';
+
+export const SITE_URL = 'https://www.be-legavre.com';
+export const SITE_NAME = "BEL – Bureau d'Études Legavre";
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/ogimage.png`;
+
+const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+
+export const projectPath = (title) => `/realisation/${formatSlug(title)}`;
+
+// Contentful returns protocol-relative asset URLs ("//images.ctfassets.net/...").
+export const absoluteAssetUrl = (url) => (url.startsWith('//') ? `https:${url}` : url);
+
+// Escape "<" so a value containing "</script>" cannot close the JSON-LD script tag.
+export const serializeJsonLd = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
+
+export const organizationGraph = () => ({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': ['Organization', 'ProfessionalService'],
+      '@id': ORGANIZATION_ID,
+      name: SITE_NAME,
+      alternateName: ['BEL', "Bureau d'Études Legavre", 'BET Legavre'],
+      description:
+        "Bureau d'études VRD et maître d'œuvre voirie et réseaux divers près de Vannes, dans le Morbihan, depuis 1988.",
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/favicon/apple-touch-icon.png`,
+      image: DEFAULT_OG_IMAGE,
+      foundingDate: '1988',
+      telephone: '+33297475327',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: "7 rue Surcouf, ZA d'Atlantheix",
+        postalCode: '56450',
+        addressLocality: 'Theix-Noyalo',
+        addressRegion: 'Bretagne',
+        addressCountry: 'FR',
+      },
+      areaServed: [
+        { '@type': 'AdministrativeArea', name: 'Morbihan' },
+        { '@type': 'City', name: 'Vannes' },
+      ],
+      knowsAbout: [
+        'Voirie et réseaux divers (VRD)',
+        "Maîtrise d'œuvre VRD",
+        'Aménagements urbains',
+        "Aménagements autour de l'habitat",
+        "Zones d'activités et centres techniques",
+        "Aménagements paysagers autour d'équipements publics",
+        'Programmes de voiries communales',
+      ],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: SITE_NAME,
+      inLanguage: 'fr-FR',
+      publisher: { '@id': ORGANIZATION_ID },
+    },
+  ],
+});
+
+// Project titles follow "Commune - Project name"; the prefix is the project location.
+const projectLocation = (title) => {
+  const [commune, ...rest] = title.split(' - ');
+  return rest.length ? commune.trim() : undefined;
+};
+
+const breadcrumb = (items) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.name,
+    item: `${SITE_URL}${item.path}`,
+  })),
+});
+
+export const projectGraph = (project) => {
+  const path = projectPath(project.title);
+  const location = projectLocation(project.title);
+  const work = {
+    '@type': 'CreativeWork',
+    '@id': `${SITE_URL}${path}#project`,
+    name: project.title.trim(),
+    url: `${SITE_URL}${path}`,
+    dateCreated: project.date,
+    image: project.photos.map(absoluteAssetUrl),
+    creator: { '@id': ORGANIZATION_ID },
+    inLanguage: 'fr-FR',
+  };
+  if (project.shortdescription) work.abstract = project.shortdescription;
+  if (location) work.contentLocation = { '@type': 'Place', name: location };
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumb([
+        { name: 'Accueil', path: '/' },
+        { name: 'Réalisations', path: '/realisations' },
+        { name: work.name, path },
+      ]),
+      work,
+    ],
+  };
+};
+
+export const projectListGraph = (projects) => ({
+  '@context': 'https://schema.org',
+  '@graph': [
+    breadcrumb([
+      { name: 'Accueil', path: '/' },
+      { name: 'Réalisations', path: '/realisations' },
+    ]),
+    {
+      '@type': 'ItemList',
+      name: 'Réalisations de BEL – Bureau d’Études Legavre',
+      itemListElement: projects.map((project, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${SITE_URL}${projectPath(project.title)}`,
+        name: project.title.trim(),
+      })),
+    },
+  ],
+});
+
+const escapeXml = (value) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export const sitemapXml = (entries) => {
+  const urls = entries
+    // Contentful can hold two entries with the same title (same slug): keep the first one only.
+    .filter((entry, index) => entries.findIndex((other) => other.path === entry.path) === index)
+    .map(({ path, lastmod }) => {
+      const lastmodTag = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : '';
+      return `  <url><loc>${escapeXml(`${SITE_URL}${path}`)}</loc>${lastmodTag}</url>`;
+    })
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+};

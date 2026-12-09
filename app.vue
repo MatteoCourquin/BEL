@@ -11,6 +11,8 @@
 <script setup>
 const { $client } = useNuxtApp();
 
+useJsonLd('organization-jsonld', organizationGraph);
+
 const formatDescription = (contentfulData) => {
   const formattedParagraphs = contentfulData.map((entry) => {
     const paragraphs = entry.content.map((paragraph) => {

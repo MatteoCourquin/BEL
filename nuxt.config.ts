@@ -10,11 +10,6 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: "msapplication-TileColor", content: "#a7904a"},
         { name: "theme-color", content: "#ffffff"},
-        { name: "keywords", content: "bureau etudes legavre vrd vannes" },
-        { hid: 'og:title', property: 'og:title', content: "BEL Bureau d'Études Legavre" },
-        { hid: 'og:description', property: 'og:description', content: "BEL Bureau d'Études Legavre" },
-        { hid: 'og:image', property: 'og:image', content: '/ogimage.png' },
-        { hid: 'og:url', property: 'og:url', content: 'https://www.be-legavre.com/' },
       ],
       link: [
         { rel: "apple-touch-icon", sizes: "180x180", href: "/favicon/apple-touch-icon.png"},

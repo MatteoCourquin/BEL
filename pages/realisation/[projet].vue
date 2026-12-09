@@ -1,12 +1,5 @@
 <template>
   <div v-if="computedProject">
-    <Head>
-      <Title>{{ computedProject.title }} • BEL Bureau d'Études Legavre</Title>
-      <Meta name="title" :content="`${computedProject.title} • BEL Bureau d'Études Legavre`" />
-      <Meta name="description" :content="`${computedProject.title} de BEL Bureau d'Études Legavre`" />
-      <Meta name="robots" content="index" />
-      <Link rel="canonical" :href="`https://www.be-legavre.com${$route.path}`" />
-    </Head>
     <!-- Cas 1 : Le projet a une vidéo -> Grand cadre vidéo centré sous le titre -->
     <div v-if="computedProject.video" class="max-w-default mx-auto px-x-default py-y-default">
       <div>
@@ -77,6 +70,24 @@
 <script>
 export default {
   name: 'Project',
+  setup() {
+    const route = useRoute();
+    const projects = useProjects();
+    const computedProject = computed(() =>
+      projects.value.find((project) => formatSlug(project.title) === formatSlug(route.params.projet))
+    );
+    const title = computed(() => computedProject.value && `${computedProject.value.title} • BEL Bureau d'Études Legavre`);
+
+    usePageSeo({
+      path: computed(() => route.path),
+      title,
+      description: computed(() => computedProject.value && `${computedProject.value.title} de BEL Bureau d'Études Legavre`),
+      image: computed(() => computedProject.value?.photos[0] ? absoluteAssetUrl(computedProject.value.photos[0]) : DEFAULT_OG_IMAGE),
+    });
+    useJsonLd('project-jsonld', () => (computedProject.value ? projectGraph(computedProject.value) : {}));
+
+    return { computedProject };
+  },
   data() {
     return {
       isImageOpen: false,
@@ -125,11 +136,6 @@ export default {
       }, { rootMargin: '200px' });
 
       this.videoObserver.observe(video);
-    },
-  },
-  computed: {
-    computedProject() {
-      return useProjects().value.find((project) => formatSlug(project.title) === formatSlug(useRoute().params.projet))
     },
   },
   watch: {

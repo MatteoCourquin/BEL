@@ -1,18 +1,10 @@
 <template>
-  <Head>
-    <Title itemprop="name">BEL Bureau d'Études Legavre</Title>
-    <Meta name="title" content="BEL Bureau d'Études Legavre" />
-    <Meta name="description"
-      content="BEL développe ses compétences et améliore ses moyens techniques dans le domaine de la maîtrise d’oeuvre VRD." />
-    <Meta name="robots" content="index" />
-    <Link rel="canonical" href="https://www.be-legavre.com/" />
-  </Head>
-  <section itemscope itemtype="http://schema.org/Organization"
+  <section
     class="min-h-screen-header max-w-default py-y-default mx-auto px-x-default relative flex sm:block flex-col gap-20 justify-between">
-    <div itemprop="additionalProperty">
-      <p itemprop="value" class="font-michroma">Maitre d'oeuvre VRD depuis 1988</p>
-      <h1 itemprop="name" class="uppercase py-8 sm:whitespace-nowrap">Bureau d'études <br>Legavre</h1>
-      <p itemprop="description" class="w-full sm:w-2/3 pb-8">Notre bureau d’études n’a de cesse de développer ses
+    <div>
+      <p class="font-michroma">Maitre d'oeuvre VRD depuis 1988</p>
+      <h1 class="uppercase py-8 sm:whitespace-nowrap">Bureau d'études <br>Legavre</h1>
+      <p class="w-full sm:w-2/3 pb-8">Notre bureau d’études n’a de cesse de développer ses
         compétences et d’améliorer sa technicité dans le domaine de la maîtrise d’oeuvre des infrastructures VRD (Voirie
         et Réseaux Divers) pour l’aménagement des territoires Morbihannais, Bretons et limitrophes</p>
       <ButtonScroll />
@@ -81,14 +73,14 @@
             class="right flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
             <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
               <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
-                alt="logo partenaire" />
+                :alt="partenaire.name" />
             </div>
           </div>
           <div ref="partenaireContainerRight2"
             class="right flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
             <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
               <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
-                alt="logo partenaire" />
+                :alt="partenaire.name" />
             </div>
           </div>
         </div>
@@ -97,14 +89,14 @@
             class="left flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
             <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
               <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
-                alt="logo partenaire" />
+                :alt="partenaire.name" />
             </div>
           </div>
           <div ref="partenaireContainerLeft2"
             class="left flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
             <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
               <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
-                alt="logo partenaire" />
+                :alt="partenaire.name" />
             </div>
           </div>
         </div>
@@ -119,6 +111,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 export default {
+  setup() {
+    usePageSeo({
+      path: "/",
+      title: "BEL Bureau d'Études Legavre",
+      description: "BEL développe ses compétences et améliore ses moyens techniques dans le domaine de la maîtrise d’oeuvre VRD.",
+    });
+  },
   name: "Index",
   data() {
     return {
@@ -170,48 +169,63 @@ export default {
       partenaires: [
         {
           img: "/arzon.svg",
+          name: "Commune d'Arzon",
         },
         {
           img: "/nivillac.svg",
+          name: "Commune de Nivillac",
         },
         {
           img: "/erdeven.svg",
+          name: "Commune d'Erdeven",
         },
         {
           img: "/locoal-mendon.svg",
+          name: "Commune de Locoal-Mendon",
         },
         {
           img: "/malansac.svg",
+          name: "Commune de Malansac",
         },
         {
           img: "/arradon.svg",
+          name: "Commune d'Arradon",
         },
         {
           img: "/artz.svg",
+          name: "Commune de l'Île-d'Arz",
         },
         {
           img: "/peaule.svg",
+          name: "Commune de Péaule",
         },
         {
           img: "/sarzeau.svg",
+          name: "Commune de Sarzeau",
         },
         {
           img: "/baden.svg",
+          name: "Commune de Baden",
         },
         {
           img: "/questembert.svg",
+          name: "Commune de Questembert",
         },
         {
           img: "/iut.svg",
+          name: "IUT de Vannes – Université Bretagne Sud",
         },
         {
           img: "/ministere.svg",
+          name: "Ministère de la Transition écologique et de la Cohésion des territoires",
         },
         {
           img: "/port.svg",
+          name: "Compagnie des Ports du Morbihan",
         },
         {
           img: "/morbihan.svg",
+          name: "Département du Morbihan",
         },
       ],
     };

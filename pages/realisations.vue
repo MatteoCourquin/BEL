@@ -1,11 +1,4 @@
 <template>
-  <Head>
-    <Title>Projets • BEL Bureau d'Études Legavre</Title>
-    <Meta name="title" content="Projets • BEL Bureau d'Études Legavre" />
-    <Meta name="description" content="Projets réalisés par BEL dans le domaine de la maîtrise d’oeuvre VRD." />
-    <Meta name="robots" content="index" />
-    <Link rel="canonical" href="https://www.be-legavre.com/realisations" />
-  </Head>
   <section class="min-h-screen-header">
     <Tabs v-model="activeTab" @update:activeTab="setActiveTab" />
     <section class="mx-auto max-w-default px-x-default pb-y-default">
@@ -35,6 +28,15 @@
 
 <script>
 export default {
+  setup() {
+    usePageSeo({
+      path: "/realisations",
+      title: "Projets • BEL Bureau d'Études Legavre",
+      description: "Projets réalisés par BEL dans le domaine de la maîtrise d’oeuvre VRD.",
+    });
+    const projects = useProjects();
+    useJsonLd('projects-jsonld', () => projectListGraph(projects.value));
+  },
   data() {
     const route = useRoute();
     return {

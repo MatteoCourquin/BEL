@@ -1,11 +1,4 @@
 <template>
-  <Head>
-    <Title>Presse • BEL Bureau d'Études Legavre</Title>
-    <Meta name="title" content="Presse • BEL Bureau d'Études Legavre" />
-    <Meta name="description" content="Liste des articles de presse à propos des différentes réalisations BE-Legavre." />
-    <Meta name="robots" content="index" />
-    <Link rel="canonical" href="https://www.be-legavre.com/presse" />
-  </Head>
   <section
     class="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-1 max-w-default px-0 lg:px-x-default py-y-default mx-auto min-h-screen-header lg:min-h-fit lg:h-screen-header">
     <div
@@ -64,6 +57,13 @@
 
 <script>
 export default {
+  setup() {
+    usePageSeo({
+      path: "/presse",
+      title: "Presse • BEL Bureau d'Études Legavre",
+      description: "Liste des articles de presse à propos des différentes réalisations BE-Legavre.",
+    });
+  },
   name: "Presse",
   data() {
     return {
