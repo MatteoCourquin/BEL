@@ -24,7 +24,10 @@
         <NuxtLink :to="{ path: '/realisations', query: { tab: formatSlug(service.title) } }"
           class="group grid grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] md:grid-cols-[3rem_minmax(0,18rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-8 gap-y-2 items-baseline py-6">
           <span class="font-michroma !text-sm text-gold-dark tabular-nums">{{ String(index + 1).padStart(2, '0') }}</span>
-          <h3 class="!text-lg md:!text-xl !leading-snug font-inter-bold transition-colors duration-200 group-hover:text-gold-dark">{{ service.title }}</h3>
+          <span class="flex items-center gap-3">
+            <ServiceIcon :name="service.icon" class="shrink-0" aria-hidden="true" />
+            <h3 class="!text-lg md:!text-xl !leading-snug font-inter-bold transition-colors duration-200 group-hover:text-gold-dark">{{ service.title }}</h3>
+          </span>
           <span class="col-start-3 row-start-1 md:col-start-4 justify-self-end text-gold-dark transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
           <p class="col-start-2 col-span-2 md:col-start-3 md:col-span-1 md:row-start-1 !text-sm">{{ service.description }}</p>
         </NuxtLink>
@@ -150,22 +153,27 @@ export default {
       services: [
         {
           title: "Aménagements urbains",
+          icon: "map",
           description: "Requalification de centres-bourgs, entrées de bourg, places et rues : nous concevons des espaces publics qui partagent la voirie entre piétons, cyclistes et véhicules, intègrent la gestion des eaux pluviales et sécurisent les déplacements. Nous coordonnons les concessionnaires de réseaux pour limiter la gêne pendant les travaux.",
         },
         {
           title: "Aménagements autour de l’habitat",
+          icon: "house",
           description: "Lotissements et opérations de logements : conception des voiries internes, des réseaux (eaux usées, eaux pluviales, eau potable, électricité, télécoms, éclairage) et des espaces communs, en lien avec les règles d'urbanisme de la commune et les gestionnaires de réseaux.",
         },
         {
           title: "Zones d’activités et centres techniques",
+          icon: "building",
           description: "Création et extension de zones d'activités, aménagement des abords de centres techniques : voiries adaptées aux poids lourds, stationnements, réseaux et gestion des eaux pluviales à l'échelle de la parcelle ou de la zone.",
         },
         {
           title: "Aménagements paysagers autour d’Equipements Publics",
+          icon: "landscape",
           description: "Abords d'équipements publics, aires de jeux, city parks, cimetières : nous associons VRD et paysage pour des aménagements durables, qui font une place à la gestion de l'eau et à la préservation de la biodiversité.",
         },
         {
           title: "Programmes de voiries communales",
+          icon: "road",
           description: "Programmes de voirie communale, giratoires, aménagements de sécurité et liaisons douces : diagnostic, conception, consultation des entreprises et suivi des chantiers, au plus près des services techniques de la commune.",
         },
       ],
