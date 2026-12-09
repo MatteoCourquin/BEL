@@ -19,63 +19,31 @@
     </div>
   </section>
   <Section variant="heading3" title="Domaines d'intervention">
-    <div class="px-x-default max-w-default mx-auto grid grid-services gap-8 md:gap-10">
-      <NuxtLink
-        v-for="(service, index) in services"
-        :key="index"
-        :to="{ path: '/realisations', query: { tab: formatSlug(service.title) } }"
-        class="flex gap-2 md:gap-4 items-center group cursor-pointer"
-      >
-        <div class="w-10 shrink-0 flex justify-center items-center">
+    <ul class="px-x-default max-w-default mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+      <li v-for="(service, index) in services" :key="index"
+        class="flex flex-col border border-gray hover:border-gold transition-colors duration-300 rounded-medium p-8">
+        <div class="w-10 h-10 flex items-center">
           <ServiceIcon :name="service.icon" />
         </div>
-        <p class="shrink group-hover:text-gold transition-colors duration-200">{{ service.title }}</p>
-      </NuxtLink>
-    </div>
-    <div class="px-x-default max-w-default mx-auto pt-10 md:pt-14 flex flex-col gap-4">
-      <details v-for="(service, index) in services" :key="index" class="border-b border-gray pb-4 group">
-        <summary class="cursor-pointer flex justify-between items-center gap-4 list-none">
-          <h3 class="!text-xl font-inter-bold group-open:text-gold transition-colors">{{ service.title }}</h3>
-          <span class="text-gold text-2xl group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
-        </summary>
-        <p class="pt-4 w-full md:w-2/3">{{ service.description }}</p>
-        <ul v-if="projectsOf(service).length" class="pt-4 flex flex-col gap-1">
+        <h3 class="!text-xl !leading-snug font-inter-bold pt-6 pb-3">{{ service.title }}</h3>
+        <p class="!text-sm pb-6">{{ service.description }}</p>
+        <ul v-if="projectsOf(service).length" class="flex flex-col gap-2 pb-6 border-t border-gray pt-4">
           <li v-for="project in projectsOf(service)" :key="project.slug">
-            <NuxtLink :to="projectPath(project.slug)" class="link inline-block">{{ project.title }}</NuxtLink>
+            <NuxtLink :to="projectPath(project.slug)" class="!text-sm hover:text-gold transition-colors">{{ project.title }}</NuxtLink>
           </li>
         </ul>
         <NuxtLink :to="{ path: '/realisations', query: { tab: formatSlug(service.title) } }"
-          class="inline-block pt-4 !text-gold !text-sm font-michroma lowercase">Toutes les réalisations #{{ service.title }}</NuxtLink>
-      </details>
-    </div>
+          class="mt-auto !text-gold !text-sm font-michroma lowercase hover:underline">Voir les réalisations →</NuxtLink>
+      </li>
+    </ul>
   </Section>
   <Section variant="heading3" title="BEL en chiffres">
     <dl class="px-x-default max-w-default mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
-      <div v-for="(figure, index) in figures" :key="index" class="flex flex-col-reverse gap-2">
+      <div v-for="(figure, index) in figures" :key="index" class="flex flex-col gap-2">
         <dt class="!text-sm">{{ figure.label }}</dt>
-        <dd class="font-michroma text-3xl md:text-5xl text-gold whitespace-nowrap">{{ figure.value }}</dd>
+        <dd class="order-first font-michroma text-3xl md:text-5xl text-gold whitespace-nowrap">{{ figure.value }}</dd>
       </div>
     </dl>
-  </Section>
-  <Section variant="heading3" title="Nos missions de maîtrise d'œuvre">
-    <div class="px-x-default max-w-default mx-auto">
-      <p class="pb-8 w-full md:w-2/3">Nous accompagnons le maître d'ouvrage du début à la fin de chaque projet,
-        selon les étapes de la maîtrise d'œuvre publique :</p>
-      <table class="w-full text-left border-collapse">
-        <thead>
-          <tr class="border-b border-gold">
-            <th scope="col" class="py-3 pr-4 font-michroma !text-sm text-gold w-1/3">Mission</th>
-            <th scope="col" class="py-3 font-michroma !text-sm text-gold">Contenu</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(mission, index) in missions" :key="index" class="border-b border-gray align-top">
-            <th scope="row" class="py-3 pr-4 font-inter-bold">{{ mission.name }}</th>
-            <td class="py-3">{{ mission.content }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
   </Section>
   <Section variant="heading3" title="réalisations">
     <div ref="slider" class="flex gap-8 md:gap-14 overflow-x-scroll md:pt-10 no-scrollbar">
@@ -111,61 +79,63 @@
     </div>
   </Section>
   <Section variant="heading3" title="Nos clients">
-    <div class="max-w-default mx-auto px-x-default">
-      <div class="overflow-hidden relative partners-mask">
-        <div class="flex flex-nowrap">
-          <div ref="partenaireContainerRight1"
-            class="right flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
-            <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
+    <div class="max-w-[1920px] mx-auto">
+      <div class="overflow-hidden partners-mask flex flex-col gap-10 pt-10">
+        <div v-for="row in 2" :key="row" :class="['marquee-track flex w-max', row === 2 && 'marquee-reverse']">
+          <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2"
+            class="flex shrink-0 gap-8 md:gap-14 pr-8 md:pr-14">
+            <li v-for="(partenaire, index) in partenaires" :key="index" class="shrink-0">
               <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
-                :alt="partenaire.name" />
-            </div>
-          </div>
-          <div ref="partenaireContainerRight2"
-            class="right flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
-            <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
-              <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
-                :alt="partenaire.name" />
-            </div>
-          </div>
-        </div>
-        <div class="flex flex-nowrap flex-row-reverse">
-          <div ref="partenaireContainerLeft1"
-            class="left flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
-            <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
-              <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
-                :alt="partenaire.name" />
-            </div>
-          </div>
-          <div ref="partenaireContainerLeft2"
-            class="left flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
-            <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
-              <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
-                :alt="partenaire.name" />
-            </div>
-          </div>
+                :alt="copy === 1 ? partenaire.name : ''" />
+            </li>
+          </ul>
         </div>
       </div>
     </div>
   </Section>
   <Section variant="heading3" title="Questions fréquentes">
-    <div class="px-x-default max-w-default mx-auto flex flex-col gap-4">
-      <details v-for="(item, index) in HOME_FAQ" :key="index" class="border-b border-gray pb-4 group">
-        <summary class="cursor-pointer flex justify-between items-center gap-4 list-none">
-          <h3 class="!text-xl font-inter-bold group-open:text-gold transition-colors">{{ item.question }}</h3>
-          <span class="text-gold text-2xl group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
-        </summary>
-        <p class="pt-4 w-full md:w-2/3">{{ item.answer }}</p>
-      </details>
+    <div class="px-x-default max-w-default mx-auto flex flex-col border-t border-gray">
+      <div v-for="(item, index) in HOME_FAQ" :key="index" class="border-b border-gray">
+        <h3 class="!text-xl !leading-snug font-inter-bold">
+          <button type="button" class="w-full flex justify-between items-center gap-4 py-5 text-left group"
+            :aria-expanded="openFaq === index" :aria-controls="'faq-answer-' + index" @click="toggleFaq(index)">
+            <span :class="['transition-colors duration-300 group-hover:text-gold', openFaq === index && 'text-gold']">{{ item.question }}</span>
+            <span :class="['text-gold text-2xl leading-none transition-transform duration-300', openFaq === index && 'rotate-45']"
+              aria-hidden="true">+</span>
+          </button>
+        </h3>
+        <div :id="'faq-answer-' + index" role="region" :aria-hidden="openFaq !== index"
+          :class="['grid transition-[grid-template-rows] duration-300 ease-out', openFaq === index ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]']">
+          <div class="overflow-hidden">
+            <p :class="['pb-5 w-full md:w-2/3 transition-opacity duration-300', openFaq === index ? 'opacity-100' : 'opacity-0']">{{ item.answer }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Section>
+  <Section variant="heading3" title="Nos missions de maîtrise d'œuvre">
+    <div class="px-x-default max-w-default mx-auto">
+      <p class="pb-8 w-full md:w-2/3">Nous accompagnons le maître d'ouvrage du début à la fin de chaque projet,
+        selon les étapes de la maîtrise d'œuvre publique :</p>
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-gold">
+            <th scope="col" class="py-3 pr-4 font-michroma !text-sm text-gold w-1/3">Mission</th>
+            <th scope="col" class="py-3 font-michroma !text-sm text-gold">Contenu</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(mission, index) in missions" :key="index" class="border-b border-gray align-top">
+            <th scope="row" class="py-3 pr-4 font-inter-bold">{{ mission.name }}</th>
+            <td class="py-3">{{ mission.content }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </Section>
 </template>
 
 <script>
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-gsap.registerPlugin(ScrollTrigger);
-
 export default {
   setup() {
     usePageSeo({
@@ -179,6 +149,7 @@ export default {
   data() {
     return {
       paddingProjects: 0,
+      openFaq: null,
       services: [
         {
           title: "Aménagements urbains",
@@ -302,6 +273,9 @@ export default {
     };
   },
   methods: {
+    toggleFaq(index) {
+      this.openFaq = this.openFaq === index ? null : index;
+    },
     projectsOf(service) {
       return useProjects().value.filter((project) => formatSlug(project.tags) === formatSlug(service.title)).slice(0, 3);
     },
@@ -335,23 +309,6 @@ export default {
             (this.$refs.sliderItem[0].clientWidth + this.paddingProjects) * 1,
         });
     },
-  },
-  mounted() {
-    const partenaireContainer = [
-      this.$refs.partenaireContainerRight1,
-      this.$refs.partenaireContainerRight2,
-      this.$refs.partenaireContainerLeft1,
-      this.$refs.partenaireContainerLeft2,
-    ];
-
-    partenaireContainer.forEach((container) => {
-      gsap.to(container, {
-        x: container.className.includes("right") ? "-100%" : "100%",
-        ease: "linear",
-        repeat: -1,
-        duration: 40,
-      });
-    });
   },
   computed: {
     computedProjects() {
@@ -401,8 +358,26 @@ export default {
   }
 }
 
-.grid-services {
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+
+.marquee-track {
+  animation: marquee 60s linear infinite;
+}
+
+.marquee-reverse {
+  animation-direction: reverse;
+}
+
+// Each track holds two identical copies: sliding by half its width loops seamlessly at any screen size.
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
 }
 
 .partners-mask {
