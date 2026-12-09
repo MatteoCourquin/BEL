@@ -5,7 +5,7 @@
       class="flex justify-center items-center pb-10 lg:pb-0 lg:col-start-2 lg:col-end-3 lg:row-end-2 overflow-hidden lg:overflow-visible px-0 lg:px-x-default">
       <Swiper class="w-7/12 md:w-9/12 lg:w-[90%] h-fit flex justify-center items-center select-none"
         :modules="[SwiperAutoplay, SwiperEffectCards]" :slides-per-view="1" :loop="false" :effect="'cards'"
-        @slideChange="onSlideChange">
+        @swiper="onSwiper" @slideChange="onSlideChange">
         <SwiperSlide v-for="(article, index) in computedArticles" :key="index"
           class="w-full h-fit rounded-small shadow-lg cursor-pointer">
           <img class="rounded-small w-full h-[50vh] max-h-96 object-cover" :src="'https:' + article.photo"
@@ -47,11 +47,25 @@
 
     <div v-if="computedArticles.length != 0"
       class="flex flex-col relative lg:col-start-1 lg:col-end-2 lg:row-end-2 px-x-default lg:px-0">
+      <h1 class="h4 pb-6">BEL dans la presse</h1>
       <p class="pb-2 font-michroma">{{ computedArticles[currentArticle].subtitle }}</p>
       <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedArticles[currentArticle].date) }}</p>
-      <h3 class="pb-10">{{ computedArticles[currentArticle].title }}</h3>
+      <h2 class="h3 pb-10">{{ computedArticles[currentArticle].title }}</h2>
       <div class="overflow-y-scroll article-description" v-html="computedArticles[currentArticle].content"></div>
     </div>
+  </section>
+  <section v-if="computedArticles.length > 1" class="max-w-default px-x-default pb-y-default mx-auto">
+    <h2 class="h4 pb-6">Tous les articles</h2>
+    <ul class="flex flex-col border-t border-gray">
+      <li v-for="(article, index) in computedArticles" :key="index" class="border-b border-gray">
+        <button type="button" class="w-full text-left py-4 flex flex-col md:flex-row md:items-baseline gap-1 md:gap-6 group"
+          @click="showArticle(index)">
+          <span class="text-xs md:w-32 shrink-0">{{ formatDate(article.date) }}</span>
+          <h3 class="!text-lg font-inter-bold group-hover:text-gold transition-colors">{{ article.title }}</h3>
+          <span class="font-michroma !text-sm">{{ article.subtitle }}</span>
+        </button>
+      </li>
+    </ul>
   </section>
 </template>
 
@@ -60,8 +74,8 @@ export default {
   setup() {
     usePageSeo({
       path: "/presse",
-      title: "Presse • BEL Bureau d'Études Legavre",
-      description: "Liste des articles de presse à propos des différentes réalisations BE-Legavre.",
+      title: "BEL dans la presse · Projets VRD dans le Morbihan",
+      description: "Articles de presse consacrés aux projets d'aménagement et de voirie menés par BEL – Bureau d'Études Legavre dans le Morbihan.",
     });
   },
   name: "Presse",
@@ -74,8 +88,16 @@ export default {
     };
   },
   methods: {
+    onSwiper(swiper) {
+      this.swiper = swiper;
+    },
     onSlideChange(swiper) {
       this.currentArticle = swiper.activeIndex;
+    },
+    showArticle(index) {
+      this.swiper?.slideTo(index);
+      this.currentArticle = index;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     nextImage() {
       const currentIndex = this.galleryImages.findIndex((url) => url === this.urlImage);

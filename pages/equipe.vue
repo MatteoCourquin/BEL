@@ -1,6 +1,6 @@
 <template>
   <section class="h-screen-header max-w-default pt-y-default mx-auto flex flex-col px-x-default relative">
-    <h3 class="pb-4 grow-0">Une équipe soudée et une entité à taille humaine.</h3>
+    <h1 class="h3 pb-4 grow-0">Une équipe soudée et une entité à taille humaine.</h1>
     <p class="grow-0">
       Le BET LEGAVRE est en mesure d’apporter son expertise technique, ses compétences de conception, de suivi de travaux
       et de coordination pour l’aménagement des opérations liées aux voiries, réseaux mais également au paysage. Depuis
@@ -15,13 +15,23 @@
       <img src="/images/equipe.webp" alt="Équipe du Bureau d'études Legavre" class="rounded-md object-cover w-full" />
     </div>
   </section>
+  <section class="max-w-default pt-y-default mt-10 mx-auto px-x-default">
+    <h2 class="h3 py-10">BEL en bref</h2>
+    <!-- TODO before merge: replace every [À compléter] with facts validated by BEL. -->
+    <dl class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-8 border-t border-gray">
+      <template v-for="(fact, index) in facts" :key="index">
+        <dt class="font-inter-bold pt-4 md:pb-4 md:border-b border-gray">{{ fact.label }}</dt>
+        <dd class="pb-4 md:pt-4 border-b border-gray">{{ fact.value }}</dd>
+      </template>
+    </dl>
+  </section>
   <section
     class="flex flex-col justify-center sm:items-start min-h-[800px] max-w-default py-y-default mx-auto items-center px-x-default">
-    <h3 class="py-10">Notre équipe d'experts</h3>
+    <h2 class="h3 py-10">Notre équipe d'experts</h2>
     <div class="w-full grid grid-equipe justify-items-center justify-center gap-10">
       <div v-for="(member, index) in  team " :key="index" class="w-full">
         <img :src="member.image" :alt="'Photo de ' + member.name" class="rounded-md aspect-square object-cover w-full" />
-        <h4 class="py-2 md:py-4">{{ member.name }}</h4>
+        <h3 class="h4 py-2 md:py-4">{{ member.name }}</h3>
         <p class="font-inter-bold">{{ member.job }}</p>
         <div :ref="'description' + index" class="equipe-description pt-2 md:pt-4" v-html=member.description></div>
         <button class="link pt-2 md:pt-4" @click="showDescription('description' + index)">En voir plus</button>
@@ -35,13 +45,24 @@ export default {
   setup() {
     usePageSeo({
       path: "/equipe",
-      title: "Équipe • BEL Bureau d'Études Legavre",
-      description: "Présentation de nos maîtres d'oeuvre VRD et des membres de l'équipe BEL.",
+      title: "Le bureau d'études VRD BEL et son équipe · Theix-Noyalo",
+      description: "Depuis 1988, BEL – Bureau d'Études Legavre réunit à Theix-Noyalo, près de Vannes, une équipe de maîtrise d'œuvre VRD et de projet paysager.",
     });
   },
   name: "Equipe",
   data() {
     return {
+      facts: [
+        { label: "Raison sociale", value: "Bureau d'Études Legavre (BEL)" },
+        { label: "Création", value: "1988" },
+        { label: "Activité", value: "Maîtrise d'œuvre VRD (voirie et réseaux divers) et aménagements paysagers" },
+        { label: "Adresse", value: "7 rue Surcouf, ZA d'Atlantheix, 56450 Theix-Noyalo" },
+        { label: "Zone d'intervention", value: "Morbihan (80 % des projets), Bretagne et départements limitrophes" },
+        { label: "Gérant", value: "Franck [nom à compléter], gérant depuis 2008" },
+        { label: "SIREN", value: "[À compléter]" },
+        { label: "Qualifications", value: "[À compléter]" },
+        { label: "Contact", value: "02 97 47 53 27 · etudes@be-legavre.com" },
+      ],
       team: [
         {
           name: "Franck",
