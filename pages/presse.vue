@@ -58,11 +58,11 @@
     <h2 class="h4 pb-6">Tous les articles</h2>
     <ul class="flex flex-col border-t border-gray">
       <li v-for="(article, index) in computedArticles" :key="index" class="border-b border-gray">
-        <button type="button" class="w-full text-left py-4 flex flex-col md:flex-row md:items-baseline gap-1 md:gap-6 group"
+        <button type="button" class="w-full text-left py-4 flex flex-col items-start gap-1 group"
           @click="showArticle(index)">
-          <span class="text-xs md:w-32 shrink-0">{{ formatDate(article.date) }}</span>
-          <h3 class="!text-lg font-inter-bold group-hover:text-gold transition-colors">{{ article.title }}</h3>
           <span class="font-michroma !text-sm">{{ article.subtitle }}</span>
+          <h3 class="!text-lg !leading-snug font-inter-bold group-hover:text-gold transition-colors">{{ article.title }}</h3>
+          <span class="text-xs">{{ formatDate(article.date) }}</span>
         </button>
       </li>
     </ul>

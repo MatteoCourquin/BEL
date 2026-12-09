@@ -15,15 +15,6 @@
       <img src="/images/equipe.webp" alt="Équipe du Bureau d'études Legavre" class="rounded-md object-cover w-full" />
     </div>
   </section>
-  <section class="max-w-default pt-y-default mt-10 mx-auto px-x-default">
-    <h2 class="h3 py-10">BEL en bref</h2>
-    <dl class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-8 border-t border-gray">
-      <template v-for="(fact, index) in facts" :key="index">
-        <dt class="font-inter-bold pt-4 md:pb-4 md:border-b border-gray">{{ fact.label }}</dt>
-        <dd class="pb-4 md:pt-4 border-b border-gray">{{ fact.value }}</dd>
-      </template>
-    </dl>
-  </section>
   <section
     class="flex flex-col justify-center sm:items-start min-h-[800px] max-w-default py-y-default mx-auto items-center px-x-default">
     <h2 class="h3 py-10">Notre équipe d'experts</h2>
@@ -36,6 +27,15 @@
         <button class="link pt-2 md:pt-4" @click="showDescription('description' + index)">En voir plus</button>
       </div>
     </div>
+  </section>
+  <section class="max-w-default pb-y-default mx-auto px-x-default">
+    <h2 class="h3 py-10">BEL en bref</h2>
+    <dl class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-8 border-t border-gray">
+      <template v-for="(fact, index) in facts" :key="index">
+        <dt class="font-inter-bold pt-4 md:pb-4 md:border-b border-gray">{{ fact.label }}</dt>
+        <dd class="pb-4 md:pt-4 border-b border-gray">{{ fact.value }}</dd>
+      </template>
+    </dl>
   </section>
 </template>
 
