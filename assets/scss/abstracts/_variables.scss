@@ -5,8 +5,8 @@ $color-gold: #a7904a;
 $color-gray: #dbe1ea;
 
 // Fonts
-$font-michroma: 'Michroma';
-$font-inter: 'Inter';
+$font-michroma: 'Michroma', 'Michroma Fallback', sans-serif;
+$font-inter: 'Inter', 'Inter Fallback', sans-serif;
 $font-thin: 100;
 $font-extra-light: 200;
 $font-light: 300;
