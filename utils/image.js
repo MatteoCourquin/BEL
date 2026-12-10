@@ -15,6 +15,12 @@ export const contentfulImage = (url, { width, ratio, quality = 70, format = 'web
 export const contentfulSrcset = (url, widths, options = {}) =>
   widths.map((width) => `${contentfulImage(url, { ...options, width })} ${width}w`).join(', ');
 
+// Contentful asset details carry the original pixel size; videos and other files have none.
+export const imageRatio = (details) => {
+  const { width, height } = details?.image || {};
+  return width && height ? Math.round((width / height) * 1000) / 1000 : undefined;
+};
+
 // Contentful shrinks a photo to a 1x1 palette PNG: its only palette entry is the photo's overall colour.
 export const pngPaletteColor = (bytes) => {
   const PLTE = [0x50, 0x4c, 0x54, 0x45];

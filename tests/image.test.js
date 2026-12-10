@@ -27,3 +27,10 @@ test('averageColor resolves to undefined when the request fails', async () => {
   assert.equal(await averageColor('//images.ctfassets.net/space/asset-b/h/p.jpg', respond(undefined, false)), undefined);
   assert.equal(await averageColor('//images.ctfassets.net/space/asset-c/h/p.jpg', async () => { throw new Error('offline'); }), undefined);
 });
+
+test('imageRatio reads width / height from Contentful asset details', async () => {
+  const { imageRatio } = await import('../utils/image.js');
+  assert.equal(imageRatio({ size: 1, image: { width: 4032, height: 2268 } }), 1.778);
+  assert.equal(imageRatio({ size: 1 }), undefined);
+  assert.equal(imageRatio(undefined), undefined);
+});

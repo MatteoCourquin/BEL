@@ -68,6 +68,8 @@ const fetchProjects = async ($client) => {
       shortdescription: formatShortDescription(item.fields.description.content),
       description: formatDescription(item.fields.description.content),
       photos: item.fields.photos ? item.fields.photos.map((photo) => photo.fields.file.url).flat() : [],
+      // Width / height of each photo, so the gallery reserves its final layout before the files arrive.
+      photoRatios: item.fields.photos ? item.fields.photos.map((photo) => imageRatio(photo.fields.file.details)) : [],
       video: item.fields.video ? item.fields.video.fields.file.url : undefined
     }));
 

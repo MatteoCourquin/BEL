@@ -70,6 +70,7 @@
               :srcset="pageLoaded ? contentfulSrcset(photo, [320, 480, 640, 960]) : undefined"
               sizes="(min-width: 768px) 33vw, 100vw" loading="lazy" fetchpriority="low"
               :style="{ backgroundColor: computedProject.color }"
+              :width="Math.round(256 * (computedProject.photoRatios?.[index] || 16 / 9))" height="256"
               :alt="'photos du projet ' + computedProject.title"
               class="rounded-small w-full h-full object-cover hover:scale-[1.02] cursor-pointer transition-all"
             >
