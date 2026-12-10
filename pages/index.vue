@@ -76,7 +76,8 @@
     <div class="px-x-default max-w-default mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10 ">
       <div v-for="(advantage, index) in advantages" :key="index"
         class="reveal border border-gold rounded-medium p-8 md:p-10 lg:last-of-type:col-start-auto lg:last-of-type:col-end-auto last-of-type:col-start-auto last-of-type:col-end-auto sm:last-of-type:col-start-1 sm:last-of-type:col-end-3">
-        <img :src="'icons' + advantage.logo" :alt="'icone pour ' + advantage.title" loading="lazy">
+        <img :src="'icons' + advantage.logo" :alt="'icone pour ' + advantage.title" loading="lazy"
+          :width="advantage.size[0]" :height="advantage.size[1]">
         <h3 class="py-4 !text-gold-dark !text-xl font-inter-bold">{{ advantage.title }}</h3>
         <p class="!text-gold-dark !text-sm">{{ advantage.description }}</p>
       </div>
@@ -197,17 +198,20 @@ export default {
         {
           title: "Proximité",
           description: "Connaissance du territoire, des concessionnaires, des syndicats, des entreprises. 80 % de nos projets se font dans le Morbihan.",
-          logo: "/communication.svg"
+          logo: "/communication.svg",
+          size: [45, 42]
         },
         {
           title: "Réactivité",
           description: "Communication fluide et directe. Chaque projet est identifié et personnalisé. Un seul intervenant par opération.",
-          logo: "/decision.svg"
+          logo: "/decision.svg",
+          size: [34, 42]
         },
         {
           title: "Responsabilité",
           description: "Nous accompagnons le maître d’ouvrage du début à la fin de chaque projet dans un soucis constant d’exécuter chaque tâche dans les règles de l’Art.",
-          logo: "/flexibility.svg"
+          logo: "/flexibility.svg",
+          size: [33, 33]
         }
       ],
       partenaires: [
