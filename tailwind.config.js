@@ -14,6 +14,8 @@ module.exports = {
         black: '#333333',
         white: '#ffffff',
         gold: '#a7904a',
+        // Same hue, darkened to reach 4.5:1 on white (WCAG AA) for text and solid buttons.
+        'gold-dark': '#85733b',
         gray: '#DBE1EA',
       },
       padding: {

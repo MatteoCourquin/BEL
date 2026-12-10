@@ -1,0 +1,88 @@
+@keyframes spin-circle {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes move-right {
+  0% {
+    transform: translate(-50%, -50%) rotate(-90deg);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate(300%, -50%) rotate(-90deg);
+    opacity: 0;
+  }
+
+  51% {
+    transform: translate(-300%, -50%) rotate(-90deg);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) rotate(-90deg);
+    opacity: 1;
+  }
+}
+
+@keyframes move-bottom {
+  0% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate(-50%, 300%);
+    opacity: 0;
+  }
+
+  51% {
+    transform: translate(-50%, -300%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+}
+
+// Shared by every entrance: fast start, long soft settle.
+$ease-entrance: cubic-bezier(0.23, 1, 0.32, 1);
+
+// Reveal on enter: plugins/reveal.client.js hides `.reveal` blocks below the fold, then removes
+// `.reveal-hidden` when they enter the viewport. Without JS the content simply stays visible.
+.reveal {
+  transition: opacity 600ms $ease-entrance, transform 600ms $ease-entrance;
+}
+
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-hidden {
+    transform: none;
+  }
+}
+
+// Page opening entrance: plays once on load, cascading by `--i`.
+@keyframes hero-in {
+  from {
+    // Not 0: Chrome never reports an LCP for elements that start fully transparent.
+    opacity: 0.01;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in {
+    animation: hero-in 700ms $ease-entrance both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+}

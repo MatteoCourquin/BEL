@@ -36,7 +36,7 @@
           </NuxtLink>
         </div>
         <span
-          class="w-[5px] h-[5px] hidden md:block -translate-x-1/2 absolute bottom-0 bg-gold rounded-full dot-translate transition-all duration-300"
+          :class="['w-[5px] h-[5px] hidden md:block -translate-x-1/2 absolute bottom-0 bg-gold-dark rounded-full dot-translate', isDotAnimated && 'transition-all duration-300']"
           :style="{
             left: dotPositionLeft + 'px',
             opacity: dotOpacity,
@@ -58,7 +58,7 @@
       </div>
       <div class="hidden md:flex">
         <NuxtLink to="/contact"
-          class="bg-gold hover:bg-gray transition-colors px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold"
+          class="bg-gold-dark hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold"
           ref="contact">
           Contact
         </NuxtLink>
@@ -70,19 +70,19 @@
     isMenuOpen ? 'translate-y-0' : 'translate-header',
   ]">
     <div class="flex flex-col items-center justify-center h-full gap-y-4">
-      <NuxtLink to="/" class="text-black font-inter-medium text-5xl mb-4 uppercase" @click="toggleMenu">
+      <NuxtLink to="/" class="text-black font-inter-medium text-4xl min-[380px]:text-5xl mb-4 uppercase" @click="toggleMenu">
         Accueil
       </NuxtLink>
-      <NuxtLink to="/realisations" class="text-black font-inter-medium text-5xl mb-4 uppercase" @click="toggleMenu">
+      <NuxtLink to="/realisations" class="text-black font-inter-medium text-4xl min-[380px]:text-5xl mb-4 uppercase" @click="toggleMenu">
         Réalisations
       </NuxtLink>
-      <NuxtLink to="/equipe" class="text-black font-inter-medium text-5xl mb-4 uppercase" @click="toggleMenu">
+      <NuxtLink to="/equipe" class="text-black font-inter-medium text-4xl min-[380px]:text-5xl mb-4 uppercase" @click="toggleMenu">
         Équipe
       </NuxtLink>
-      <NuxtLink to="/presse" class="text-black font-inter-medium text-5xl mb-4 uppercase" @click="toggleMenu">
+      <NuxtLink to="/presse" class="text-black font-inter-medium text-4xl min-[380px]:text-5xl mb-4 uppercase" @click="toggleMenu">
         Presse
       </NuxtLink>
-      <NuxtLink to="/contact" class="text-black font-inter-medium text-5xl mb-4 uppercase" @click="toggleMenu">
+      <NuxtLink to="/contact" class="text-black font-inter-medium text-4xl min-[380px]:text-5xl mb-4 uppercase" @click="toggleMenu">
         Contact
       </NuxtLink>
     </div>
@@ -97,44 +97,59 @@ export default {
       isMenuOpen: false,
       dotPositionLeft: 0,
       dotOpacity: 0,
+      isDotAnimated: false,
     };
-  },
-  watch: {
-    $route() {
-      this.setActiveLink();
-    },
   },
   methods: {
     toggleMenu() {
       this.isMenuOpen = !this.isMenuOpen;
     },
-    setActiveLink() {
-      let link = this.$route.name;
-      this.dotOpacity = '1';
+    setActiveLink(route = this.$route) {
+      let link = String(route.name ?? '');
       if (link.startsWith('realisation')) {
         link = 'realisations';
       }
-      if (this.$refs[link] && this.$refs[link].$el) {
-        const linkRect = this.$refs[link].$el.getBoundingClientRect();
-        const parentRect = this.$refs.wrapperHeader.getBoundingClientRect();
-        if (link === 'index' || link === 'contact') {
-          this.dotOpacity = '0';
-        }
-        this.dotPositionLeft =
-          linkRect.right - linkRect.width / 2 - parentRect.left;
-      } else {
+      const linkElement = this.$refs[link]?.$el;
+      if (!linkElement || link === 'index' || link === 'contact') {
         this.dotOpacity = '0';
+        return;
       }
+      const linkRect = linkElement.getBoundingClientRect();
+      const parentRect = this.$refs.wrapperHeader.getBoundingClientRect();
+      this.dotOpacity = '1';
+      this.dotPositionLeft = linkRect.left + linkRect.width / 2 - parentRect.left;
+    },
+    onResize() {
+      this.setActiveLink();
     },
   },
   mounted() {
-    this.setActiveLink(useRoute().name);
+    // Move the dot when navigation starts, not once the next page has loaded.
+    this.removeBeforeEach = this.$router.beforeEach((to) => {
+      this.setActiveLink(to);
+    });
+    this.removeAfterEach = this.$router.afterEach((to, from, failure) => {
+      if (failure) this.setActiveLink();
+    });
+    window.addEventListener('resize', this.onResize);
+    // Link widths change once the web font is loaded.
+    document.fonts?.ready.then(() => this.setActiveLink());
+    this.setActiveLink();
+    // Place the dot without sliding in from the left on first paint, then animate later moves.
+    requestAnimationFrame(() => {
+      this.isDotAnimated = true;
+    });
+  },
+  beforeUnmount() {
+    this.removeBeforeEach?.();
+    this.removeAfterEach?.();
+    window.removeEventListener('resize', this.onResize);
   },
 };
 </script>
 
 <style scoped lang="scss">
-@import '@/scss/main.scss';
+@import '@/scss/tokens';
 
 .translate-header {
   transform: translateY(calc(-100vh + 90px));

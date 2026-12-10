@@ -1,9 +1,12 @@
 @import './abstracts/variables';
 @import './abstracts/mixins';
-@import './abstracts/functions';
 
+@import './base/fonts';
+@import './base/animations';
 @import './base/reset';
 @import './base/txt';
 
 @import './components/buttons';
 @import './components/form';
+@import './components/decor';
+@import './components/service-icon';

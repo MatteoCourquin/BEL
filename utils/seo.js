@@ -2,7 +2,7 @@ import { formatSlug } from '../composables/slug.js';
 
 export const SITE_URL = 'https://www.be-legavre.com';
 export const SITE_NAME = "BEL – Bureau d'Études Legavre";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/ogimage.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/ogimage.jpg`;
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
@@ -37,13 +37,14 @@ export const organizationGraph = () => ({
       '@type': ['Organization', 'ProfessionalService'],
       '@id': ORGANIZATION_ID,
       name: SITE_NAME,
+      legalName: "Bureau d'Études Legavre",
       alternateName: ['BEL', "Bureau d'Études Legavre", 'BET Legavre'],
       description:
         "Bureau d'études VRD et maître d'œuvre voirie et réseaux divers près de Vannes, dans le Morbihan, depuis 1988.",
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/favicon/apple-touch-icon.png`,
       image: DEFAULT_OG_IMAGE,
-      foundingDate: '1988',
+      foundingDate: '1988-07-04',
       telephone: '+33297475327',
       email: 'etudes@be-legavre.com',
       address: {
@@ -54,6 +55,14 @@ export const organizationGraph = () => ({
         addressRegion: 'Bretagne',
         addressCountry: 'FR',
       },
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+          opens: '08:00',
+          closes: '18:00',
+        },
+      ],
       areaServed: [
         { '@type': 'AdministrativeArea', name: 'Morbihan' },
         { '@type': 'City', name: 'Vannes' },
@@ -80,10 +89,42 @@ export const organizationGraph = () => ({
 });
 
 // Project titles follow "Commune - Project name"; the prefix is the project location.
-const projectLocation = (title) => {
+export const projectCommune = (title) => {
   const [commune, ...rest] = title.split(' - ');
   return rest.length ? commune.trim() : undefined;
 };
+
+// One entry per commune, alphabetical, pointing to its most recent project (projects are sorted by date desc).
+export const projectCommunes = (projects) => {
+  const byCommune = new Map();
+  projects.forEach((project) => {
+    const commune = projectCommune(project.title);
+    if (commune && !byCommune.has(commune)) byCommune.set(commune, { name: commune, slug: project.slug, count: 0 });
+    if (commune) byCommune.get(commune).count += 1;
+  });
+  return [...byCommune.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+};
+
+const MAX_DESCRIPTION_LENGTH = 155;
+
+// Meta description: the project's own summary when it says more than its title, else a generic sentence.
+export const projectDescription = (project) => {
+  const summary = (project.shortdescription || '').replace(/\s+/g, ' ').trim();
+  const text = summary.length > 40
+    ? summary
+    : `${project.title} (${project.tags}) : réalisation de BEL, bureau d'études VRD dans le Morbihan.`;
+  return text.length > MAX_DESCRIPTION_LENGTH ? `${text.slice(0, MAX_DESCRIPTION_LENGTH - 1).trimEnd()}…` : text;
+};
+
+export const faqGraph = (faq) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+});
 
 const breadcrumb = (items) => ({
   '@type': 'BreadcrumbList',
@@ -97,7 +138,7 @@ const breadcrumb = (items) => ({
 
 export const projectGraph = (project) => {
   const path = projectPath(project.slug);
-  const location = projectLocation(project.title);
+  const location = projectCommune(project.title);
   const work = {
     '@type': 'CreativeWork',
     '@id': `${SITE_URL}${path}#project`,
@@ -156,3 +197,13 @@ export const sitemapXml = (entries) => {
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 };
+
+export const sitemapUrls = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+
+// IndexNow (Bing, Yandex…): the key file must be served at the site root to prove ownership.
+export const indexNowPayload = (urls, key) => ({
+  host: new URL(SITE_URL).host,
+  key,
+  keyLocation: `${SITE_URL}/${key}.txt`,
+  urlList: urls,
+});

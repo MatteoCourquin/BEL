@@ -12,6 +12,11 @@ export default defineNuxtConfig({
         { name: "theme-color", content: "#ffffff"},
       ],
       link: [
+        // Fonts are discovered late (inside CSS) and both render above the fold: preload them.
+        // No `crossorigin`: <img> requests are no-cors and would not reuse a CORS connection.
+        { rel: "preconnect", href: "https://images.ctfassets.net" },
+        { rel: "preload", href: "/fonts/inter-latin.woff2", as: "font", type: "font/woff2", crossorigin: "" },
+        { rel: "preload", href: "/fonts/michroma-latin.woff2", as: "font", type: "font/woff2", crossorigin: "" },
         { rel: "apple-touch-icon", sizes: "180x180", href: "/favicon/apple-touch-icon.png"},
         { rel: "icon", type: "image/png", sizes: "32x32", href:"/favicon/favicon-32x32.png"},
         { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon/favicon-16x16.png"},
@@ -31,13 +36,22 @@ export default defineNuxtConfig({
       routes: ['/sitemap.xml'],
     },
   },
-  runtimeConfig: {
-    public: {
-      contentfulSpaceId: process.env.VITE_CONTENTFUL_SPACE_ID || '',
-      contentfulAccessToken: process.env.VITE_CONTENTFUL_ACCESS_TOKEN || '',
-    },
+  // Public files are not fingerprinted, so Vercel serves them with max-age=0 and every visit revalidates them.
+  // Fonts never change in place (a new font gets a new name); the other files may, so they revalidate weekly.
+  routeRules: {
+    '/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/images/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+    '/icons/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+    '/circles/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+    '/favicon/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
   },
-  css: ['@/css/main.css'],
+  // Server-only: content is fetched at render/generate time, so the token never reaches the browser.
+  runtimeConfig: {
+    contentfulSpaceId: process.env.VITE_CONTENTFUL_SPACE_ID || '',
+    contentfulAccessToken: process.env.VITE_CONTENTFUL_ACCESS_TOKEN || '',
+  },
+  // Global styles load once here; component styles import only '@/scss/tokens'.
+  css: ['@/css/main.css', '@/scss/main.scss'],
   vite: {
     resolve: {
       alias: {
@@ -46,7 +60,6 @@ export default defineNuxtConfig({
       },
     },
   },
-  modules: ['nuxt-swiper'],
   postcss: {
     plugins: {
       tailwindcss: {},

@@ -4,12 +4,8 @@
   </NuxtLayout>
 </template>
 
-<style lang="scss">
-@import '@/scss/main.scss';
-</style>
 
 <script setup>
-const { $client } = useNuxtApp();
 
 useJsonLd('organization-jsonld', organizationGraph);
 
@@ -72,10 +68,13 @@ const fetchProjects = async ($client) => {
       shortdescription: formatShortDescription(item.fields.description.content),
       description: formatDescription(item.fields.description.content),
       photos: item.fields.photos ? item.fields.photos.map((photo) => photo.fields.file.url).flat() : [],
+      // Width / height of each photo, so the gallery reserves its final layout before the files arrive.
+      photoRatios: item.fields.photos ? item.fields.photos.map((photo) => imageRatio(photo.fields.file.details)) : [],
       video: item.fields.video ? item.fields.video.fields.file.url : undefined
     }));
 
-    return formattedData;
+    const colors = await Promise.all(formattedData.map((project) => project.photos[0] && averageColor(project.photos[0])));
+    return formattedData.map((project, index) => ({ ...project, color: colors[index] }));
   } catch (error) {
     console.error('Error fetching projects:', error);
     return [];
@@ -109,11 +108,16 @@ const fetchArticles = async ($client) => {
 const projectsState = useProjects();
 const articlesState = useArticles();
 
-const [projects, articles] = await Promise.all([
-  fetchProjects($client),
-  fetchArticles($client)
-]);
+// Content is fetched while rendering on the server (and at `nuxt generate`): the browser reuses the
+// serialized state, so the Contentful SDK never ships to the client.
+if (import.meta.server) {
+  const { $client } = useNuxtApp();
+  const [projects, articles] = await Promise.all([
+    fetchProjects($client),
+    fetchArticles($client)
+  ]);
 
-projectsState.value = projects;
-articlesState.value = articles;
+  projectsState.value = projects;
+  articlesState.value = articles;
+}
 </script>

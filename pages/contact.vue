@@ -1,22 +1,23 @@
 <template>
-  <section
-    class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto grid lg:grid-cols-2 grid-cols-1 gap-10">
-    <div v-if="!isFormSend" class="w-full">
-      <h3 class="pb-10">Demande de renseignements</h3>
+  <section class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
+    <div v-if="!isFormSend">
+      <h1 class="hero-in h3 pb-2">Contacter le bureau d'études VRD BEL</h1>
+      <p class="hero-in pb-10 font-michroma" style="--i: 1">Demande de renseignements</p>
+      <div class="hero-in grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16" style="--i: 2">
       <div>
         <div class="w-full flex flex-wrap sm:flex-nowrap gap-4">
           <div class="w-full flex flex-col items-start relative">
             <label for='firstname' class="font-michroma text-sm pb-2">Prénom <span class="!text-red-500">*</span></label>
             <input type='text' placeholder='Jean'
               class="placeholder-input w-full p-2 rounded-md bg-white focus:outline-gold border-gray border-dark-grey border"
-              ref="firstname" name="firstname" />
+              id="firstname" ref="firstname" name="firstname" />
             <span v-if="isError.firstname" class="!text-red-500 text-sm pt-2">Le prénom est requis</span>
           </div>
           <div class="w-full flex flex-col items-start relative">
             <label for='lastname' class="font-michroma text-sm pb-2">Nom</label>
             <input type='text' placeholder='Dupont'
               class="placeholder-input w-full  p-2 rounded-md bg-white focus:outline-gold border-gray border-dark-grey border"
-              ref="lastname" name="lastname" />
+              id="lastname" ref="lastname" name="lastname" />
           </div>
         </div>
         <div class="w-full flex flex-wrap sm:flex-nowrap gap-4 mt-4">
@@ -24,7 +25,7 @@
             <label for='email' class="font-michroma text-sm pb-2">Mail <span class="!text-red-500">*</span></label>
             <input type='email' placeholder='jean.dupont@gmail.com'
               class="placeholder-input w-full p-2 rounded-md bg-white focus:outline-gold border-gray border-dark-grey border"
-              ref="email" name="email" />
+              id="email" ref="email" name="email" />
             <span v-if="isError.email" class="!text-red-500 text-sm pt-2">Le mail est requis</span>
             <span v-if="isError.isValidEmail" class="!text-red-500 text-sm pt-2">Votre email n'est pas valide</span>
           </div>
@@ -32,34 +33,48 @@
             <label for='tel' class="font-michroma text-sm pb-2">Téléphone</label>
             <input type='tel' placeholder='06 00 00 00 00'
               class="placeholder-input w-full p-2 rounded-md bg-white focus:outline-gold border-gray border-dark-grey border"
-              ref="tel" name="tel" />
+              id="tel" ref="tel" name="tel" />
           </div>
         </div>
         <div class="w-full mt-4 flex flex-col items-start relative">
           <label for='description' class="font-michroma text-sm pb-2">Description</label>
           <textarea placeholder='Je vous contact pour...'
             class="placeholder-input w-full p-2 min-h-[120px] rounded-md bg-white focus:outline-gold border-gray border-dark-grey border focus-border-gold"
-            ref="description" name="description"></textarea>
+            id="description" ref="description" name="description"></textarea>
         </div>
         <button @click="sendEmail"
-          class="hover:bg-gray transition-colors cursor-pointer mt-10 w-full md:w-auto px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold bg-gold">Envoyer</button>
+          class="hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out cursor-pointer mt-10 w-full md:w-auto px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold bg-gold-dark">Envoyer</button>
+        <p class="pt-4 !text-xs">Les informations saisies servent uniquement à répondre à votre demande.
+          <NuxtLink to="/mentions-legales" class="underline">En savoir plus sur vos données</NuxtLink>.</p>
+      </div>
+      <!-- Stretches to the form's height: the image spans from the first field to the last line. -->
+      <div class="hidden lg:block relative border-image">
+        <img src="/images/architect.webp" alt="illustration d'architecture"
+          class="absolute inset-0 w-full h-full object-cover rounded-small outline outline-1 -outline-offset-1 outline-black/10" />
+      </div>
       </div>
     </div>
     <div v-else class="flex flex-col w-full">
-      <h3>Merci, nous vous recontacterons très vite !</h3>
+      <h2 class="h3">Merci, nous vous recontacterons très vite !</h2>
       <p class="py-2 md:py-4">Si vous ne faites rien, vous allez être redirigé sur la page d'accueil dans {{ timeout }} {{
         timeout === 1 ?
         'seconde' : 'secondes' }}
       </p>
       <NuxtLink to="/"
-        class="bg-gold hover:bg-gray transition-colors px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold w-fit">
+        class="bg-gold-dark hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold w-fit">
         accueil</NuxtLink>
     </div>
-    <div class="lg:flex justify-end hidden h-2/3 min-h-[200px] max-h-[450px] self-end -translate-x-4 -translate-y-4">
-      <div class="border-image w-8/12 h-full translate-x-4">
-        <img src="/images/architect.webp" alt="illustration d'architecture"
-          class="rounded-small object-cover w-full h-full" />
-      </div>
+  </section>
+  <section class="max-w-default pb-y-default px-x-default mx-auto grid lg:grid-cols-2 grid-cols-1 gap-10">
+    <div class="reveal">
+      <h2 class="h4 pb-6">Nos coordonnées</h2>
+      <address class="not-italic flex flex-col gap-2">
+        <p class="font-inter-bold">BEL – Bureau d'Études Legavre</p>
+        <p>7 rue Surcouf, ZA d'Atlantheix<br>56450 Theix-Noyalo</p>
+        <p><a href="tel:+33297475327" class="link inline-block">02 97 47 53 27</a></p>
+        <p><a href="mailto:etudes@be-legavre.com" class="link inline-block">etudes@be-legavre.com</a></p>
+        <p>Du lundi au vendredi, de 8 h à 18 h (fermé le week-end)</p>
+      </address>
     </div>
   </section>
 </template>
@@ -71,8 +86,8 @@ export default {
   setup() {
     usePageSeo({
       path: "/contact",
-      title: "Contact • BEL Bureau d'Études Legavre",
-      description: "Formulaire de contact et demande de devis pour Bureau d'Études Legavre.",
+      title: "Contact · Bureau d'études VRD BEL à Theix-Noyalo (Vannes)",
+      description: "Contactez BEL, bureau d'études VRD à Theix-Noyalo près de Vannes : 02 97 47 53 27, etudes@be-legavre.com. Demande de renseignements et de devis.",
     });
   },
   name: 'Contact',
@@ -174,7 +189,7 @@ export default {
 </script> -->
 
 <style scoped lang='scss'>
-@import "@/scss/main.scss";
+@import '@/scss/tokens';
 
 .placeholder-input::placeholder {
   color: $color-gray;
