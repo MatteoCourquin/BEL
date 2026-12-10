@@ -8,7 +8,11 @@
         <h1 class="h3 pb-8 md:pb-12 uppercase">{{ computedProject.title }}</h1>
       </div>
       <div style="--i: 1" class="hero-in w-full rounded-small overflow-hidden mb-12 shadow-md aspect-video bg-black flex items-center justify-center">
+        <!-- A browser that cannot decode the file gets the poster instead of a black box. -->
+        <img v-if="videoFailed" :src="posterUrl" :alt="'Vue du projet ' + computedProject.title"
+          class="w-full h-full object-cover rounded-small" />
         <video
+          v-else
           ref="videoEl"
           class="w-full h-full object-cover rounded-small"
           controls
@@ -16,7 +20,8 @@
           playsinline
           preload="none"
           :muted="!isDesktop"
-          :src="'https:' + computedProject.video"
+          :src="videoSrc"
+          @error="videoFailed = true"
           :poster="posterUrl"
         ></video>
       </div>
@@ -123,7 +128,10 @@ export default {
     });
     useJsonLd('project-jsonld', () => (computedProject.value ? projectGraph(computedProject.value) : {}));
 
-    return { computedProject, similarProjects, posterUrl };
+    const { public: { videoBaseUrl } } = useRuntimeConfig();
+    const videoSrc = computed(() => computedProject.value?.video && videoUrl(computedProject.value.video, videoBaseUrl));
+
+    return { computedProject, similarProjects, posterUrl, videoSrc };
   },
   data() {
     return {
@@ -131,6 +139,7 @@ export default {
       activeImageIndex: 0,
       galleryImages: [],
       videoObserver: null,
+      videoFailed: false,
       isDesktop: false,
     };
   },
