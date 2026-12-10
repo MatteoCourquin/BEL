@@ -27,7 +27,7 @@
             :srcset="contentfulSrcset(project.photos[0], [320, 480, 640], { ratio: 16 / 9 })"
             sizes="(min-width: 768px) 320px, 100vw" width="320" height="180"
             :loading="index < 2 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'auto'"
-            :alt="'Illustration du projet ' + project.title">
+            :style="{ backgroundColor: project.color }" :alt="'Illustration du projet ' + project.title">
           <div class="w-full">
             <p class="text-gold-dark !text-sm lowercase font-michroma">#{{ project.tags }}</p>
             <h3 class="!text-2xl py-2 md:whitespace-nowrap text-ellipsis w-full overflow-hidden">{{ project.title }}</h3>

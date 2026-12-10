@@ -69,6 +69,7 @@
               :src="contentfulImage(photo, { width: 640 })"
               :srcset="contentfulSrcset(photo, [320, 480, 640, 960])"
               sizes="(min-width: 768px) 33vw, 100vw" loading="lazy" fetchpriority="low"
+              :style="{ backgroundColor: computedProject.color }"
               :alt="'photos du projet ' + computedProject.title"
               class="rounded-small w-full h-full object-cover hover:scale-[1.02] cursor-pointer transition-all"
             >
@@ -82,7 +83,7 @@
           <NuxtLink :to="projectPath(project.slug)" class="group block">
             <img :src="contentfulImage(project.photos[0], { width: 480, ratio: 16 / 9 })"
               :srcset="contentfulSrcset(project.photos[0], [320, 480, 640], { ratio: 16 / 9 })"
-              sizes="(min-width: 768px) 33vw, 100vw" width="480" height="270" loading="lazy"
+              sizes="(min-width: 768px) 33vw, 100vw" width="480" height="270" loading="lazy" :style="{ backgroundColor: project.color }"
               :alt="'Illustration du projet ' + project.title"
               class="rounded-small w-full aspect-video object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
             <h3 class="!text-xl pt-4 group-hover:text-gold-dark transition-colors">{{ project.title }}</h3>

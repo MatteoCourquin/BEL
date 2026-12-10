@@ -57,7 +57,7 @@
             class="absolute top-0 left-0 w-full h-full object-cover z-0 rounded-bl-small rounded-tr-small overflow-hidden grayscale group-hover:grayscale-0 transition-all duration-500"
             :src="contentfulImage(project.photos[0], { width: 640, ratio: 1, quality: 60 })"
             :srcset="contentfulSrcset(project.photos[0], [320, 480, 640, 960], { ratio: 1, quality: 60 })"
-            sizes="(min-width: 1024px) 448px, (min-width: 640px) 50vw, 75vw" width="448" height="448" loading="lazy"
+            sizes="(min-width: 1024px) 448px, (min-width: 640px) 50vw, 75vw" width="448" height="448" loading="lazy" :style="{ backgroundColor: project.color }"
             :alt="'Illustration du projet ' + project.title">
           <div
             class="absolute bottom-0 h-1/2 w-full bg-gradient-to-t from-black to-transparent flex flex-col justify-end p-4 rounded-bl-small">

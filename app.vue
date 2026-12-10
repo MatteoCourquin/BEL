@@ -71,7 +71,8 @@ const fetchProjects = async ($client) => {
       video: item.fields.video ? item.fields.video.fields.file.url : undefined
     }));
 
-    return formattedData;
+    const colors = await Promise.all(formattedData.map((project) => project.photos[0] && averageColor(project.photos[0])));
+    return formattedData.map((project, index) => ({ ...project, color: colors[index] }));
   } catch (error) {
     console.error('Error fetching projects:', error);
     return [];
