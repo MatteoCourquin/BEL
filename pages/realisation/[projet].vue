@@ -66,8 +66,8 @@
           <div v-for="(photo, index) in computedProject.photos" :key="index" class="reveal list-none grow h-64">
             <img
               @click="openImage(index)"
-              :src="contentfulImage(photo, { width: 640 })"
-              :srcset="contentfulSrcset(photo, [320, 480, 640, 960])"
+              :src="pageLoaded ? contentfulImage(photo, { width: 640 }) : undefined"
+              :srcset="pageLoaded ? contentfulSrcset(photo, [320, 480, 640, 960]) : undefined"
               sizes="(min-width: 768px) 33vw, 100vw" loading="lazy" fetchpriority="low"
               :style="{ backgroundColor: computedProject.color }"
               :alt="'photos du projet ' + computedProject.title"
@@ -81,8 +81,8 @@
       <ul class="max-w-default mx-auto px-x-default grid grid-cols-1 md:grid-cols-3 gap-8">
         <li v-for="project in similarProjects" :key="project.slug" class="reveal">
           <NuxtLink :to="projectPath(project.slug)" class="group block">
-            <img :src="contentfulImage(project.photos[0], { width: 480, ratio: 16 / 9 })"
-              :srcset="contentfulSrcset(project.photos[0], [320, 480, 640], { ratio: 16 / 9 })"
+            <img :src="pageLoaded ? contentfulImage(project.photos[0], { width: 480, ratio: 16 / 9 }) : undefined"
+              :srcset="pageLoaded ? contentfulSrcset(project.photos[0], [320, 480, 640], { ratio: 16 / 9 }) : undefined"
               sizes="(min-width: 768px) 33vw, 100vw" width="480" height="270" loading="lazy" :style="{ backgroundColor: project.color }"
               :alt="'Illustration du projet ' + project.title"
               class="rounded-small w-full aspect-video object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
@@ -142,6 +142,9 @@ export default {
       videoObserver: null,
       videoFailed: false,
       isDesktop: false,
+      // Below-the-fold photos wait for the load event: on slow mobile links Chrome starts "lazy" images
+      // far ahead, and they took the bandwidth the video poster (the LCP element) needed.
+      pageLoaded: false,
     };
   },
   methods: {
@@ -168,6 +171,10 @@ export default {
         }
       }
     },
+    whenPageLoaded(callback) {
+      if (document.readyState === 'complete') callback();
+      else window.addEventListener('load', callback, { once: true });
+    },
     setupVideoObserver() {
       const video = this.$refs.videoEl;
       if (!video || !this.computedProject?.video) return;
@@ -183,11 +190,7 @@ export default {
       }, { rootMargin: '200px' });
 
       // Start the (heavy) video only once the page has loaded, so it never competes with the poster and fonts.
-      if (document.readyState === 'complete') {
-        this.videoObserver.observe(video);
-      } else {
-        window.addEventListener('load', () => this.videoObserver?.observe(video), { once: true });
-      }
+      this.whenPageLoaded(() => this.videoObserver?.observe(video));
     },
   },
   watch: {
@@ -204,6 +207,7 @@ export default {
     },
   },
   mounted() {
+    this.whenPageLoaded(() => { this.pageLoaded = true; });
     this.updateDesktopFlag();
     window.addEventListener('resize', this.updateDesktopFlag);
     this.setupVideoObserver();
