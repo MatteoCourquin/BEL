@@ -1,9 +1,9 @@
 <template>
   <section class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
     <div v-if="!isFormSend">
-      <h1 class="h3 pb-2">Contacter le bureau d'études VRD BEL</h1>
-      <p class="pb-10 font-michroma">Demande de renseignements</p>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+      <h1 class="hero-in h3 pb-2">Contacter le bureau d'études VRD BEL</h1>
+      <p class="hero-in pb-10 font-michroma" style="--i: 1">Demande de renseignements</p>
+      <div class="hero-in grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16" style="--i: 2">
       <div>
         <div class="w-full flex flex-wrap sm:flex-nowrap gap-4">
           <div class="w-full flex flex-col items-start relative">
@@ -66,7 +66,7 @@
     </div>
   </section>
   <section class="max-w-default pb-y-default px-x-default mx-auto grid lg:grid-cols-2 grid-cols-1 gap-10">
-    <div>
+    <div class="reveal">
       <h2 class="h4 pb-6">Nos coordonnées</h2>
       <address class="not-italic flex flex-col gap-2">
         <p class="font-inter-bold">BEL – Bureau d'Études Legavre</p>

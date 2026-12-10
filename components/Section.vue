@@ -1,12 +1,12 @@
 <template>
   <section class="pb-y-default">
-    <div class="relative mb-y-default overflow-hidden">
+    <div class="relative mb-y-default overflow-clip">
       <div class="flex justify-center md:justify-normal max-w-default mx-auto px-x-default">
-        <div class="px-12 py-4 z-10 gradient-white w-fit">
+        <div class="reveal px-12 py-4 z-10 gradient-white w-fit">
           <component :is="tag" :class="['uppercase text-center md:text-left inline-block', variantClass]">{{ title }}</component>
         </div>
       </div>
-      <img src="/images/meter.svg" alt="illustration de graduation"
+      <img src="/images/meter.svg" alt="" loading="lazy"
         class="-z-10 absolute left-0 top-1/2 -translate-y-1/2 w-screen opacity-50" />
     </div>
     <div class="relative">
@@ -38,9 +38,5 @@ export default {
       return this.variant.replace('heading', 'h');
     },
   },
-  data() {
-    return {};
-  },
-  methods: {},
 }
 </script>

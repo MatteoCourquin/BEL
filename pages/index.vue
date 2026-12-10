@@ -2,17 +2,17 @@
   <section
     class="min-h-screen-header max-w-default py-y-default mx-auto px-x-default relative flex sm:block flex-col gap-20 justify-between">
     <div>
-      <p class="font-michroma">Maître d'œuvre VRD à Vannes et dans le Morbihan depuis 1988</p>
-      <h1 class="uppercase py-8 sm:whitespace-nowrap">Bureau d'études VRD<br>Legavre</h1>
-      <p class="w-full sm:w-2/3 pb-8">BEL – Bureau d'Études Legavre est un bureau d'études VRD (voirie et réseaux
+      <p class="hero-in font-michroma">Maître d'œuvre VRD à Vannes et dans le Morbihan depuis 1988</p>
+      <h1 class="hero-in uppercase py-8 sm:whitespace-nowrap" style="--i: 1">Bureau d'études VRD<br>Legavre</h1>
+      <p class="hero-in w-full sm:w-2/3 pb-8" style="--i: 2">BEL – Bureau d'Études Legavre est un bureau d'études VRD (voirie et réseaux
         divers) basé à Theix-Noyalo, près de Vannes. Depuis 1988, nous assurons la maîtrise d'œuvre des infrastructures
         VRD pour l'aménagement des territoires morbihannais, bretons et limitrophes : aménagements urbains, habitat,
         zones d'activités, espaces publics paysagers et voiries communales.</p>
-      <ButtonScroll />
+      <ButtonScroll class="hero-in" style="--i: 3" />
     </div>
     <div class="w-full flex justify-end">
       <div
-        class="border-image m-4 relative w-full sm:w-[30vw] h-52  min-w-[250px] sm:h-[30vh] min-h-[150px]">
+        style="--i: 4" class="hero-in border-image m-4 relative w-full sm:w-[30vw] h-52  min-w-[250px] sm:h-[30vh] min-h-[150px]">
         <img src="/images/architect.webp" alt="illustration d'architecture"
           class="rounded-small object-cover w-full h-full" />
       </div>
@@ -20,7 +20,7 @@
   </section>
   <Section variant="heading3" title="Domaines d'intervention">
     <ol class="px-x-default max-w-default mx-auto border-t border-gray">
-      <li v-for="(service, index) in services" :key="index" class="border-b border-gray">
+      <li v-for="(service, index) in services" :key="index" class="reveal border-b border-gray">
         <NuxtLink :to="{ path: '/realisations', query: { tab: formatSlug(service.title) } }"
           class="group grid grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] md:grid-cols-[3rem_minmax(0,18rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-8 gap-y-2 items-baseline py-6">
           <span class="font-michroma !text-sm text-gold-dark tabular-nums">{{ String(index + 1).padStart(2, '0') }}</span>
@@ -35,10 +35,14 @@
     </ol>
   </Section>
   <Section variant="heading3" title="BEL en chiffres">
-    <dl class="px-x-default max-w-default mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
-      <div v-for="(figure, index) in figures" :key="index" class="flex flex-col gap-2">
+    <dl ref="figures" class="px-x-default max-w-default mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
+      <div v-for="(figure, index) in figures" :key="index" class="reveal flex flex-col gap-2">
         <dt class="!text-sm">{{ figure.label }}</dt>
-        <dd class="order-first font-michroma text-3xl md:text-5xl text-gold-dark whitespace-nowrap">{{ figure.value }}</dd>
+        <dd class="order-first font-michroma text-3xl md:text-5xl text-gold-dark whitespace-nowrap">
+          <component :is="numberFlow" v-if="numberFlow" :value="figuresCounted ? figure.value : 0"
+            :suffix="figure.suffix" :format="{ useGrouping: false }" />
+          <template v-else>{{ figure.value }}{{ figure.suffix }}</template>
+        </dd>
       </div>
     </dl>
   </Section>
@@ -71,8 +75,8 @@
   <Section variant="heading3" title="valeurs">
     <div class="px-x-default max-w-default mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10 ">
       <div v-for="(advantage, index) in advantages" :key="index"
-        class="border border-gold rounded-medium p-8 md:p-10 lg:last-of-type:col-start-auto lg:last-of-type:col-end-auto last-of-type:col-start-auto last-of-type:col-end-auto sm:last-of-type:col-start-1 sm:last-of-type:col-end-3">
-        <img :src="'icons' + advantage.logo" :alt="'icone pour ' + advantage.title">
+        class="reveal border border-gold rounded-medium p-8 md:p-10 lg:last-of-type:col-start-auto lg:last-of-type:col-end-auto last-of-type:col-start-auto last-of-type:col-end-auto sm:last-of-type:col-start-1 sm:last-of-type:col-end-3">
+        <img :src="'icons' + advantage.logo" :alt="'icone pour ' + advantage.title" loading="lazy">
         <h3 class="py-4 !text-gold-dark !text-xl font-inter-bold">{{ advantage.title }}</h3>
         <p class="!text-gold-dark !text-sm">{{ advantage.description }}</p>
       </div>
@@ -85,7 +89,7 @@
           <ul v-for="copy in 2" :key="copy" :aria-hidden="copy === 2"
             class="flex shrink-0 gap-8 md:gap-14 pr-8 md:pr-14">
             <li v-for="(partenaire, index) in partenaires" :key="index" class="shrink-0">
-              <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
+              <img class="w-20 h-20 md:w-28 md:h-28 object-contain" loading="lazy" :src="'/images/partenaires/' + partenaire.img"
                 :alt="copy === 1 ? partenaire.name : ''" />
             </li>
           </ul>
@@ -95,7 +99,7 @@
   </Section>
   <Section variant="heading3" title="Questions fréquentes">
     <div class="px-x-default max-w-default mx-auto flex flex-col border-t border-gray">
-      <div v-for="(item, index) in HOME_FAQ" :key="index" class="border-b border-gray">
+      <div v-for="(item, index) in HOME_FAQ" :key="index" class="reveal border-b border-gray">
         <h3 class="!text-xl !leading-snug font-inter-bold">
           <button type="button" class="w-full flex justify-between items-center gap-4 py-5 text-left group"
             :aria-expanded="openFaq === index" :aria-controls="'faq-answer-' + index" @click="toggleFaq(index)">
@@ -125,7 +129,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(mission, index) in missions" :key="index" class="border-b border-gray align-top">
+          <tr v-for="(mission, index) in missions" :key="index" class="reveal border-b border-gray align-top">
             <th scope="row" class="py-3 pr-4 font-inter-bold">{{ mission.name }}</th>
             <td class="py-3">{{ mission.content }}</td>
           </tr>
@@ -149,6 +153,9 @@ export default {
   data() {
     return {
       paddingProjects: 0,
+      // Plain figures in the HTML for crawlers; the counter only loads when they sit below the fold.
+      numberFlow: null,
+      figuresCounted: false,
       openFaq: null,
       services: [
         {
@@ -267,6 +274,22 @@ export default {
       ],
     };
   },
+  async mounted() {
+    if (this.$refs.figures.getBoundingClientRect().top < window.innerHeight) return;
+    const { default: NumberFlow } = await import('@number-flow/vue');
+    const figures = this.$refs.figures;
+    if (!figures) return; // left the page while the counter loaded
+    this.numberFlow = markRaw(NumberFlow);
+    this.figuresObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      this.figuresCounted = true;
+      this.figuresObserver.disconnect();
+    }, { rootMargin: '0px 0px -15% 0px' });
+    this.figuresObserver.observe(figures);
+  },
+  beforeUnmount() {
+    this.figuresObserver?.disconnect();
+  },
   methods: {
     toggleFaq(index) {
       this.openFaq = this.openFaq === index ? null : index;
@@ -309,10 +332,10 @@ export default {
     figures() {
       const projects = useProjects().value;
       return [
-        { value: "1988", label: "année de création du bureau d'études" },
+        { value: 1988, label: "année de création du bureau d'études" },
         { value: new Set(projects.map((project) => project.title)).size, label: "réalisations présentées" },
         { value: projectCommunes(projects).length, label: "communes d'intervention" },
-        { value: "80 %", label: "de nos projets dans le Morbihan" },
+        { value: 80, suffix: " %", label: "de nos projets dans le Morbihan" },
       ];
     },
   }

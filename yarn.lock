@@ -1340,6 +1340,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@number-flow/vue@npm:^0.5.2":
+  version: 0.5.2
+  resolution: "@number-flow/vue@npm:0.5.2"
+  dependencies:
+    esm-env: "npm:^1.1.4"
+    number-flow: "npm:0.6.2"
+  peerDependencies:
+    vue: ^3
+  checksum: 10c0/36d9a6b375c70a88d7c25507d3cdbf0a70ce8a64537cbf8045f670f930167eb7e6e185ee2566dd395deea22d53aaf84c1b827786118bd59ba9845d19a88bc200
+  languageName: node
+  linkType: hard
+
 "@nuxt/devalue@npm:^2.0.2":
   version: 2.0.2
   resolution: "@nuxt/devalue@npm:2.0.2"
@@ -3959,6 +3971,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"esm-env@npm:^1.1.4":
+  version: 1.2.2
+  resolution: "esm-env@npm:1.2.2"
+  checksum: 10c0/3d25c973f2fd69c25ffff29c964399cea573fe10795ecc1d26f6f957ce0483d3254e1cceddb34bf3296a0d7b0f1d53a28992f064ba509dfe6366751e752c4166
+  languageName: node
+  linkType: hard
+
 "estree-walker@npm:2.0.2, estree-walker@npm:^2.0.1, estree-walker@npm:^2.0.2":
   version: 2.0.2
   resolution: "estree-walker@npm:2.0.2"
@@ -6125,6 +6144,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"number-flow@npm:0.6.2":
+  version: 0.6.2
+  resolution: "number-flow@npm:0.6.2"
+  dependencies:
+    esm-env: "npm:^1.1.4"
+  checksum: 10c0/5d741e853ddbbc8432e649033adf12d86442ca9a423ced2913fbf58aa33c2ba0d46087369df4c8a14d9d4e251e5615af25e2e90d2ab6820c736f4015e5769f36
+  languageName: node
+  linkType: hard
+
 "nuxi@npm:^3.9.1":
   version: 3.9.1
   resolution: "nuxi@npm:3.9.1"
@@ -6147,6 +6175,7 @@ __metadata:
   resolution: "nuxt-app@workspace:."
   dependencies:
     "@emailjs/browser": "npm:^3.11.0"
+    "@number-flow/vue": "npm:^0.5.2"
     "@nuxt/devtools": "npm:latest"
     contentful: "npm:^10.6.5"
     nuxt: "npm:^3.8.0"

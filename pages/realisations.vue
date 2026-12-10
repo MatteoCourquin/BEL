@@ -1,14 +1,16 @@
 <template>
   <section class="min-h-screen-header">
     <div class="mx-auto max-w-default px-x-default pt-y-default">
-      <h1 class="h3 pb-4">Nos réalisations de maîtrise d'œuvre VRD dans le Morbihan</h1>
-      <p class="w-full md:w-2/3 pb-10">Voiries communales, centres-bourgs, abords d'équipements publics, opérations
+      <h1 class="hero-in h3 pb-4">Nos réalisations de maîtrise d'œuvre VRD dans le Morbihan</h1>
+      <p class="hero-in w-full md:w-2/3 pb-10" style="--i: 1">Voiries communales, centres-bourgs, abords d'équipements publics, opérations
         d'habitat et zones d'activités : découvrez les projets d'aménagement menés par BEL – Bureau d'Études Legavre
         pour les communes et les collectivités du Morbihan et de Bretagne.</p>
     </div>
-    <Tabs v-model="activeTab" @update:activeTab="setActiveTab" />
+    <Tabs class="hero-in" style="--i: 2" v-model="activeTab" @update:activeTab="setActiveTab" />
     <section class="mx-auto max-w-default px-x-default pb-y-default">
-      <div v-for="(project, index) in computedProjects" :key="index" class="w-full">
+      <!-- The first rows are on screen at load, so the hero entrance carries them instead of the scroll reveal. -->
+      <div v-for="(project, index) in computedProjects" :key="index"
+        :class="['reveal w-full', index < 4 && 'hero-in']" :style="index < 4 ? { '--i': index + 3 } : undefined">
         <div v-if="shouldShowYear(index)" class="flex items-center gap-4 pb-10 pt-16">
           <div class="w-full bg-gray h-[1px]"></div>
           <h2 class="h4 font-michroma text-3xl">{{ getYear(project.date) }}</h2>
@@ -35,7 +37,7 @@
       </div>
     </section>
     <section class="mx-auto max-w-default px-x-default pb-y-default">
-      <h2 class="h4 pb-6">Communes où nous sommes intervenus</h2>
+      <h2 class="reveal h4 pb-6">Communes où nous sommes intervenus</h2>
       <ul class="flex flex-wrap gap-x-6 gap-y-2">
         <li v-for="commune in communes" :key="commune.name">
           <NuxtLink :to="projectPath(commune.slug)" class="link inline-block">{{ commune.name }}</NuxtLink>

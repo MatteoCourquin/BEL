@@ -2,12 +2,12 @@
   <div v-if="computedProject">
     <!-- Cas 1 : Le projet a une vidéo -> Grand cadre vidéo centré sous le titre -->
     <div v-if="computedProject.video" class="max-w-default mx-auto px-x-default py-y-default">
-      <div>
+      <div class="hero-in">
         <p class="!text-gold-dark pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
         <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedProject.date) }}</p>
         <h1 class="h3 pb-8 md:pb-12 uppercase">{{ computedProject.title }}</h1>
       </div>
-      <div class="w-full rounded-small overflow-hidden mb-12 shadow-md aspect-video bg-black flex items-center justify-center">
+      <div style="--i: 1" class="hero-in w-full rounded-small overflow-hidden mb-12 shadow-md aspect-video bg-black flex items-center justify-center">
         <video
           ref="videoEl"
           class="w-full h-full object-cover rounded-small"
@@ -20,20 +20,20 @@
           :poster="posterUrl"
         ></video>
       </div>
-      <div v-if="computedProject.description" class="w-full md:w-2/3" v-html="computedProject.description"></div>
+      <div v-if="computedProject.description" style="--i: 2" class="hero-in w-full md:w-2/3" v-html="computedProject.description"></div>
     </div>
 
     <!-- Cas 2 : Le projet n'a PAS de vidéo -> Conserver le design original (texte descriptif + 2 visuels) -->
     <div
       v-else
       class="md:h-screen-header py-y-default flex flex-col md:flex-row gap-10 overflow-hidden pr-x-default md:px-0 ml-hero-project">
-      <div class="md:w-1/2 overflow-y-scroll no-scrollbar">
+      <div class="hero-in md:w-1/2 overflow-y-scroll no-scrollbar">
         <p class="!text-gold-dark pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
         <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedProject.date) }}</p>
         <h1 class="h3 pb-10">{{ computedProject.title }}</h1>
         <p v-html="computedProject.description"></p>
       </div>
-      <div class="flex-col h-full w-1/2 justify-center md:flex hidden">
+      <div style="--i: 1" class="hero-in flex-col h-full w-1/2 justify-center md:flex hidden">
         <div class="border-image translate-x-4 h-2/5 pb-5">
           <img :src="contentfulImage(computedProject.photos[1], { width: 960 })"
             :srcset="contentfulSrcset(computedProject.photos[1], [640, 960, 1280])" sizes="50vw" fetchpriority="high"
@@ -58,7 +58,7 @@
     <Section variant="heading3" title="Le projet en images">
       <div class="max-w-default mx-auto px-x-default">
         <div class="flex flex-wrap gap-4 gallery">
-          <div v-for="(photo, index) in computedProject.photos" :key="index" class="list-none grow h-64">
+          <div v-for="(photo, index) in computedProject.photos" :key="index" class="reveal list-none grow h-64">
             <img
               @click="openImage(index)"
               :src="contentfulImage(photo, { width: 640 })"
@@ -73,7 +73,7 @@
     </Section>
     <Section v-if="similarProjects.length" variant="heading3" title="Réalisations similaires">
       <ul class="max-w-default mx-auto px-x-default grid grid-cols-1 md:grid-cols-3 gap-8">
-        <li v-for="project in similarProjects" :key="project.slug">
+        <li v-for="project in similarProjects" :key="project.slug" class="reveal">
           <NuxtLink :to="projectPath(project.slug)" class="group block">
             <img :src="contentfulImage(project.photos[0], { width: 480, ratio: 16 / 9 })"
               :srcset="contentfulSrcset(project.photos[0], [320, 480, 640], { ratio: 16 / 9 })"

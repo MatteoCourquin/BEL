@@ -1,8 +1,8 @@
 <template>
   <section
     class="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-1 max-w-default px-0 lg:px-x-default py-y-default mx-auto min-h-screen-header lg:min-h-fit lg:h-screen-header">
-    <div
-      class="flex justify-center items-center pb-10 lg:pb-0 lg:col-start-2 lg:col-end-3 lg:row-end-2 overflow-hidden lg:overflow-visible px-0 lg:px-x-default">
+    <div style="--i: 2"
+      class="hero-in flex justify-center items-center pb-10 lg:pb-0 lg:col-start-2 lg:col-end-3 lg:row-end-2 overflow-hidden lg:overflow-visible px-0 lg:px-x-default">
       <Swiper class="w-7/12 md:w-9/12 lg:w-[90%] h-fit flex justify-center items-center select-none"
         :modules="swiperModules" :slides-per-view="1" :loop="false" :effect="'cards'"
         @swiper="onSwiper" @slideChange="onSlideChange">
@@ -48,7 +48,7 @@
     </div>
 
     <div v-if="computedArticles.length != 0"
-      class="flex flex-col relative lg:col-start-1 lg:col-end-2 lg:row-end-2 px-x-default lg:px-0">
+      class="hero-in flex flex-col relative lg:col-start-1 lg:col-end-2 lg:row-end-2 px-x-default lg:px-0">
       <h1 class="h4 pb-6">BEL dans la presse</h1>
       <p class="pb-2 font-michroma">{{ computedArticles[currentArticle].subtitle }}</p>
       <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedArticles[currentArticle].date) }}</p>
@@ -57,9 +57,9 @@
     </div>
   </section>
   <section v-if="computedArticles.length > 1" class="max-w-default px-x-default pb-y-default mx-auto">
-    <h2 class="h4 pb-6">Tous les articles</h2>
+    <h2 class="reveal h4 pb-6">Tous les articles</h2>
     <ul class="flex flex-col border-t border-gray">
-      <li v-for="(article, index) in computedArticles" :key="index" class="border-b border-gray">
+      <li v-for="(article, index) in computedArticles" :key="index" class="reveal border-b border-gray">
         <button type="button" class="w-full text-left py-4 flex flex-col items-start gap-1 group"
           @click="showArticle(index)">
           <span class="font-michroma !text-sm">{{ article.subtitle }}</span>

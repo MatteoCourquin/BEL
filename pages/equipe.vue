@@ -1,7 +1,7 @@
 <template>
   <section class="h-screen-header max-w-default pt-y-default mx-auto flex flex-col px-x-default relative">
-    <h1 class="h3 pb-4 grow-0">Une équipe soudée et une entité à taille humaine.</h1>
-    <p class="grow-0">
+    <h1 class="hero-in h3 pb-4 grow-0">Une équipe soudée et une entité à taille humaine.</h1>
+    <p class="hero-in grow-0" style="--i: 1">
       Le BET LEGAVRE est en mesure d’apporter son expertise technique, ses compétences de conception, de suivi de travaux
       et de coordination pour l’aménagement des opérations liées aux voiries, réseaux mais également au paysage. Depuis
       une dizaine d’années, l’intégration de l’environnement dans les projets d’aménagement du territoire s’est imposée.
@@ -14,14 +14,14 @@
     <div class="translate-y-10 h-full grow flex overflow-hidden">
       <img src="/images/equipe.webp" srcset="/images/equipe-800.webp 800w, /images/equipe.webp 1600w"
         sizes="(min-width: 1280px) 1280px, 100vw" width="1600" height="1651" fetchpriority="high"
-        alt="Équipe du Bureau d'études Legavre" class="rounded-md object-cover w-full" />
+        alt="Équipe du Bureau d'études Legavre" style="--i: 2" class="hero-in rounded-md object-cover w-full" />
     </div>
   </section>
   <section
     class="flex flex-col justify-center sm:items-start min-h-[800px] max-w-default py-y-default mx-auto items-center px-x-default">
-    <h2 class="h3 py-10">Notre équipe d'experts</h2>
+    <h2 class="reveal h3 py-10">Notre équipe d'experts</h2>
     <div class="w-full grid grid-equipe justify-items-center justify-center gap-10">
-      <div v-for="(member, index) in  team " :key="index" class="w-full">
+      <div v-for="(member, index) in  team " :key="index" class="reveal w-full">
         <img :src="member.image" :alt="'Photo de ' + member.name" width="720" height="720" loading="lazy"
           class="rounded-md aspect-square object-cover w-full" />
         <h3 class="h4 py-2 md:py-4">{{ member.name }}</h3>
@@ -32,11 +32,11 @@
     </div>
   </section>
   <section class="max-w-default pb-y-default mx-auto px-x-default">
-    <h2 class="h3 py-10">BEL en bref</h2>
+    <h2 class="reveal h3 py-10">BEL en bref</h2>
     <dl class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-8 border-t border-gray">
       <template v-for="(fact, index) in facts" :key="index">
-        <dt class="font-inter-bold pt-4 md:pb-4 md:border-b border-gray">{{ fact.label }}</dt>
-        <dd class="pb-4 md:pt-4 border-b border-gray">{{ fact.value }}</dd>
+        <dt class="reveal font-inter-bold pt-4 md:pb-4 md:border-b border-gray">{{ fact.label }}</dt>
+        <dd class="reveal pb-4 md:pt-4 border-b border-gray">{{ fact.value }}</dd>
       </template>
     </dl>
   </section>
