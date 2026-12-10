@@ -2,7 +2,7 @@ import { formatSlug } from '../composables/slug.js';
 
 export const SITE_URL = 'https://www.be-legavre.com';
 export const SITE_NAME = "BEL – Bureau d'Études Legavre";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/ogimage.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/ogimage.jpg`;
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
