@@ -13,7 +13,8 @@ export default defineNuxtConfig({
       ],
       link: [
         // Fonts are discovered late (inside CSS) and both render above the fold: preload them.
-        { rel: "preconnect", href: "https://images.ctfassets.net", crossorigin: "" },
+        // No `crossorigin`: <img> requests are no-cors and would not reuse a CORS connection.
+        { rel: "preconnect", href: "https://images.ctfassets.net" },
         { rel: "preload", href: "/fonts/inter-latin.woff2", as: "font", type: "font/woff2", crossorigin: "" },
         { rel: "preload", href: "/fonts/michroma-latin.woff2", as: "font", type: "font/woff2", crossorigin: "" },
         { rel: "apple-touch-icon", sizes: "180x180", href: "/favicon/apple-touch-icon.png"},
@@ -34,6 +35,15 @@ export default defineNuxtConfig({
     prerender: {
       routes: ['/sitemap.xml'],
     },
+  },
+  // Public files are not fingerprinted, so Vercel serves them with max-age=0 and every visit revalidates them.
+  // Fonts never change in place (a new font gets a new name); the other files may, so they revalidate weekly.
+  routeRules: {
+    '/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/images/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+    '/icons/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+    '/circles/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
+    '/favicon/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
   },
   // Server-only: content is fetched at render/generate time, so the token never reaches the browser.
   runtimeConfig: {
