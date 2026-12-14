@@ -25,10 +25,11 @@
           <NuxtLink :to="serviceLink(service)"
             class="group grid grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] md:grid-cols-[3rem_minmax(0,18rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-8 gap-y-2 items-baseline py-6">
             <span class="font-michroma !text-sm text-gold-dark tabular-nums">{{ String(index + 1).padStart(2, '0') }}</span>
-            <span class="flex items-center gap-3">
-              <ServiceIcon :name="service.icon" class="shrink-0" aria-hidden="true" />
-              <h3 class="!text-lg md:!text-xl !leading-snug font-inter-bold transition-colors duration-200 group-hover:text-gold-dark">{{ service.title }}</h3>
-            </span>
+            <!-- The title's first line is the row's baseline; the icon sits centred on that line, not on the whole block. -->
+            <h3 class="flex items-baseline gap-3 !text-lg md:!text-xl !leading-snug font-inter-bold transition-colors duration-200 group-hover:text-gold-dark">
+              <span class="self-start shrink-0 h-[1lh] flex items-center"><ServiceIcon :name="service.icon" aria-hidden="true" /></span>
+              <span>{{ service.title }}</span>
+            </h3>
             <span class="col-start-3 row-start-1 md:col-start-4 justify-self-end text-gold-dark transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
             <p class="col-start-2 col-span-2 md:col-start-3 md:col-span-1 md:row-start-1 !text-sm">{{ service.description }}</p>
           </NuxtLink>
