@@ -13,6 +13,15 @@ Website of BEL, a civil engineering office in Theix-Noyalo (Morbihan).
 
 ## Development
 
+The build reads Contentful with two secrets, from `.env` locally and from the Vercel project settings in deployment:
+
+```bash
+CONTENTFUL_SPACE_ID=...
+CONTENTFUL_ACCESS_TOKEN=...   # Content Delivery API token
+```
+
+Pages read content through `src/lib/siteContent.js` (`getProjects`, `getArticles`, `getBlogPosts`): each collection is fetched once per build, and a failed request stops the build.
+
 ```bash
 yarn install
 yarn dev        # http://localhost:3000

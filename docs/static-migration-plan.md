@@ -103,6 +103,13 @@ Progress (2026-12-15): done with Astro 7.5, `@astrojs/vercel` 12 and Tailwind 4.
 
 Done when: unit tests cover the rich-text formatting and run without network.
 
+Progress (2026-12-15): done.
+
+- `src/lib/contentful.js` holds the pure mappers and `createContentStore()`, which runs each query once per build. `src/lib/siteContent.js` is the build's instance.
+- Checked against the data the reference preview serialises in its pages: 35 projects in the same order with the same slugs, plus their titles, descriptions, short descriptions, 104 photos, colours and videos; 16 press articles. All identical, except 2 rich-text blocks whose `&` or `<` are now HTML-escaped (same rendering, and Contentful text can no longer inject markup).
+- Unlike the Nuxt app, a failed query stops the build instead of deploying pages without content. Exception: an unknown `blogPost` content type returns no posts, because that type is not created in Contentful yet (ADR 0003, `scripts/create-blog-content-type.mjs`).
+- Credentials are `astro:env` secrets named `CONTENTFUL_SPACE_ID` and `CONTENTFUL_ACCESS_TOKEN`. With `import.meta.env.VITE_*`, Vite wrote the token into a generated server chunk; now it appears in no build output. The local `.env` keys were renamed. **Vercel needs the same two variables before this branch can build there** (phase 6).
+
 ### Phase 3: layout and SEO
 
 1. `BaseLayout.astro`: `<head>` (title, meta, canonical, `og:*`, JSON-LD props), font preloads, Contentful preconnect, favicon set, Header, Footer.
