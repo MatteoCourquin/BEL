@@ -193,11 +193,12 @@ Done when: a signed test webhook on the preview creates the entry and triggers a
 Progress (2026-12-15): code done; the preview test waits for the Vercel settings.
 
 - **Webhook:** `src/pages/api/yony-webhook.js` is the only route with `prerender = false`. The event handling moved to `applyYonyPublication()` in `src/lib/yonyWebhook.js`, tested with a fake Contentful client, and each change ends with `triggerDeployHook()`. An unsigned call to the dev server answers `401`.
-- **Secrets:** `YONY_WEBHOOK_SECRET`, `CONTENTFUL_MANAGEMENT_TOKEN` and `VERCEL_DEPLOY_HOOK_URL` are optional `astro:env` server secrets, so local builds run without them; with no secret every call is refused. The Nuxt names (`NUXT_YONY_WEBHOOK_SECRET`, `NUXT_CONTENTFUL_MANAGEMENT_TOKEN`, `VITE_CONTENTFUL_*`) must be copied to the new names in Vercel. `scripts/create-blog-content-type.mjs` now reads `CONTENTFUL_SPACE_ID`.
+- **Secrets:** the webhook reads `YONY_WEBHOOK_SECRET`, `CONTENTFUL_MANAGEMENT_TOKEN` and `VERCEL_DEPLOY_HOOK_URL` from the function environment at request time; with no secret every call is refused. The Nuxt names (`NUXT_YONY_WEBHOOK_SECRET`, `NUXT_CONTENTFUL_MANAGEMENT_TOKEN`, `VITE_CONTENTFUL_*`) must be copied to the new names in Vercel. `scripts/create-blog-content-type.mjs` now reads `CONTENTFUL_SPACE_ID`.
 - **Redirects:** `legacyProjectRedirects()` now returns Astro's `{ status, destination }` and feeds `redirects` in `astro.config.mjs`. The adapter writes the 30 permanent redirects into `.vercel/output/config.json`. Parity against the reference preview: 76/76 paths, redirects included (the scratch server applies the build's redirect routes).
 - **Cache:** `vercel.json` sets the same `Cache-Control` as the Nuxt `routeRules` for `/fonts`, `/images`, `/icons`, `/circles` and `/favicon`. The adapter already marks `/_astro/*` immutable.
 - **Yony:** « Lien de mise en ligne » should stay empty, or each publish builds twice.
 - **To do on the preview:** set the Vercel variables and the deploy hook, then send a signed test webhook and an unsigned one. Also test a real EmailJS send (phase 5).
+- **First preview failed:** nobody on this side can open the Vercel project, which still holds the Nuxt variable names, so the build stopped on the missing `CONTENTFUL_SPACE_ID` (reproduced locally: `EnvInvalidVariables`). `src/lib/legacyEnv.js` now maps the Nuxt names to the current ones, at build time in `astro.config.mjs` and at request time in the webhook. A build with only the Nuxt names passes.
 
 ### Phase 7: verification
 
