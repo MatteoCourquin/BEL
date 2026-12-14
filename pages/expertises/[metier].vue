@@ -12,7 +12,7 @@
         <li v-for="item in expertise.scope" :key="item" class="reveal border-b border-gray py-4">{{ item }}</li>
       </ul>
     </Section>
-    <Section v-if="projects.length" variant="heading3" :title="`Nos réalisations · ${expertise.name}`">
+    <Section v-if="projects.length" variant="heading3" title="Nos réalisations">
       <ul class="max-w-default mx-auto px-x-default grid grid-cols-1 md:grid-cols-3 gap-8">
         <li v-for="project in projects" :key="project.slug" class="reveal">
           <NuxtLink :to="projectPath(project.slug)" class="group block">
