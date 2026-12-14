@@ -86,7 +86,7 @@ yarn test
 
 - Per-page `<title>`, description, canonical and Open Graph tags are set with `usePageSeo()` (`composables/seo.js`).
 - JSON-LD structured data is built by pure functions in `utils/seo.js` and injected with `useJsonLd()`: organization on every page, breadcrumb and project data on `/realisations` and `/realisation/[slug]`.
-- Project URLs come from `formatSlug` (`composables/slug.js`): accents folded, one hyphen between words. URLs indexed before that change redirect permanently (301) through `utils/legacyProjectSlugs.js`, loaded into `routeRules`; renaming a project in Contentful changes its URL, so add its old slug there.
+- Project URLs come from `formatSlug` (`composables/slug.js`): accents folded, one hyphen between words. URLs indexed before that change redirect permanently (301) through `utils/legacyProjectSlugs.js`, loaded into `routeRules`; old `/realisations?tab=` values are mapped there too (`LEGACY_TAB_SLUGS`). Renaming a project in Contentful changes its URL, so add its old slug there.
 - Trade pages live at `/expertises/[slug]` (urban development, road programmes, housing estates, public facilities). Their copy is in `EXPERTISES` (`utils/content.js`); each lists the Contentful projects whose category matches its `tag`. Edit the copy there, not in the page.
 - `/sitemap.xml` is built from Contentful projects (`server/routes/sitemap.xml.ts`). It is listed in `nitro.prerender.routes` so the build writes it as a static file; rebuild the site after publishing projects. It also lists the blog articles. `public/robots.txt` points to it and explicitly allows AI search crawlers.
 - `public/llms.txt` summarizes the company and its key pages for AI answer engines.
