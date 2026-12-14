@@ -9,7 +9,9 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "test": "node --test tests/",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "budget": "node scripts/budget.mjs",
+    "parity": "node scripts/parity.mjs"
   },
   "devDependencies": {
     "@nuxt/devtools": "latest",
