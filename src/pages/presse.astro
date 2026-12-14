@@ -1,8 +1,9 @@
 ---
-// Every article is in the HTML and the first one shows. The stacked-card carousel, the article switch from
-// "Tous les articles" and the image lightbox arrive in phase 5 (docs/static-migration-plan.md).
+// Every article is in the HTML and the first one shows. The script below turns the stacked cards into a
+// carousel (arrows, keys, drag, "Tous les articles") and the front card opens the photo lightbox.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Arrow from '../components/Arrow.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { formatDate } from '../lib/formatDate.js';
 import { contentfulImage, contentfulSrcset } from '../lib/image.js';
 import { getArticles } from '../lib/siteContent.js';
@@ -17,12 +18,15 @@ const count = (value) => String(value).padStart(2, '0');
 >
   <section class="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-1 max-w-default px-0 lg:px-x-default py-y-default mx-auto min-h-screen-header lg:min-h-fit lg:h-screen-header">
     <div style="--i: 2" class="hero-in flex flex-col justify-center items-center pb-10 lg:pb-0 lg:col-start-2 lg:col-end-3 lg:row-end-2 overflow-hidden lg:overflow-visible px-0 lg:px-x-default">
-      <div data-press-cards class="w-7/12 md:w-9/12 lg:w-[90%] select-none">
+      <div data-press-cards class="press-cards grid w-7/12 md:w-9/12 lg:w-[90%] select-none touch-pan-y">
         {articles.map((article, index) => (
           <img
-            hidden={index > 0}
             data-press-card={index}
-            class="rounded-small shadow-lg w-full h-[50vh] max-h-96 object-cover"
+            data-lightbox-open={index}
+            tabindex="0"
+            role="button"
+            style={`--offset: ${Math.min(index, 4)}; z-index: ${articles.length - index}`}
+            class="press-card col-start-1 row-start-1 rounded-small shadow-lg w-full h-[50vh] max-h-96 object-cover cursor-pointer"
             src={contentfulImage(article.photo, { width: 640 })}
             srcset={contentfulSrcset(article.photo, [480, 640, 960])}
             sizes="(min-width: 1024px) 40vw, 60vw"
@@ -56,6 +60,8 @@ const count = (value) => String(value).padStart(2, '0');
     )}
   </section>
 
+  <Lightbox images={articles.map((article) => article.photo)} label="Articles de presse" />
+
   {articles.length > 1 && (
     <section class="max-w-default px-x-default pb-y-default mx-auto">
       <h2 class="reveal h4 pb-6">Tous les articles</h2>
@@ -78,4 +84,112 @@ const count = (value) => String(value).padStart(2, '0');
   [data-press-article]:not([hidden]) {
     display: flex;
   }
+
+  /* Cards behind the front one fan out a little; passed cards leave to the left. Up to three show behind. */
+  .press-card {
+    transform: translate(calc(var(--offset) * 12px), calc(var(--offset) * 6px)) rotate(calc(var(--offset) * 2deg))
+      scale(calc(1 - var(--offset) * 0.03));
+    opacity: calc(4 - var(--offset));
+    transition: transform 400ms var(--ease-entrance), opacity 300ms ease-out;
+  }
+
+  .press-card[data-passed] {
+    transform: translateX(-120%) rotate(-8deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .press-card[data-dragging] {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press-card,
+    .press-card[data-passed] {
+      transition: opacity 200ms ease-out;
+    }
+
+    .press-card[data-passed] {
+      transform: none;
+    }
+  }
 </style>
+
+<script>
+  import { swipeStep } from '../lib/lightbox.js';
+
+  const cards = [...document.querySelectorAll('[data-press-card]')];
+  const details = [...document.querySelectorAll('[data-press-article]')];
+  const counter = document.querySelector('[data-press-current]');
+  const [previous, next] = ['-1', '1'].map((step) => document.querySelector(`[data-press-step="${step}"]`));
+  let current = 0;
+
+  const show = (index) => {
+    current = Math.min(Math.max(index, 0), cards.length - 1);
+    cards.forEach((card, cardIndex) => {
+      const offset = cardIndex - current;
+      card.toggleAttribute('data-passed', offset < 0);
+      card.style.setProperty('--offset', String(Math.min(Math.max(offset, 0), 4)));
+      // Only the front card is clickable and reachable; it opens the lightbox on its own photo.
+      card.toggleAttribute('inert', offset !== 0);
+    });
+    details.forEach((detail, detailIndex) => (detail.hidden = detailIndex !== current));
+    if (counter) counter.textContent = String(current + 1).padStart(2, '0');
+    previous?.classList.toggle('opacity-30', current === 0);
+    next?.classList.toggle('opacity-30', current === cards.length - 1);
+  };
+
+  previous?.addEventListener('click', () => show(current - 1));
+  next?.addEventListener('click', () => show(current + 1));
+  for (const button of document.querySelectorAll('[data-press-show]')) {
+    button.addEventListener('click', () => {
+      show(Number(button.dataset.pressShow));
+      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+
+  // Drag the front card: it follows the pointer 1:1, then pages or springs back on release.
+  let drag;
+  const stack = document.querySelector('[data-press-cards]');
+  stack?.addEventListener('pointerdown', (event) => {
+    const card = cards[current];
+    if (event.target !== card || event.button !== 0) return;
+    drag = { card, x: event.clientX, y: event.clientY, moved: false };
+    card.setPointerCapture(event.pointerId);
+  });
+  stack?.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    const deltaX = event.clientX - drag.x;
+    if (Math.abs(deltaX) > 5) drag.moved = true;
+    drag.card.toggleAttribute('data-dragging', true);
+    drag.card.style.transform = `translateX(${deltaX}px) rotate(${deltaX / 40}deg)`;
+  });
+  const release = (event) => {
+    if (!drag) return;
+    const { card, moved } = drag;
+    const step = swipeStep(event.clientX - drag.x, event.clientY - drag.y);
+    drag = undefined;
+    card.removeAttribute('data-dragging');
+    card.style.transform = '';
+    if (step) show(current + step);
+    // A drag is not a click: keep the lightbox shut.
+    if (moved) card.addEventListener('click', (click) => click.stopImmediatePropagation(), { capture: true, once: true });
+  };
+  stack?.addEventListener('pointerup', release);
+  stack?.addEventListener('pointercancel', release);
+
+  // Enter or Space on the front card opens the lightbox like a click.
+  stack?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    event.target.click();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.target.closest('input, textarea, dialog')) return;
+    if (event.key === 'ArrowRight') show(current + 1);
+    if (event.key === 'ArrowLeft') show(current - 1);
+  });
+
+  show(0);
+</script>

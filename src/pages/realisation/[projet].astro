@@ -1,9 +1,9 @@
 ---
-// Video autoplay, the poster fallback and the gallery lightbox arrive in phase 5 (docs/static-migration-plan.md).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/Section.astro';
 import Circle from '../../components/Circle.astro';
 import ProjectTile from '../../components/ProjectTile.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import { EXPERTISES } from '../../lib/content.js';
 import { formatDate } from '../../lib/formatDate.js';
 import { contentfulImage, contentfulSrcset, videoUrl } from '../../lib/image.js';
@@ -54,6 +54,7 @@ const photoAlt = `photos du projet ${project.title}`;
           src={videoUrl(project.video)}
           poster={posterUrl}
         ></video>
+        {posterUrl && <img data-video-fallback hidden src={posterUrl} alt={`Vue du projet ${project.title}`} class="w-full h-full object-cover rounded-small" />}
       </div>
       {project.description && <div style="--i: 2" class="hero-in w-full md:w-2/3" set:html={project.description} />}
     </div>
@@ -100,9 +101,8 @@ const photoAlt = `photos du projet ${project.title}`;
     <div class="max-w-default mx-auto px-x-default">
       <div class="gallery flex flex-wrap gap-4">
         {project.photos.map((photo, index) => (
-          <div class="reveal list-none grow h-64">
+          <button type="button" data-lightbox-open={index} aria-label={`Agrandir la photo ${index + 1}`} class="reveal grow h-64 rounded-small overflow-hidden">
             <img
-              data-gallery-index={index}
               src={contentfulImage(photo, { width: 640 })}
               srcset={contentfulSrcset(photo, [320, 480, 640, 960])}
               sizes="(min-width: 768px) 33vw, 100vw"
@@ -112,13 +112,15 @@ const photoAlt = `photos du projet ${project.title}`;
               width={Math.round(256 * (project.photoRatios[index] || 16 / 9))}
               height="256"
               alt={photoAlt}
-              class="rounded-small w-full h-full object-cover hover:scale-[1.02] transition-transform"
+              class="w-full h-full object-cover hover:scale-[1.02] transition-transform"
             />
-          </div>
+          </button>
         ))}
       </div>
     </div>
   </Section>
+
+  <Lightbox images={project.photos} label={`Photos du projet ${project.title}`} />
 
   {similarProjects.length > 0 && (
     <Section variant="h3" title="Réalisations similaires">
@@ -155,3 +157,44 @@ const photoAlt = `photos du projet ${project.title}`;
     border-top-left-radius: var(--radius-medium);
   }
 </style>
+
+<script>
+  // The video waits for the page's load event, so it never competes with the poster (the LCP element) and
+  // the fonts, then plays once it nears the viewport: with sound on desktop when the browser allows it,
+  // muted otherwise. Visitors who prefer reduced motion start it themselves.
+  const video = document.querySelector('[data-project-video]');
+  const fallback = document.querySelector('[data-video-fallback]');
+
+  if (video) {
+    // A browser that cannot decode the file gets the poster instead of a black box.
+    video.addEventListener('error', () => {
+      if (!fallback) return;
+      video.remove();
+      fallback.hidden = false;
+    }, true);
+
+    const play = async () => {
+      video.muted = !matchMedia('(min-width: 768px)').matches;
+      try {
+        await video.play();
+      } catch {
+        if (video.muted) return;
+        video.muted = true;
+        await video.play().catch(() => {});
+      }
+    };
+
+    const observe = () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        play();
+      }, { rootMargin: '200px' });
+      observer.observe(video);
+    };
+
+    if (document.readyState === 'complete') observe();
+    else addEventListener('load', observe, { once: true });
+  }
+</script>

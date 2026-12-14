@@ -1,0 +1,204 @@
+---
+// Full-screen photo viewer on a native <dialog>: Escape, the focus trap and focus return come with it.
+// Any element with `data-lightbox-open="<index>"` on the page opens it at that photo.
+// Arrow keys, the side buttons, the thumbnails and a horizontal swipe move between photos.
+import { contentfulImage } from '../lib/image.js';
+
+const { images, label = 'Galerie photos' } = Astro.props;
+const many = images.length > 1;
+---
+<dialog data-lightbox aria-label={label} class="lightbox">
+  <div data-lightbox-backdrop class="absolute inset-0"></div>
+  <button type="button" data-lightbox-close class="lightbox-button top-5 right-5 size-11 text-[1.75rem] leading-none" aria-label="Fermer la galerie">
+    <span aria-hidden="true">×</span>
+  </button>
+  {many && (
+    <>
+      <button type="button" data-lightbox-step="-1" class="lightbox-button lightbox-nav left-2 md:left-6" aria-label="Photo précédente">
+        <svg width="14" height="9" viewBox="0 0 14 9" fill="none" aria-hidden="true" class="rotate-90">
+          <path stroke="currentColor" d="M12.7335 1.70813L7.20209 7.2396L1.67065 1.70813" stroke-width="1.77796" stroke-linecap="square" />
+        </svg>
+      </button>
+      <button type="button" data-lightbox-step="1" class="lightbox-button lightbox-nav right-2 md:right-6" aria-label="Photo suivante">
+        <svg width="14" height="9" viewBox="0 0 14 9" fill="none" aria-hidden="true" class="-rotate-90">
+          <path stroke="currentColor" d="M12.7335 1.70813L7.20209 7.2396L1.67065 1.70813" stroke-width="1.77796" stroke-linecap="square" />
+        </svg>
+      </button>
+    </>
+  )}
+  <div data-lightbox-stage class="relative z-1 flex items-center justify-center w-[min(100%,1200px)] h-[min(58vh,520px)] md:h-[min(70vh,780px)] overflow-hidden touch-pan-y">
+    <img data-lightbox-image alt="" class="max-w-full max-h-full object-contain rounded-small shadow-[0_16px_48px_rgba(0,0,0,0.35)]" />
+  </div>
+  {many && (
+    <div class="absolute left-1/2 bottom-5 z-2 -translate-x-1/2 flex gap-2 items-center max-w-[min(92vw,720px)] overflow-x-auto no-scrollbar">
+      {images.map((image, index) => (
+        <button type="button" data-lightbox-thumb={index} class="lightbox-thumb" aria-label={`Voir la photo ${index + 1}`}>
+          <img src={contentfulImage(image, { width: 240 })} alt="" loading="lazy" class="size-full object-cover block" />
+        </button>
+      ))}
+    </div>
+  )}
+  <!-- JSON in a script element, not a <template>: innerHTML would escape the `&` in the image URLs. -->
+  <script is:inline type="application/json" data-lightbox-sources set:html={JSON.stringify(images.map((image) => contentfulImage(image, { width: 1600, quality: 80 })))} />
+</dialog>
+
+<style>
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 4rem 0.75rem 6.5rem;
+    background: transparent;
+    overscroll-behavior: contain;
+  }
+
+  .lightbox[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (min-width: 768px) {
+    .lightbox {
+      padding: 4.5rem 4.5rem 7.5rem;
+    }
+  }
+
+  .lightbox::backdrop {
+    background: rgb(0 0 0 / 0.72);
+    backdrop-filter: blur(6px);
+  }
+
+  :global(html:has(.lightbox[open])) {
+    overflow: hidden;
+  }
+
+  .lightbox-button {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    color: #111;
+    transition: background-color 200ms ease, scale 150ms ease-out;
+  }
+
+  .lightbox-button:active {
+    scale: 0.96;
+  }
+
+  @media (hover: hover) {
+    .lightbox-button:hover {
+      background: #fff;
+    }
+  }
+
+  .lightbox-nav {
+    top: 50%;
+    translate: 0 -50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  }
+
+  @media (min-width: 768px) {
+    .lightbox-nav {
+      width: 3.25rem;
+      height: 3.25rem;
+    }
+  }
+
+  .lightbox-thumb {
+    flex: 0 0 auto;
+    width: 3.5rem;
+    height: 2.5rem;
+    overflow: hidden;
+    border-radius: calc(var(--radius-small) - 2px);
+    border: 1px solid transparent;
+    opacity: 0.7;
+    transition: width 350ms ease, opacity 250ms ease, border-color 250ms ease;
+  }
+
+  .lightbox-thumb[aria-current='true'] {
+    width: 5.75rem;
+    opacity: 1;
+    border-color: var(--color-gold);
+  }
+
+  @media (min-width: 768px) {
+    .lightbox-thumb {
+      width: 4rem;
+      height: 2.75rem;
+    }
+
+    .lightbox-thumb[aria-current='true'] {
+      width: 7rem;
+    }
+  }
+</style>
+
+<script>
+  import { swipeStep, wrapIndex } from '../lib/lightbox.js';
+
+  const dialog = document.querySelector('[data-lightbox]');
+  const image = dialog.querySelector('[data-lightbox-image]');
+  const thumbs = [...dialog.querySelectorAll('[data-lightbox-thumb]')];
+  const sources = JSON.parse(dialog.querySelector('[data-lightbox-sources]').textContent);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+
+  const show = (index, direction = 0) => {
+    current = wrapIndex(index, sources.length);
+    image.src = sources[current];
+    image.alt = `Photo ${current + 1} sur ${sources.length}`;
+    thumbs.forEach((thumb, thumbIndex) => thumb.setAttribute('aria-current', String(thumbIndex === current)));
+    thumbs[current]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    if (direction) {
+      const shift = reduceMotion.matches ? '0' : `${direction * 2}rem`;
+      image.animate([{ opacity: 0, translate: `${shift} 0` }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: 'ease-out' });
+    }
+  };
+
+  for (const opener of document.querySelectorAll('[data-lightbox-open]')) {
+    opener.addEventListener('click', () => {
+      show(Number(opener.dataset.lightboxOpen));
+      dialog.showModal();
+    });
+  }
+
+  dialog.querySelector('[data-lightbox-close]').addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-lightbox-backdrop]').addEventListener('click', () => dialog.close());
+  for (const button of dialog.querySelectorAll('[data-lightbox-step]')) {
+    const step = Number(button.dataset.lightboxStep);
+    button.addEventListener('click', () => show(current + step, step));
+  }
+  thumbs.forEach((thumb, index) => thumb.addEventListener('click', () => show(index, Math.sign(index - current))));
+
+  dialog.addEventListener('keydown', (event) => {
+    if (sources.length < 2) return;
+    if (event.key === 'ArrowRight') show(current + 1, 1);
+    if (event.key === 'ArrowLeft') show(current - 1, -1);
+  });
+
+  // Swipe: Pointer Events cover touch, pen and mouse drags alike.
+  let start;
+  const stage = dialog.querySelector('[data-lightbox-stage]');
+  stage.addEventListener('pointerdown', (event) => {
+    start = { x: event.clientX, y: event.clientY };
+  });
+  stage.addEventListener('pointerup', (event) => {
+    if (!start || sources.length < 2) return;
+    const step = swipeStep(event.clientX - start.x, event.clientY - start.y);
+    start = undefined;
+    if (step) show(current + step, step);
+  });
+  stage.addEventListener('pointercancel', () => {
+    start = undefined;
+  });
+</script>
