@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/Section.astro';
+import ProjectTile from '../../components/ProjectTile.astro';
+import { EXPERTISES } from '../../lib/content.js';
+import { expertiseForTag, expertiseGraph, expertisePath } from '../../lib/seo.js';
+import { getProjects } from '../../lib/siteContent.js';
+
+export const getStaticPaths = () => EXPERTISES.map((expertise) => ({ params: { metier: expertise.slug }, props: { expertise } }));
+
+const { expertise } = Astro.props;
+const projects = (await getProjects()).filter((project) => expertiseForTag([expertise], project.tags));
+const otherExpertises = EXPERTISES.filter((item) => item.slug !== expertise.slug);
+---
+<BaseLayout
+  path={expertisePath(expertise.slug)}
+  title={expertise.seoTitle}
+  description={expertise.description}
+  jsonLd={[expertiseGraph(expertise, projects)]}
+>
+  <section class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
+    <p class="hero-in font-michroma text-sm! text-gold-dark pb-4">Maîtrise d'œuvre VRD · {expertise.name}</p>
+    <h1 class="hero-in h3 pb-8" style="--i: 1">{expertise.title}</h1>
+    {expertise.intro.map((paragraph, index) => (
+      <p class="hero-in w-full md:w-2/3 pb-6" style={`--i: ${index + 2}`}>{paragraph}</p>
+    ))}
+    <a href="/contact" class="hero-in link inline-block font-michroma" style="--i: 4">Parler de votre projet →</a>
+  </section>
+  <Section variant="h3" title="Ce que nous prenons en charge">
+    <ul class="px-x-default max-w-default mx-auto border-t border-gray">
+      {expertise.scope.map((item) => <li class="reveal border-b border-gray py-4">{item}</li>)}
+    </ul>
+  </Section>
+  {projects.length > 0 && (
+    <Section variant="h3" title="Nos réalisations">
+      <ul class="max-w-default mx-auto px-x-default grid grid-cols-1 md:grid-cols-3 gap-8">
+        {projects.map((project) => <ProjectTile project={project} />)}
+      </ul>
+    </Section>
+  )}
+  <Section variant="h3" title="Questions fréquentes">
+    <dl class="px-x-default max-w-default mx-auto border-t border-gray">
+      {expertise.faq.map((item) => (
+        <div class="reveal border-b border-gray py-5">
+          <dt class="text-xl! leading-snug! font-inter-bold pb-3">{item.question}</dt>
+          <dd class="w-full md:w-2/3">{item.answer}</dd>
+        </div>
+      ))}
+    </dl>
+  </Section>
+  <section class="max-w-default mx-auto px-x-default pb-y-default">
+    <h2 class="reveal h4 pb-6">Nos autres domaines</h2>
+    <ul class="flex flex-wrap gap-x-6 gap-y-2">
+      {otherExpertises.map((other) => (
+        <li><a href={expertisePath(other.slug)} class="link inline-block">{other.title}</a></li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

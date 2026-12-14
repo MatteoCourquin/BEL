@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../lib/formatDate.js';
+import { blogPath } from '../../lib/seo.js';
+import { getBlogPosts } from '../../lib/siteContent.js';
+
+export const getStaticPaths = async () => (await getBlogPosts()).map((post) => ({ params: { slug: post.slug }, props: { post } }));
+
+const { post } = Astro.props;
+// Yony builds the BlogPosting, FAQPage and BreadcrumbList graphs: one script per entry, as its contract asks.
+---
+<BaseLayout path={blogPath(post.slug)} title={post.metaTitle || post.title} description={post.metaDescription} jsonLd={post.jsonLd || []}>
+  <article class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
+    <a href="/blog" class="hero-in text-sm text-gray hover:text-gold-dark transition-colors">← Tous les articles</a>
+    <h1 class="hero-in h3 pt-6 pb-4">{post.title}</h1>
+    <time datetime={post.publishedAt} class="hero-in block text-sm text-gray pb-10">{formatDate(post.publishedAt)}</time>
+    <!-- The HTML comes from Yony through a signed webhook (api/yony-webhook), not from visitors. -->
+    <div class="blog-body w-full lg:w-2/3" set:html={post.body} />
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-body :global(h2) { font-size: 1.75rem; line-height: 1.2; padding: 2.5rem 0 1rem; }
+  .blog-body :global(h3) { font-size: 1.25rem; line-height: 1.3; padding: 1.75rem 0 0.75rem; }
+  .blog-body :global(:is(p, ul, ol, blockquote)) { padding-bottom: 1rem; }
+  .blog-body :global(ul) { list-style: disc; padding-left: 1.5rem; }
+  .blog-body :global(ol) { list-style: decimal; padding-left: 1.5rem; }
+  .blog-body :global(a) { text-decoration: underline; }
+  .blog-body :global(img) { max-width: 100%; height: auto; }
+</style>

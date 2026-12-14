@@ -14,6 +14,17 @@
     background: #a7904a9d;
   }
 
+  /* In-page anchors (the "scroll" badges) glide instead of jumping, and stop below the fixed header. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  :target {
+    scroll-margin-top: 90px;
+  }
+
   /* Tailwind 4 gives buttons the default cursor; the site was built with Tailwind 3's pointer. */
   button:not(:disabled),
   [role="button"]:not(:disabled) {

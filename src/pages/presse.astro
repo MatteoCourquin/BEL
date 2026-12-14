@@ -1,0 +1,81 @@
+---
+// Every article is in the HTML and the first one shows. The stacked-card carousel, the article switch from
+// "Tous les articles" and the image lightbox arrive in phase 5 (docs/static-migration-plan.md).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+import { formatDate } from '../lib/formatDate.js';
+import { contentfulImage, contentfulSrcset } from '../lib/image.js';
+import { getArticles } from '../lib/siteContent.js';
+
+const articles = await getArticles();
+const count = (value) => String(value).padStart(2, '0');
+---
+<BaseLayout
+  path="/presse"
+  title="BEL dans la presse · Projets VRD dans le Morbihan"
+  description="Articles de presse consacrés aux projets d'aménagement et de voirie menés par BEL – Bureau d'Études Legavre dans le Morbihan."
+>
+  <section class="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-1 max-w-default px-0 lg:px-x-default py-y-default mx-auto min-h-screen-header lg:min-h-fit lg:h-screen-header">
+    <div style="--i: 2" class="hero-in flex flex-col justify-center items-center pb-10 lg:pb-0 lg:col-start-2 lg:col-end-3 lg:row-end-2 overflow-hidden lg:overflow-visible px-0 lg:px-x-default">
+      <div data-press-cards class="w-7/12 md:w-9/12 lg:w-[90%] select-none">
+        {articles.map((article, index) => (
+          <img
+            hidden={index > 0}
+            data-press-card={index}
+            class="rounded-small shadow-lg w-full h-[50vh] max-h-96 object-cover"
+            src={contentfulImage(article.photo, { width: 640 })}
+            srcset={contentfulSrcset(article.photo, [480, 640, 960])}
+            sizes="(min-width: 1024px) 40vw, 60vw"
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : 'auto'}
+            alt={`Illustration de l'article ${article.title}`}
+          />
+        ))}
+      </div>
+      {articles.length > 1 && (
+        <div class="flex justify-center gap-10 items-center pt-10">
+          <button type="button" data-press-step="-1" aria-label="Article précédent" class="opacity-30"><Arrow direction="left" /></button>
+          <p class="font-michroma"><span data-press-current>01</span><span class="px-2">/</span>{count(articles.length)}</p>
+          <button type="button" data-press-step="1" aria-label="Article suivant"><Arrow direction="right" /></button>
+        </div>
+      )}
+    </div>
+
+    {articles.length > 0 && (
+      <div class="hero-in flex flex-col relative lg:col-start-1 lg:col-end-2 lg:row-end-2 px-x-default lg:px-0">
+        <h1 class="h4 pb-6">BEL dans la presse</h1>
+        {articles.map((article, index) => (
+          <div hidden={index > 0} data-press-article={index} class="flex-col min-h-0">
+            <p class="pb-2 font-michroma">{article.subtitle}</p>
+            <p class="pb-4 lg:pb-6 text-xs">{formatDate(article.date)}</p>
+            <h2 class="h3 pb-10">{article.title}</h2>
+            <div class="overflow-y-scroll" set:html={article.content} />
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
+
+  {articles.length > 1 && (
+    <section class="max-w-default px-x-default pb-y-default mx-auto">
+      <h2 class="reveal h4 pb-6">Tous les articles</h2>
+      <ul class="flex flex-col border-t border-gray">
+        {articles.map((article, index) => (
+          <li class="reveal border-b border-gray">
+            <button type="button" data-press-show={index} class="w-full text-left py-4 flex flex-col items-start gap-1 group">
+              <span class="font-michroma text-sm!">{article.subtitle}</span>
+              <h3 class="text-lg! leading-snug! font-inter-bold group-hover:text-gold-dark transition-colors">{article.title}</h3>
+              <span class="text-xs">{formatDate(article.date)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  [data-press-article]:not([hidden]) {
+    display: flex;
+  }
+</style>

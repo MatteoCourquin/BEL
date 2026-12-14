@@ -1,35 +1,333 @@
 ---
-// Phase 1 placeholder (docs/static-migration-plan.md): renders every design token so the Tailwind 4 theme can
-// be compared with production. Replaced by the real home page in phase 4.
-import '../styles/global.css';
-import { getArticles, getBlogPosts, getProjects } from '../lib/siteContent.js';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
+import Circle from '../components/Circle.astro';
+import Arrow from '../components/Arrow.astro';
+import ButtonScroll from '../components/ButtonScroll.astro';
+import { EXPERTISES, HOME_FAQ } from '../lib/content.js';
+import { contentfulImage, contentfulSrcset } from '../lib/image.js';
+import { expertiseForTag, expertisePath, faqGraph, projectCommunes, projectPath } from '../lib/seo.js';
+import { formatSlug } from '../lib/slug.js';
+import { getProjects } from '../lib/siteContent.js';
 
-const [projects, articles, blogPosts] = await Promise.all([getProjects(), getArticles(), getBlogPosts()]);
+const projects = await getProjects();
 
-// Full class names: Tailwind finds utilities by scanning source text, not by running code.
-const colors = [['black', 'bg-black'], ['white', 'bg-white'], ['gold', 'bg-gold'], ['gold-dark', 'bg-gold-dark'], ['gray', 'bg-gray']];
+const services = [
+  {
+    title: 'Aménagements urbains',
+    icon: 'map',
+    description: "Requalification de centres-bourgs, entrées de bourg, places et rues : nous concevons des espaces publics qui partagent la voirie entre piétons, cyclistes et véhicules, intègrent la gestion des eaux pluviales et sécurisent les déplacements. Nous coordonnons les concessionnaires de réseaux pour limiter la gêne pendant les travaux.",
+  },
+  {
+    title: 'Aménagements autour de l’habitat',
+    icon: 'house',
+    description: "Lotissements et opérations de logements : conception des voiries internes, des réseaux (eaux usées, eaux pluviales, eau potable, électricité, télécoms, éclairage) et des espaces communs, en lien avec les règles d'urbanisme de la commune et les gestionnaires de réseaux.",
+  },
+  {
+    title: 'Zones d’activités et centres techniques',
+    icon: 'building',
+    description: "Création et extension de zones d'activités, aménagement des abords de centres techniques : voiries adaptées aux poids lourds, stationnements, réseaux et gestion des eaux pluviales à l'échelle de la parcelle ou de la zone.",
+  },
+  {
+    title: 'Aménagements paysagers autour d’Equipements Publics',
+    icon: 'landscape',
+    description: "Abords d'équipements publics, aires de jeux, city parks, cimetières : nous associons VRD et paysage pour des aménagements durables, qui font une place à la gestion de l'eau et à la préservation de la biodiversité.",
+  },
+  {
+    title: 'Programmes de voiries communales',
+    icon: 'road',
+    description: 'Programmes de voirie communale, giratoires, aménagements de sécurité et liaisons douces : diagnostic, conception, consultation des entreprises et suivi des chantiers, au plus près des services techniques de la commune.',
+  },
+];
+
+// Trades with their own page link there; the others open their tab of the projects list.
+const serviceLink = (title) => {
+  const expertise = expertiseForTag(EXPERTISES, title);
+  return expertise ? expertisePath(expertise.slug) : `/realisations?tab=${formatSlug(title)}`;
+};
+
+const figures = [
+  { value: 1988, label: "année de création du bureau d'études" },
+  { value: new Set(projects.map((project) => project.title)).size, label: 'réalisations présentées' },
+  { value: projectCommunes(projects).length, label: "communes d'intervention" },
+  { value: 80, suffix: ' %', label: 'de nos projets dans le Morbihan' },
+];
+
+const advantages = [
+  {
+    title: 'Proximité',
+    description: 'Connaissance du territoire, des concessionnaires, des syndicats, des entreprises. 80 % de nos projets se font dans le Morbihan.',
+    icon: '/icons/communication.svg',
+    size: [45, 42],
+  },
+  {
+    title: 'Réactivité',
+    description: 'Communication fluide et directe. Chaque projet est identifié et personnalisé. Un seul intervenant par opération.',
+    icon: '/icons/decision.svg',
+    size: [34, 42],
+  },
+  {
+    title: 'Responsabilité',
+    description: 'Nous accompagnons le maître d’ouvrage du début à la fin de chaque projet dans un soucis constant d’exécuter chaque tâche dans les règles de l’Art.',
+    icon: '/icons/flexibility.svg',
+    size: [33, 33],
+  },
+];
+
+const partners = [
+  ['arzon', "Commune d'Arzon"],
+  ['nivillac', 'Commune de Nivillac'],
+  ['erdeven', "Commune d'Erdeven"],
+  ['locoal-mendon', 'Commune de Locoal-Mendon'],
+  ['malansac', 'Commune de Malansac'],
+  ['arradon', "Commune d'Arradon"],
+  ['artz', "Commune de l'Île-d'Arz"],
+  ['peaule', 'Commune de Péaule'],
+  ['sarzeau', 'Commune de Sarzeau'],
+  ['baden', 'Commune de Baden'],
+  ['questembert', 'Commune de Questembert'],
+  ['iut', 'IUT de Vannes – Université Bretagne Sud'],
+  ['ministere', 'Ministère de la Transition écologique et de la Cohésion des territoires'],
+  ['port', 'Compagnie des Ports du Morbihan'],
+  ['morbihan', 'Département du Morbihan'],
+];
+
+const missions = [
+  ['Études préliminaires', 'État des lieux, diagnostic du site et des réseaux, faisabilité du programme.'],
+  ['Avant-projet (AVP)', "Solution d'ensemble, choix techniques et estimation du coût des travaux."],
+  ['Projet (PRO)', "Plans détaillés et définition technique et économique de l'aménagement."],
+  ['Consultation (DCE, ACT)', 'Dossier de consultation des entreprises, analyse des offres et mise au point des marchés.'],
+  ['Visa (VISA)', "Examen des plans et documents d'exécution produits par les entreprises."],
+  ['Direction des travaux (DET)', 'Réunions de chantier, suivi technique, financier et du planning.'],
+  ['Réception (AOR)', 'Assistance aux opérations de réception et suivi de la levée des réserves.'],
+];
 ---
-<html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>BEL – migration en cours</title>
-  </head>
-  <body class="px-x-default py-y-default max-w-default mx-auto">
-    <h1>Titre h1</h1>
-    <h2>Titre h2</h2>
-    <p class="h3">Paragraphe stylé h3</p>
-    <p class="h4 font-michroma">Michroma h4</p>
-    <p class="text-sm! font-inter-semi-bold">Texte sm semi-bold</p>
-    <a class="link" href="/">Lien</a>
-    <p data-content>{projects.length} projets, {articles.length} articles, {blogPosts.length} billets</p>
-    <ul class="flex gap-4 pt-10">
-      {colors.map(([name, background]) => (
-        <li data-token={`color-${name}`} class={`${background} size-16 rounded-small border border-gray`}>{name}</li>
+<BaseLayout
+  path="/"
+  title="Bureau d'études VRD à Vannes (56) · BEL Legavre depuis 1988"
+  description="Maître d'œuvre VRD près de Vannes depuis 1988 : voirie, réseaux, habitat, zones d'activités et espaces publics paysagers dans le Morbihan."
+  jsonLd={[faqGraph(HOME_FAQ)]}
+>
+  <section class="min-h-screen-header max-w-default py-y-default mx-auto px-x-default relative flex sm:block flex-col gap-20 justify-between">
+    <div>
+      <p class="hero-in font-michroma">Maître d'œuvre VRD à Vannes et dans le Morbihan depuis 1988</p>
+      <h1 class="hero-in uppercase py-8 sm:whitespace-nowrap" style="--i: 1">Bureau d'études VRD<br />Legavre</h1>
+      <p class="hero-in w-full sm:w-2/3 pb-8" style="--i: 2">
+        BEL – Bureau d'Études Legavre est un bureau d'études VRD (voirie et réseaux divers) basé à Theix-Noyalo, près de
+        Vannes. Depuis 1988, nous assurons la maîtrise d'œuvre des infrastructures VRD pour l'aménagement des territoires
+        morbihannais, bretons et limitrophes : aménagements urbains, habitat, zones d'activités, espaces publics
+        paysagers et voiries communales.
+      </p>
+      <ButtonScroll href="#domaines" class="hero-in" style="--i: 3" />
+    </div>
+    <div class="w-full flex justify-end">
+      <div style="--i: 4" class="hero-in border-image border-image-top m-4 relative w-full sm:w-[30vw] h-52 min-w-[250px] sm:h-[30vh] min-h-[150px]">
+        <img src="/images/architect.webp" alt="illustration d'architecture" class="rounded-small object-cover w-full h-full" />
+      </div>
+    </div>
+  </section>
+
+  <Section id="domaines" variant="h3" title="Domaines d'intervention">
+    <ol class="px-x-default max-w-default mx-auto border-t border-gray">
+      {services.map((service, index) => (
+        <li class="reveal border-b border-gray">
+          <a
+            href={serviceLink(service.title)}
+            class="group grid grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] md:grid-cols-[3rem_minmax(0,18rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-8 gap-y-2 items-baseline py-6"
+          >
+            <span class="font-michroma text-sm! text-gold-dark tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+            <!-- The title's first line is the row's baseline; the icon sits centred on that line, not on the whole block. -->
+            <h3 class="flex items-baseline gap-3 text-lg! md:text-xl! leading-snug! font-inter-bold transition-colors duration-200 group-hover:text-gold-dark">
+              <span class="self-start shrink-0 h-[1lh] flex items-center"><ServiceIcon name={service.icon} /></span>
+              <span>{service.title}</span>
+            </h3>
+            <span class="col-start-3 row-start-1 md:col-start-4 justify-self-end text-gold-dark transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
+            <p class="col-start-2 col-span-2 md:col-start-3 md:col-span-1 md:row-start-1 text-sm!">{service.description}</p>
+          </a>
+        </li>
       ))}
-    </ul>
-    <div data-token="radius-medium" class="mt-4 size-16 rounded-medium bg-gold"></div>
-    <div data-token="screen-header" class="mt-4 w-4 min-h-screen-header bg-gray"></div>
-  </body>
-</html>
+    </ol>
+  </Section>
+
+  <Section variant="h3" title="BEL en chiffres">
+    <dl class="px-x-default max-w-default mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
+      {figures.map((figure) => (
+        <div class="reveal flex flex-col gap-2">
+          <dt class="text-sm!">{figure.label}</dt>
+          <dd class="order-first font-michroma text-3xl md:text-5xl text-gold-dark whitespace-nowrap tabular-nums" data-figure={figure.value}>
+            {figure.value}{figure.suffix}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </Section>
+
+  <Section variant="h3" title="réalisations">
+    <div data-slider class="flex gap-8 md:gap-14 overflow-x-scroll md:pt-10 no-scrollbar">
+      {projects.map((project) => (
+        <div class="margin-x-slider w-3/4 sm:w-2/4 lg:w-1/3 min-w-[200px] aspect-square shrink-0 rounded-bl-small rounded-tr-small relative group max-w-md">
+          <a href={projectPath(project.slug)}>
+            <Circle orientation="right" variant="project" class="hidden md:block top-0 right-0 translate-x-10 -translate-y-10" />
+            {project.photos[0] && (
+              <img
+                class="absolute top-0 left-0 w-full h-full object-cover z-0 rounded-bl-small rounded-tr-small overflow-hidden grayscale group-hover:grayscale-0 transition-[filter] duration-500"
+                src={contentfulImage(project.photos[0], { width: 640, ratio: 1, quality: 60 })}
+                srcset={contentfulSrcset(project.photos[0], [320, 480, 640, 960], { ratio: 1, quality: 60 })}
+                sizes="(min-width: 1024px) 448px, (min-width: 640px) 50vw, 75vw"
+                width="448"
+                height="448"
+                loading="lazy"
+                style={{ backgroundColor: project.color }}
+                alt={`Illustration du projet ${project.title}`}
+              />
+            )}
+            <div class="absolute bottom-0 h-1/2 w-full bg-linear-to-t from-black to-transparent flex flex-col justify-end p-4 rounded-bl-small">
+              <h3 class="h4 text-white! pb-2 md:pb-4 whitespace-nowrap overflow-hidden text-ellipsis">{project.title}</h3>
+              <p class="text-gray! md:pb-2 whitespace-nowrap overflow-hidden text-ellipsis">#{project.tags}</p>
+            </div>
+          </a>
+        </div>
+      ))}
+    </div>
+    <div class="flex gap-10 justify-center pt-10 items-center">
+      <button type="button" data-slide="-1" aria-label="Réalisation précédente"><Arrow direction="left" /></button>
+      <button type="button" data-slide="1" aria-label="Réalisation suivante"><Arrow direction="right" /></button>
+    </div>
+  </Section>
+
+  <Section variant="h3" title="valeurs">
+    <div class="px-x-default max-w-default mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+      {advantages.map((advantage) => (
+        <div class="reveal border border-gold rounded-medium p-8 md:p-10 sm:last-of-type:col-span-2 lg:last-of-type:col-span-1">
+          <img src={advantage.icon} alt={`icone pour ${advantage.title}`} loading="lazy" width={advantage.size[0]} height={advantage.size[1]} />
+          <h3 class="py-4 text-gold-dark! text-xl! font-inter-bold">{advantage.title}</h3>
+          <p class="text-gold-dark! text-sm!">{advantage.description}</p>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section variant="h3" title="Nos clients">
+    <div class="max-w-[1920px] mx-auto">
+      <div class="overflow-hidden partners-mask flex flex-col gap-10 pt-10">
+        {[1, 2].map((row) => (
+          <div class:list={['marquee-track flex w-max', row === 2 && 'marquee-reverse']}>
+            {[1, 2].map((copy) => (
+              <ul aria-hidden={copy === 2 ? 'true' : undefined} class="flex shrink-0 gap-8 md:gap-14 pr-8 md:pr-14">
+                {partners.map(([image, name]) => (
+                  <li class="shrink-0">
+                    <img class="w-20 h-20 md:w-28 md:h-28 object-contain" loading="lazy" src={`/images/partenaires/${image}.svg`} alt={copy === 1 ? name : ''} />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <Section variant="h3" title="Questions fréquentes">
+    <div class="px-x-default max-w-default mx-auto flex flex-col border-t border-gray">
+      {HOME_FAQ.map((item) => (
+        <details class="faq reveal border-b border-gray group">
+          <summary class="w-full flex justify-between items-center gap-4 py-5 text-left cursor-pointer list-none">
+            <h3 class="text-xl! leading-snug! font-inter-bold transition-colors duration-300 group-hover:text-gold-dark group-open:text-gold-dark">{item.question}</h3>
+            <span class="text-gold-dark text-2xl leading-none transition-transform duration-300 group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <p class="pb-5 w-full md:w-2/3">{item.answer}</p>
+        </details>
+      ))}
+    </div>
+  </Section>
+
+  <Section variant="h3" title="Nos missions de maîtrise d'œuvre">
+    <div class="px-x-default max-w-default mx-auto">
+      <p class="pb-8 w-full md:w-2/3">
+        Nous accompagnons le maître d'ouvrage du début à la fin de chaque projet, selon les étapes de la maîtrise
+        d'œuvre publique :
+      </p>
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-gold">
+            <th scope="col" class="py-3 pr-4 font-michroma text-sm! text-gold-dark w-1/3">Mission</th>
+            <th scope="col" class="py-3 font-michroma text-sm! text-gold-dark">Contenu</th>
+          </tr>
+        </thead>
+        <tbody>
+          {missions.map(([name, content]) => (
+            <tr class="reveal border-b border-gray align-top">
+              <th scope="row" class="py-3 pr-4 font-inter-bold">{name}</th>
+              <td class="py-3">{content}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .marquee-track {
+    animation: marquee 60s linear infinite;
+  }
+
+  .marquee-reverse {
+    animation-direction: reverse;
+  }
+
+  /* Each track holds two identical copies: sliding by half its width loops seamlessly at any screen size. */
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+  }
+
+  .partners-mask {
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Browsers that can animate to `auto` open the answer smoothly; the others open it at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+
+    .faq::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition: block-size 300ms ease-out, content-visibility 300ms allow-discrete;
+    }
+
+    .faq[open]::details-content {
+      block-size: auto;
+    }
+  }
+</style>
+
+<script>
+  // One card per click, wrapping at both ends.
+  const slider = document.querySelector('[data-slider]');
+  for (const button of document.querySelectorAll('[data-slide]')) {
+    button.addEventListener('click', () => {
+      const step = slider.firstElementChild.clientWidth + parseFloat(getComputedStyle(slider).columnGap);
+      const atEnd = slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 1;
+      const atStart = slider.scrollLeft <= 1;
+      const direction = Number(button.dataset.slide);
+      const left =
+        direction > 0 ? (atEnd ? 0 : slider.scrollLeft + step) : atStart ? slider.scrollWidth - slider.clientWidth : slider.scrollLeft - step;
+      slider.scrollTo({ left, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+</script>

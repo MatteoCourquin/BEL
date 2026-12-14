@@ -41,6 +41,7 @@ const graphs = [organizationGraph(), ...jsonLd];
         <link rel="canonical" href={url} />
       </>
     )}
+    <slot name="head" />
     {graphs.map((graph) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(graph)} />)}
   </head>
   <body>

@@ -1,0 +1,134 @@
+---
+// Every project is in the HTML; the tabs filter them in phase 5 (docs/static-migration-plan.md), reading `?tab=`.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { contentfulImage, contentfulSrcset } from '../lib/image.js';
+import { projectCommunes, projectListGraph, projectPath } from '../lib/seo.js';
+import { formatSlug } from '../lib/slug.js';
+import { getProjects } from '../lib/siteContent.js';
+
+const projects = await getProjects();
+const tabs = ['Tous', ...new Set(projects.map((project) => project.tags))];
+const datePart = (date, option) => new Date(date).toLocaleDateString('fr-FR', option);
+const year = (date) => datePart(date, { year: 'numeric' });
+---
+<BaseLayout
+  path="/realisations"
+  title="Réalisations VRD dans le Morbihan · BEL Bureau d'études"
+  description="Projets de voirie, réseaux, habitat et espaces publics réalisés par BEL pour les communes du Morbihan : Baden, Arzon, Sarzeau, Erdeven…"
+  jsonLd={[projectListGraph(projects)]}
+>
+  <section class="min-h-screen-header">
+    <div class="mx-auto max-w-default px-x-default pt-y-default">
+      <h1 class="hero-in h3 pb-4">Nos réalisations de maîtrise d'œuvre VRD dans le Morbihan</h1>
+      <p class="hero-in w-full md:w-2/3 pb-10" style="--i: 1">
+        Voiries communales, centres-bourgs, abords d'équipements publics, opérations d'habitat et zones d'activités :
+        découvrez les projets d'aménagement menés par BEL – Bureau d'Études Legavre pour les communes et les
+        collectivités du Morbihan et de Bretagne.
+      </p>
+    </div>
+    <div data-tabs class="hero-in flex w-screen overflow-x-scroll no-scrollbar pt-y-default" style="--i: 2">
+      {tabs.map((tab) => (
+        <div class="px-2 md:px-4 last-of-type:pr-0 first-of-type:pl-0 border-b border-gray margin-x-slider relative">
+          <button
+            type="button"
+            data-tab={formatSlug(tab)}
+            aria-pressed={tab === 'Tous' ? 'true' : 'false'}
+            class="tab whitespace-nowrap relative font-michroma"
+          >
+            {tab}
+          </button>
+        </div>
+      ))}
+    </div>
+    <section class="mx-auto max-w-default px-x-default pb-y-default">
+      <!-- The first rows are on screen at load, so the hero entrance carries them instead of the scroll reveal. -->
+      {projects.map((project, index) => (
+        <div
+          data-tag={formatSlug(project.tags)}
+          class:list={['reveal w-full', index < 4 && 'hero-in']}
+          style={index < 4 ? `--i: ${index + 3}` : undefined}
+        >
+          {(index === 0 || year(projects[index - 1].date) !== year(project.date)) && (
+            <div class="flex items-center gap-4 pb-10 pt-16">
+              <div class="w-full bg-gray h-px"></div>
+              <h2 class="h4 font-michroma">{year(project.date)}</h2>
+              <div class="hidden md:block w-1/6 bg-gray h-px"></div>
+            </div>
+          )}
+          <a href={projectPath(project.slug)} class="project-row grid gap-4 md:h-44 pb-4 ml-auto">
+            <div class="flex">
+              <span class="font-inter-black text-5xl">{datePart(project.date, { day: '2-digit' })}</span>
+              <span class="pl-2">{datePart(project.date, { month: 'short' })}</span>
+            </div>
+            {project.photos[0] && (
+              <img
+                class="rounded-small aspect-video object-cover h-full w-full"
+                src={contentfulImage(project.photos[0], { width: 480, ratio: 16 / 9 })}
+                srcset={contentfulSrcset(project.photos[0], [320, 480, 640], { ratio: 16 / 9 })}
+                sizes="(min-width: 768px) 320px, 100vw"
+                width="320"
+                height="180"
+                loading={index < 2 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : 'auto'}
+                style={{ backgroundColor: project.color }}
+                alt={`Illustration du projet ${project.title}`}
+              />
+            )}
+            <div class="w-full">
+              <p class="text-gold-dark text-sm! lowercase font-michroma">#{project.tags}</p>
+              <h3 class="text-2xl! py-2 md:whitespace-nowrap text-ellipsis w-full overflow-hidden">{project.title}</h3>
+              <p class="project-summary w-full">{project.shortdescription}</p>
+            </div>
+          </a>
+        </div>
+      ))}
+    </section>
+    <section class="mx-auto max-w-default px-x-default pb-y-default">
+      <h2 class="reveal h4 pb-6">Communes où nous sommes intervenus</h2>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        {projectCommunes(projects).map((commune) => (
+          <li><a href={projectPath(commune.slug)} class="link inline-block">{commune.name}</a></li>
+        ))}
+      </ul>
+    </section>
+  </section>
+</BaseLayout>
+
+<style>
+  .project-row {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 768px) {
+    .project-row {
+      grid-template-columns: 110px minmax(200px, 1.4fr) minmax(0, 4fr);
+    }
+  }
+
+  .project-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .project-summary {
+      -webkit-line-clamp: 2;
+    }
+  }
+
+  .tab[aria-pressed='true'] {
+    color: var(--color-gold-dark);
+  }
+
+  .tab[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: var(--color-gold);
+  }
+</style>
