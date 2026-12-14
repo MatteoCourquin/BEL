@@ -239,3 +239,11 @@ export const indexNowPayload = (urls, key) => ({
   keyLocation: `${SITE_URL}/${key}.txt`,
   urlList: urls,
 });
+
+// Every indexable page of the site, in sitemap order: fixed pages, trades, projects, then blog posts.
+export const sitemapEntries = ({ expertises, projects, posts }) => [
+  ...['/', '/realisations', '/equipe', '/presse', '/blog', '/contact', '/mentions-legales'].map((path) => ({ path })),
+  ...expertises.map((expertise) => ({ path: expertisePath(expertise.slug) })),
+  ...projects.map((project) => ({ path: projectPath(project.slug), lastmod: project.updatedAt })),
+  ...posts.map((post) => ({ path: blogPath(post.slug), lastmod: post.updatedAt })),
+];

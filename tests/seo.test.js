@@ -13,6 +13,7 @@ import {
   projectPath,
   projectSlugs,
   serializeJsonLd,
+  sitemapEntries,
   sitemapXml,
   sitemapUrls,
   indexNowPayload,
@@ -153,4 +154,19 @@ test('sitemapUrls extracts every loc and indexNowPayload targets the site host',
     keyLocation: `${SITE_URL}/abc.txt`,
     urlList: urls,
   });
+});
+
+test('sitemapEntries lists fixed pages, trades, projects and posts with their lastmod', () => {
+  const entries = sitemapEntries({
+    expertises: [{ slug: 'voirie' }],
+    projects: [{ slug: 'baden', updatedAt: '2024-02-01T00:00:00Z' }],
+    posts: [{ slug: 'guide', updatedAt: '2024-03-01T00:00:00Z' }],
+  });
+  assert.deepEqual(entries.slice(0, 2), [{ path: '/' }, { path: '/realisations' }]);
+  assert.deepEqual(entries.slice(-3), [
+    { path: '/expertises/voirie' },
+    { path: '/realisation/baden', lastmod: '2024-02-01T00:00:00Z' },
+    { path: '/blog/guide', lastmod: '2024-03-01T00:00:00Z' },
+  ]);
+  assert.equal(entries.length, 10);
 });

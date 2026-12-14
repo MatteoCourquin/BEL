@@ -32,7 +32,7 @@ test('a node that is neither text nor link is dropped', () => {
 });
 
 const photo = (url, width, height) => ({ fields: { file: { url, details: { image: { width, height } } } } });
-const projectEntry = (name, extra = {}) => ({ fields: { name, date: '2024-05-01', tags: 'Voirie', description: { content: description }, ...extra } });
+const projectEntry = (name, extra = {}) => ({ fields: { name, date: '2024-05-01', tags: 'Voirie', description: { content: description }, ...extra }, sys: { updatedAt: '2024-06-01T10:00:00Z' } });
 
 test('a project entry maps to the fields the pages render', () => {
   const project = projectFromEntry(
@@ -41,6 +41,7 @@ test('a project entry maps to the fields the pages render', () => {
   );
   assert.equal(project.title, 'Vannes Diro');
   assert.equal(project.slug, 'vannes-diro');
+  assert.equal(project.updatedAt, '2024-06-01T10:00:00Z');
   assert.deepEqual(project.photos, ['//images.ctfassets.net/a.jpg']);
   assert.deepEqual(project.photoRatios, [1.778]);
   assert.equal(project.video, '//videos.ctfassets.net/v.mp4');

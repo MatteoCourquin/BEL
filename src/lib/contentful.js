@@ -30,9 +30,10 @@ export const richTextToText = (paragraphs) =>
     .map((paragraph) => paragraph.content.map((node) => (isHyperlink(node) ? node.content[0].value : node.value)).filter(Boolean).join(''))
     .join(' ');
 
-export const projectFromEntry = ({ fields }, slug) => ({
+export const projectFromEntry = ({ fields, sys }, slug) => ({
   title: cleanTitle(fields.name),
   slug,
+  updatedAt: sys?.updatedAt,
   date: fields.date,
   tags: fields.tags,
   shortdescription: richTextToText(fields.description.content),
