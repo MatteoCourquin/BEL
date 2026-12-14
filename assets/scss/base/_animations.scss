@@ -80,6 +80,51 @@ $ease-entrance: cubic-bezier(0.23, 1, 0.32, 1);
   }
 }
 
+// Page push/pop, iOS-style (middleware/page-transition.global.js picks the direction). Like iOS
+// parallax, the leaving page travels half as far as the arriving one, and leaves faster.
+$page-enter-shift: 32px;
+$page-leave-shift: 16px;
+
+.page-forward-enter-active,
+.page-back-enter-active {
+  transition: opacity 250ms $ease-entrance, transform 250ms $ease-entrance;
+}
+
+.page-forward-leave-active,
+.page-back-leave-active {
+  transition: opacity 150ms $ease-entrance, transform 150ms $ease-entrance;
+}
+
+.page-forward-enter-from,
+.page-back-enter-from,
+.page-forward-leave-to,
+.page-back-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-forward-enter-from {
+    transform: translateX($page-enter-shift);
+  }
+
+  .page-forward-leave-to {
+    transform: translateX(-$page-leave-shift);
+  }
+
+  .page-back-enter-from {
+    transform: translateX(-$page-enter-shift);
+  }
+
+  .page-back-leave-to {
+    transform: translateX($page-leave-shift);
+  }
+}
+
+// The cascade only plays on the first load; later pages enter through the slide above.
+html[data-navigated] .hero-in {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-in {
     animation: hero-in 700ms $ease-entrance both;
