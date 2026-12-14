@@ -139,6 +139,22 @@ Port in this order, each checked with the parity script:
 
 Done when: parity is green on every sitemap URL and on every legacy redirect.
 
+Progress (2026-12-15): done, except the 30 legacy redirects, which belong to phase 6.
+
+- **Parity:** all 46 sitemap URLs match the reference preview (`scripts/parity.mjs`, run against the build served with clean URLs), JSON-LD included. `/sitemap.xml` is byte-identical. The only failures are the 30 legacy `/realisation/*` 301s, which phase 6 adds to `vercel.json`.
+- **Budget:** 46/46 pages within budget. No page loads an external script, and the largest HTML is the home page at 12.9 kB Brotli.
+- **Layout:** compared by measuring headings, images and page height at 1024 px and 375 px against the reference. The pages match within 2 px, except:
+  - the home figures row, 24 px shorter: the vertical padding of the reference's NumberFlow counter;
+  - `/presse`, whose stacked cards come in phase 5;
+  - `/mentions-legales`, 8 px taller (phase 3).
+- **Built without JavaScript** instead of waiting for phase 5:
+  - the home FAQ is native `<details>`, which animates where `::details-content` is supported;
+  - the "scroll" badges are in-page anchors (`scroll-margin-top` keeps targets clear of the header);
+  - the team bios toggle with a 6-line script;
+  - the home project slider arrows use a 10-line script.
+- **Still for phase 5:** the projects filter (tabs are `aria-pressed` buttons, rows carry `data-tag`), the press carousel and article switch (every article is in the HTML, the first one shows), the project video autoplay and its poster fallback, the gallery lightbox (`data-gallery-index`), the figures counter (`data-figure`), the contact form (the hidden error and thank-you states are in the markup), and the mobile menu. The Nuxt project page held its gallery images until the `load` event so the video poster won the bandwidth; the static page relies on `loading="lazy"` and `fetchpriority="low"` instead. Check the video pages' LCP in phase 7.
+- **Data:** projects now carry `updatedAt` for the sitemap's `lastmod`. `sitemapEntries()` in `src/lib/seo.js` lists the pages. In Tailwind 4, utilities beat the `h1`–`h4` helpers, so the `text-3xl` that Tailwind 3 ignored on the year headings was removed.
+
 ### Phase 5: interactions in vanilla JavaScript
 
 Each behaviour is a `<script>` in the component that needs it; Astro bundles and deduplicates them, and a page without the component loads nothing.
