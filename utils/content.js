@@ -148,4 +148,42 @@ export const EXPERTISES = [
       },
     ],
   },
+  {
+    slug: 'equipements-publics',
+    tag: "Aménagements paysagers autour d'Equipements publics",
+    name: 'Équipements publics',
+    title: "Aménagements paysagers d'équipements publics : cimetières, city parks, abords",
+    seoTitle: 'Cimetière, city park, abords d’équipements publics (56) · BEL',
+    description:
+      "Maîtrise d'œuvre VRD et paysage des abords d'équipements publics dans le Morbihan : extensions de cimetières, city parks, aires de jeux, places et placettes.",
+    intro: [
+      "BEL assure la maîtrise d'œuvre des aménagements qui entourent les équipements publics des communes du Morbihan : extensions de cimetières, city parks et aires de jeux, abords de salles, places et placettes.",
+      "Nous associons VRD et paysage pour des aménagements durables, qui font une place à la gestion de l'eau et à la préservation de la biodiversité.",
+    ],
+    scope: [
+      'Création et extension de cimetières',
+      'City parks et aires de jeux',
+      'Abords de salles et d’équipements communaux',
+      'Places, placettes et cheminements',
+      'Gestion des eaux pluviales intégrée au paysage',
+      'Stationnements et accès aux équipements',
+    ],
+    faq: [
+      {
+        question: "Pourquoi confier l'extension d'un cimetière à un bureau d'études VRD ?",
+        answer:
+          "Une extension de cimetière demande des allées, des réseaux, une gestion des eaux pluviales et un traitement paysager cohérents avec le site existant. Le maître d'œuvre conçoit l'ensemble, consulte les entreprises et suit les travaux jusqu'à la réception.",
+      },
+      {
+        question: 'Réalisez-vous des city parks et des aires de jeux ?',
+        answer:
+          "Oui : nous concevons l'implantation, les accès, les réseaux et les abords des city parks et des aires de jeux, et nous suivons leur réalisation.",
+      },
+      {
+        question: 'Comment intégrez-vous le paysage et la gestion de l’eau ?',
+        answer:
+          "Dès la conception : nous associons VRD et paysage pour limiter l'imperméabilisation, gérer les eaux pluviales sur place quand le site le permet et préserver la biodiversité.",
+      },
+    ],
+  },
 ];

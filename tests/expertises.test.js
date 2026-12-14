@@ -7,6 +7,7 @@ test('expertiseForTag matches Contentful tags whatever the apostrophe', () => {
   assert.equal(expertiseForTag(EXPERTISES, "Aménagements autour de l'habitat")?.slug, 'lotissements');
   assert.equal(expertiseForTag(EXPERTISES, 'Aménagements autour de l’habitat')?.slug, 'lotissements');
   assert.equal(expertiseForTag(EXPERTISES, 'Programmes de voiries communales')?.slug, 'voirie-communale');
+  assert.equal(expertiseForTag(EXPERTISES, "Aménagements paysagers autour d'Equipements publics")?.slug, 'equipements-publics');
   assert.equal(expertiseForTag(EXPERTISES, "Zones d'activités et centres techniques"), undefined);
   assert.equal(expertiseForTag(EXPERTISES, undefined), undefined);
 });
