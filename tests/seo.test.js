@@ -34,10 +34,10 @@ test('serializeJsonLd escapes "<" so a value cannot close the script tag', () =>
   assert.deepEqual(JSON.parse(output), { name: '</script><script>alert(1)</script>' });
 });
 
-test('projectSlugs keeps existing slugs and suffixes titles that differ only by spaces', () => {
+test('projectSlugs builds readable slugs and suffixes titles that differ only by spaces', () => {
   assert.deepEqual(
     projectSlugs(['Baden - Giratoire de Tourlarec', 'Saint-Gildas-de-Rhuys - Bot Penal ', 'Saint-Gildas-de-Rhuys - Bot Penal', 'Saint-Gildas-de-Rhuys -  Bot Penal']),
-    ['baden-giratoiredetourlarec', 'saint-gildas-de-rhuys-botpenal', 'saint-gildas-de-rhuys-botpenal-2', 'saint-gildas-de-rhuys-botpenal-3'],
+    ['baden-giratoire-de-tourlarec', 'saint-gildas-de-rhuys-bot-penal', 'saint-gildas-de-rhuys-bot-penal-2', 'saint-gildas-de-rhuys-bot-penal-3'],
   );
 });
 

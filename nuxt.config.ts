@@ -1,3 +1,5 @@
+import { LEGACY_PROJECT_SLUGS, legacyProjectRedirects } from './utils/legacyProjectSlugs.js';
+
 export default defineNuxtConfig({
   app: {
     head: {
@@ -39,6 +41,8 @@ export default defineNuxtConfig({
   // Public files are not fingerprinted, so Vercel serves them with max-age=0 and every visit revalidates them.
   // Fonts never change in place (a new font gets a new name); the other files may, so they revalidate weekly.
   routeRules: {
+    // Old project URLs (before readable slugs) keep their search ranking through permanent redirects.
+    ...legacyProjectRedirects(LEGACY_PROJECT_SLUGS),
     '/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/images/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
     '/icons/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=86400' } },
