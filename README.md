@@ -20,6 +20,8 @@ CONTENTFUL_SPACE_ID=...
 CONTENTFUL_ACCESS_TOKEN=...   # Content Delivery API token
 ```
 
+The contact form posts to EmailJS with three public keys, inlined into `/contact` at build time: `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID` and `VITE_EMAILJS_PUBLIC_KEY`. Without them the form shows its error alert.
+
 Pages read content through `src/lib/siteContent.js` (`getProjects`, `getArticles`, `getBlogPosts`): each collection is fetched once per build, and a failed request stops the build.
 
 ```bash

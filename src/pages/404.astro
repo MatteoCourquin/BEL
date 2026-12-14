@@ -20,15 +20,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </BaseLayout>
 
 <script>
-  const label = document.querySelector('[data-countdown]');
-  let seconds = 10;
-  const timer = setInterval(() => {
-    seconds -= 1;
-    if (seconds <= 0) {
-      clearInterval(timer);
-      location.assign('/');
-      return;
-    }
-    if (label) label.textContent = `${seconds} ${seconds === 1 ? 'seconde' : 'secondes'}`;
-  }, 1000);
+  import { startHomeCountdown } from '../scripts/homeCountdown.js';
+
+  startHomeCountdown();
 </script>

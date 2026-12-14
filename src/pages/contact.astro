@@ -75,7 +75,7 @@ const error = 'text-red-500! text-sm pt-2';
       </div>
     </div>
     <div hidden data-contact-sent class="flex-col w-full">
-      <h2 class="h3">Merci, nous vous recontacterons très vite !</h2>
+      <h2 tabindex="-1" class="h3 outline-none">Merci, nous vous recontacterons très vite !</h2>
       <p class="py-2 md:py-4">
         Si vous ne faites rien, vous allez être redirigé sur la page d'accueil dans <span data-countdown>10 secondes</span>
       </p>
@@ -102,6 +102,10 @@ const error = 'text-red-500! text-sm pt-2';
 </BaseLayout>
 
 <style>
+  [data-contact-sent]:not([hidden]) {
+    display: flex;
+  }
+
   .placeholder-input::placeholder {
     color: var(--color-gray);
     font-family: var(--font-inter);
@@ -109,3 +113,49 @@ const error = 'text-red-500! text-sm pt-2';
     font-size: 14px;
   }
 </style>
+
+<script>
+  import { contactErrors, emailJsRequest, hasErrors } from '../lib/contactForm.js';
+  import { startHomeCountdown } from '../scripts/homeCountdown.js';
+
+  const form = document.querySelector('[data-contact-form]');
+  const submit = form.querySelector('[type="submit"]');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(form));
+    const errors = contactErrors(fields);
+    for (const [key, shown] of Object.entries(errors)) form.querySelector(`[data-error="${key}"]`).hidden = !shown;
+    form.querySelector('#firstname').setAttribute('aria-invalid', String(errors.firstname));
+    form.querySelector('#email').setAttribute('aria-invalid', String(errors.email || errors.isValidEmail));
+    if (hasErrors(errors)) {
+      form.querySelector('[aria-invalid="true"]').focus();
+      return;
+    }
+
+    submit.disabled = true;
+    const ids = {
+      serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID,
+      templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+      publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+    };
+    try {
+      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(emailJsRequest(ids, fields, new Date().getFullYear())),
+      });
+      if (!response.ok) throw new Error(`EmailJS answered ${response.status}`);
+    } catch (error) {
+      console.error('FAILED : ', error);
+      alert('Une erreur est survenue, veuillez réessayer');
+      submit.disabled = false;
+      return;
+    }
+    document.querySelector('[data-contact-form-view]').hidden = true;
+    const sent = document.querySelector('[data-contact-sent]');
+    sent.hidden = false;
+    sent.querySelector('h2').focus();
+    startHomeCountdown();
+  });
+</script>
