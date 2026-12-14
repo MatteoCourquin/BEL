@@ -61,16 +61,12 @@ export default {
   data() {
     const route = useRoute();
     return {
-      activeTab: route.query.tab || 'tous',
+      activeTab: currentTabSlug(route.query.tab) || 'tous',
     };
   },
   watch: {
     '$route.query.tab'(newTab) {
-      if (newTab) {
-        this.activeTab = newTab;
-      } else {
-        this.activeTab = 'tous';
-      }
+      this.activeTab = currentTabSlug(newTab) || 'tous';
     },
   },
   methods: {

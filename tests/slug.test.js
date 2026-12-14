@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatSlug } from '../composables/slug.js';
-import { LEGACY_PROJECT_SLUGS, legacyProjectRedirects } from '../utils/legacyProjectSlugs.js';
+import { LEGACY_PROJECT_SLUGS, LEGACY_TAB_SLUGS, currentTabSlug, legacyProjectRedirects } from '../utils/legacyProjectSlugs.js';
+import { EXPERTISES } from '../utils/content.js';
 
 test('formatSlug folds accents, drops apostrophes and hyphenates words', () => {
   assert.equal(formatSlug('Île-Aux-Moines - Extension Cimetière'), 'ile-aux-moines-extension-cimetiere');
@@ -25,4 +26,13 @@ test('legacy redirects are permanent, never chain and never point to themselves'
     assert.ok(!sources.has(redirect.to), `${from} chains to another redirect`);
   });
   assert.equal(rules['/realisation/le-aux-moines-extensioncimetire'].redirect.to, '/realisation/ile-aux-moines-extension-cimetiere');
+});
+
+test('currentTabSlug maps every old category tab to a current one and keeps other values', () => {
+  const categories = [...EXPERTISES.map((expertise) => expertise.tag), 'Zones d’activités et centres techniques'];
+  const currentTabs = categories.map(formatSlug);
+  for (const oldTab of Object.keys(LEGACY_TAB_SLUGS)) assert.ok(currentTabs.includes(currentTabSlug(oldTab)), oldTab);
+  assert.equal(currentTabSlug('amnagementsurbains'), 'amenagements-urbains');
+  assert.equal(currentTabSlug('amenagements-urbains'), 'amenagements-urbains');
+  assert.equal(currentTabSlug(undefined), undefined);
 });

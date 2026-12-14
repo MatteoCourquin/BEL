@@ -33,6 +33,18 @@ export const LEGACY_PROJECT_SLUGS = {
   'saint-gildas-de-rhuys-gohvelin': 'saint-gildas-de-rhuys-goh-velin',
 };
 
+// Category tabs of /realisations?tab= before the same change. A query string cannot be redirected by
+// routeRules, so the page maps old values when it reads them.
+export const LEGACY_TAB_SLUGS = {
+  amnagementsurbains: 'amenagements-urbains',
+  programmesdevoiriescommunales: 'programmes-de-voiries-communales',
+  amnagementsautourdelhabitat: 'amenagements-autour-de-lhabitat',
+  amnagementspaysagersautourdequipementspublics: 'amenagements-paysagers-autour-dequipements-publics',
+  zonesdactivitsetcentrestechniques: 'zones-dactivites-et-centres-techniques',
+};
+
+export const currentTabSlug = (tab) => LEGACY_TAB_SLUGS[tab] || tab;
+
 export const legacyProjectRedirects = (legacySlugs) =>
   Object.fromEntries(
     Object.entries(legacySlugs).map(([from, to]) => [
