@@ -1,0 +1,27 @@
+/* Design tokens: each variable is a CSS custom property and generates its utilities
+   (`--color-gold` → `bg-gold`, `--spacing-x-default` → `px-x-default`, `--container-default` → `max-w-default`). */
+@theme {
+  --color-black: #333333;
+  --color-white: #ffffff;
+  --color-gold: #a7904a;
+  /* Same hue, darkened to reach 4.5:1 on white (WCAG AA) for text and solid buttons. */
+  --color-gold-dark: #85733b;
+  --color-gray: #dbe1ea;
+
+  /* Tailwind 3's default stack, for text without a font class: Tailwind 4 ships a different one. */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-inter: "Inter", "Inter Fallback", sans-serif;
+  --font-michroma: "Michroma", "Michroma Fallback", sans-serif;
+
+  --spacing-x-default: clamp(20px, 8vw, 100px);
+  --spacing-y-default: clamp(20px, 8vh, 100px);
+  --spacing-screen-header: calc(100vh - 90px);
+
+  --radius-small: 8px;
+  --radius-medium: 14px;
+
+  --container-default: 1280px;
+
+  /* Shared by every entrance: fast start, long soft settle. */
+  --ease-entrance: cubic-bezier(0.23, 1, 0.32, 1);
+}

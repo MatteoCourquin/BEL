@@ -1,0 +1,31 @@
+---
+// Phase 1 placeholder (docs/static-migration-plan.md): renders every design token so the Tailwind 4 theme can
+// be compared with production. Replaced by the real home page in phase 4.
+import '../styles/global.css';
+
+// Full class names: Tailwind finds utilities by scanning source text, not by running code.
+const colors = [['black', 'bg-black'], ['white', 'bg-white'], ['gold', 'bg-gold'], ['gold-dark', 'bg-gold-dark'], ['gray', 'bg-gray']];
+---
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>BEL – migration en cours</title>
+  </head>
+  <body class="px-x-default py-y-default max-w-default mx-auto">
+    <h1>Titre h1</h1>
+    <h2>Titre h2</h2>
+    <p class="h3">Paragraphe stylé h3</p>
+    <p class="h4 font-michroma">Michroma h4</p>
+    <p class="text-sm! font-inter-semi-bold">Texte sm semi-bold</p>
+    <a class="link" href="/">Lien</a>
+    <ul class="flex gap-4 pt-10">
+      {colors.map(([name, background]) => (
+        <li data-token={`color-${name}`} class={`${background} size-16 rounded-small border border-gray`}>{name}</li>
+      ))}
+    </ul>
+    <div data-token="radius-medium" class="mt-4 size-16 rounded-medium bg-gold"></div>
+    <div data-token="screen-header" class="mt-4 w-4 min-h-screen-header bg-gray"></div>
+  </body>
+</html>

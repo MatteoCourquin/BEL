@@ -1,0 +1,125 @@
+/* Heading sizes for elements whose level differs from their look (an h2 styled as h3, a p as h1). */
+@utility h1 {
+  font-size: clamp(3rem, 7vw, 5rem);
+  line-height: clamp(3.2rem, 7vw, 5.4rem);
+  font-weight: var(--font-weight-bold);
+}
+@utility h2 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: clamp(2.5rem, 6vw, 4rem);
+  font-weight: var(--font-weight-semibold);
+}
+@utility h3 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: clamp(2rem, 5vw, 3rem);
+  font-weight: var(--font-weight-bold);
+}
+@utility h4 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: clamp(1.5rem, 3vw, 2rem);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Font family and weight in one class, as the templates use them. */
+@utility font-michroma {
+  font-family: var(--font-michroma);
+}
+@utility font-inter-thin {
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-thin);
+}
+@utility font-inter-extra-light {
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-extralight);
+}
+@utility font-inter-light {
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-light);
+}
+@utility font-inter-regular {
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-normal);
+}
+@utility font-inter-medium {
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-medium);
+}
+@utility font-inter-semi-bold {
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-semibold);
+}
+@utility font-inter-bold {
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-bold);
+}
+@utility font-inter-extra-bold {
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-extrabold);
+}
+@utility font-inter-black {
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-black);
+}
+
+@utility link {
+  color: var(--color-black);
+  text-decoration: none;
+  transition: color 0.1s ease-in-out;
+  font-family: var(--font-inter);
+  font-weight: var(--font-weight-medium);
+
+  &::after {
+    content: "";
+    display: block;
+    width: 0;
+    height: 2px;
+    background: var(--color-black);
+    transition: width 0.1s ease-in-out;
+  }
+
+  &:hover::after {
+    width: 100%;
+  }
+}
+
+@utility no-scrollbar {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* First and last slide of a full-bleed slider line up with the page content column. */
+@utility margin-x-slider {
+  &:first-of-type {
+    margin-left: calc(((100vw - var(--container-default)) / 2) + var(--spacing-x-default));
+  }
+
+  &:last-of-type {
+    margin-right: calc(((100vw - var(--container-default)) / 2) + var(--spacing-x-default));
+  }
+
+  /* 1280px is --container-default: custom properties cannot be used in a media query. */
+  @media screen and (max-width: 1280px) {
+    &:first-of-type {
+      margin-left: var(--spacing-x-default);
+    }
+
+    &:last-of-type::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: var(--spacing-x-default);
+      transform: translateX(100%);
+      height: 100%;
+    }
+  }
+}
+
+@utility gradient-white {
+  background: radial-gradient(#ffffff, #ffffff00);
+}
+
+@utility animate-spin-circle {
+  animation: spin-circle 6s linear infinite;
+}
