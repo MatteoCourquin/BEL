@@ -66,16 +66,16 @@ What follows describes the Nuxt version in production; files under `legacy/nuxt/
 
 Articles written in Yony are published to `/blog/[slug]` through Yony's signed publication webhook (contract: `yony.publication` v1). See [ADR 0003](docs/adr/0003-receive-yony-articles-in-contentful-through-a-webhook.md).
 
-- `POST /api/yony-webhook` (`legacy/nuxt/server/api/yony-webhook.post.ts`) checks the Standard Webhooks signature, then creates, updates, unpublishes or deletes a Contentful `blogPost` entry. It answers `401` on a bad signature and `500` when Contentful refuses, so Yony shows the publish as failed.
-- Vercel builds with `nuxt build` (`vercel.json`): every page is still prerendered, and only the webhook runs as a function. An article published after the last build is rendered on demand until the next build prerenders it.
+- `POST /api/yony-webhook` (`src/pages/api/yony-webhook.js`) checks the Standard Webhooks signature, then creates, updates, unpublishes or deletes a Contentful `blogPost` entry. It answers `401` on a bad signature and `500` when Contentful refuses, so Yony shows the publish as failed.
+- Every page is static; the webhook is the only Vercel function. After each change it calls the Vercel deploy hook, and the article appears once the new build is live (about 1 to 2 minutes).
 
 Setup, once:
 
 1. Create a Contentful management token (Settings → CMA tokens), then create the content type:
    ```bash
-   VITE_CONTENTFUL_SPACE_ID=… CONTENTFUL_MANAGEMENT_TOKEN=… node scripts/create-blog-content-type.mjs
+   CONTENTFUL_SPACE_ID=… CONTENTFUL_MANAGEMENT_TOKEN=… node scripts/create-blog-content-type.mjs
    ```
-2. In Vercel, set `NUXT_CONTENTFUL_MANAGEMENT_TOKEN` (the token) and `NUXT_YONY_WEBHOOK_SECRET` (the `whsec_…` secret Yony shows).
-3. In Yony, CMS page → destination **Webhook / API**: endpoint `https://www.be-legavre.com/api/yony-webhook`, content type path `/blog/{slug}`. Put a Vercel deploy hook in « Lien de mise en ligne » so each publish also refreshes `/blog` and the sitemap.
+2. In Vercel, create a deploy hook on the production branch (Settings → Git → Deploy Hooks), then set `CONTENTFUL_MANAGEMENT_TOKEN` (the token), `YONY_WEBHOOK_SECRET` (the `whsec_…` secret Yony shows) and `VERCEL_DEPLOY_HOOK_URL` (the hook URL).
+3. In Yony, CMS page → destination **Webhook / API**: endpoint `https://www.be-legavre.com/api/yony-webhook`, content type path `/blog/{slug}`. Leave « Lien de mise en ligne » empty: the webhook already starts the build once Contentful has the article.
 
 # bel

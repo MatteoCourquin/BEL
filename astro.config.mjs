@@ -16,6 +16,10 @@ export default defineConfig({
     schema: {
       CONTENTFUL_SPACE_ID: envField.string({ context: 'server', access: 'secret' }),
       CONTENTFUL_ACCESS_TOKEN: envField.string({ context: 'server', access: 'secret' }),
+      // Used by the Yony webhook only, so local builds run without them; an empty secret rejects every call.
+      YONY_WEBHOOK_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTENTFUL_MANAGEMENT_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      VERCEL_DEPLOY_HOOK_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   vite: {
