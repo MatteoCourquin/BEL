@@ -49,6 +49,6 @@ export const legacyProjectRedirects = (legacySlugs) =>
   Object.fromEntries(
     Object.entries(legacySlugs).map(([from, to]) => [
       `/realisation/${from}`,
-      { redirect: { to: `/realisation/${to}`, statusCode: 301 } },
+      { status: 301, destination: `/realisation/${to}` },
     ]),
   );

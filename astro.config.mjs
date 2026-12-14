@@ -2,6 +2,7 @@ import { defineConfig, envField } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import { SITE_URL } from './src/lib/seo.js';
+import { LEGACY_PROJECT_SLUGS, legacyProjectRedirects } from './src/lib/legacyProjectSlugs.js';
 
 // Every page is prerendered (`output: 'static'`); the Vercel adapter only packages the routes that opt out
 // with `export const prerender = false` (the Yony webhook, phase 6 of docs/static-migration-plan.md).
@@ -11,6 +12,8 @@ export default defineConfig({
   adapter: vercel(),
   // Current URLs have no trailing slash: keep them identical for search engines.
   trailingSlash: 'never',
+  // Old project URLs (before readable slugs) keep their search ranking; the adapter emits them as Vercel redirects.
+  redirects: legacyProjectRedirects(LEGACY_PROJECT_SLUGS),
   // Secrets are read from the environment when used, never inlined into generated code.
   env: {
     schema: {

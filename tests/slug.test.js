@@ -20,12 +20,12 @@ test('formatSlug is stable on its own output, so a slug in the URL finds its pro
 test('legacy redirects are permanent, never chain and never point to themselves', () => {
   const rules = legacyProjectRedirects(LEGACY_PROJECT_SLUGS);
   const sources = new Set(Object.keys(rules));
-  Object.entries(rules).forEach(([from, { redirect }]) => {
-    assert.equal(redirect.statusCode, 301);
-    assert.notEqual(from, redirect.to);
-    assert.ok(!sources.has(redirect.to), `${from} chains to another redirect`);
+  Object.entries(rules).forEach(([from, { status, destination }]) => {
+    assert.equal(status, 301);
+    assert.notEqual(from, destination);
+    assert.ok(!sources.has(destination), `${from} chains to another redirect`);
   });
-  assert.equal(rules['/realisation/le-aux-moines-extensioncimetire'].redirect.to, '/realisation/ile-aux-moines-extension-cimetiere');
+  assert.equal(rules['/realisation/le-aux-moines-extensioncimetire'].destination, '/realisation/ile-aux-moines-extension-cimetiere');
 });
 
 test('currentTabSlug maps every old category tab to a current one and keeps other values', () => {
