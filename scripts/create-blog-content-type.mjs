@@ -1,6 +1,6 @@
 // One-time setup: creates the Contentful `blogPost` content type the Yony webhook writes to.
 // Usage: VITE_CONTENTFUL_SPACE_ID=… CONTENTFUL_MANAGEMENT_TOKEN=… node scripts/create-blog-content-type.mjs
-import { BLOG_CONTENT_TYPE } from '../server/utils/contentfulManagement.js';
+import { BLOG_CONTENT_TYPE } from '../src/lib/contentfulManagement.js';
 
 const { VITE_CONTENTFUL_SPACE_ID: space, CONTENTFUL_MANAGEMENT_TOKEN: token } = process.env;
 if (!space || !token) throw new Error('Set VITE_CONTENTFUL_SPACE_ID and CONTENTFUL_MANAGEMENT_TOKEN');

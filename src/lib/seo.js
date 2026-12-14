@@ -1,4 +1,4 @@
-import { formatSlug } from '../composables/slug.js';
+import { formatSlug } from './slug.js';
 
 export const SITE_URL = 'https://www.be-legavre.com';
 export const SITE_NAME = "BEL – Bureau d'Études Legavre";

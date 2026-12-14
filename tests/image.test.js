@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { averageColor, pngPaletteColor } from '../utils/image.js';
+import { averageColor, pngPaletteColor } from '../src/lib/image.js';
 
 // Real 1x1 PNG returned by Contentful for Erdeven_Centre_Bourg.JPG?fm=png&w=1&h=1.
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAQMAAAAl21bKAAAAA1BMVEWwmoV0WNb1AAAACklEQVQI12NgAAAAAgAB4iG8MwAAAABJRU5ErkJggg==', 'base64');
@@ -29,7 +29,7 @@ test('averageColor resolves to undefined when the request fails', async () => {
 });
 
 test('imageRatio reads width / height from Contentful asset details', async () => {
-  const { imageRatio } = await import('../utils/image.js');
+  const { imageRatio } = await import('../src/lib/image.js');
   assert.equal(imageRatio({ size: 1, image: { width: 4032, height: 2268 } }), 1.778);
   assert.equal(imageRatio({ size: 1 }), undefined);
   assert.equal(imageRatio(undefined), undefined);

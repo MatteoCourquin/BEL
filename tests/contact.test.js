@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CONTACT_SOURCES, withContactSource } from '../utils/content.js';
+import { CONTACT_SOURCES, withContactSource } from '../src/lib/content.js';
 
 test('withContactSource appends the answer and leaves the message alone without one', () => {
   assert.equal(withContactSource('Projet de lotissement', ''), 'Projet de lotissement');

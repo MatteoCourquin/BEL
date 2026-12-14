@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { isValidYonySignature, blogEntryId, blogPostFields } from '../server/utils/yonyWebhook.js';
-import { createContentfulManagement } from '../server/utils/contentfulManagement.js';
+import { isValidYonySignature, blogEntryId, blogPostFields } from '../src/lib/yonyWebhook.js';
+import { createContentfulManagement } from '../src/lib/contentfulManagement.js';
 
 const KEY = Buffer.from('test-signing-key-for-yony-webhook');
 const SECRET = `whsec_${KEY.toString('base64')}`;

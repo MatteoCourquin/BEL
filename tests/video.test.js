@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { videoUrl } from '../utils/image.js';
+import { videoUrl } from '../src/lib/image.js';
 
 const CONTENTFUL = '//videos.ctfassets.net/2e7v1br887hi/2VLEchPqXP0x8OPOKu3nJa/f686/Caden_City_Park.mp4';
 

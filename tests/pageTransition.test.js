@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pageTransitionName } from '../utils/pageTransition.js';
+import { pageTransitionName } from '../src/lib/pageTransition.js';
 
 test('moving right in the header order pushes', () => {
   assert.equal(pageTransitionName('equipe', 'realisations'), 'page-forward');

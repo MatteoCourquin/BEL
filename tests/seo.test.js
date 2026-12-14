@@ -16,9 +16,9 @@ import {
   sitemapXml,
   sitemapUrls,
   indexNowPayload,
-} from '../utils/seo.js';
-import { HOME_FAQ } from '../utils/content.js';
-import { contentfulImage, contentfulSrcset } from '../utils/image.js';
+} from '../src/lib/seo.js';
+import { HOME_FAQ } from '../src/lib/content.js';
+import { contentfulImage, contentfulSrcset } from '../src/lib/image.js';
 
 const project = {
   title: 'Baden - Giratoire de Tourlarec',

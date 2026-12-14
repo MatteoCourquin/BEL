@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatSlug } from '../composables/slug.js';
-import { LEGACY_PROJECT_SLUGS, LEGACY_TAB_SLUGS, currentTabSlug, legacyProjectRedirects } from '../utils/legacyProjectSlugs.js';
-import { EXPERTISES } from '../utils/content.js';
+import { formatSlug } from '../src/lib/slug.js';
+import { LEGACY_PROJECT_SLUGS, LEGACY_TAB_SLUGS, currentTabSlug, legacyProjectRedirects } from '../src/lib/legacyProjectSlugs.js';
+import { EXPERTISES } from '../src/lib/content.js';
 
 test('formatSlug folds accents, drops apostrophes and hyphenates words', () => {
   assert.equal(formatSlug('Île-Aux-Moines - Extension Cimetière'), 'ile-aux-moines-extension-cimetiere');

@@ -1,6 +1,6 @@
 // Notify IndexNow search engines of every URL in the production sitemap.
 // Run after a production deploy: yarn indexnow
-import { SITE_URL, indexNowPayload, sitemapUrls } from '../utils/seo.js';
+import { SITE_URL, indexNowPayload, sitemapUrls } from '../src/lib/seo.js';
 
 const KEY = 'dc80a09df0f831bf821e57795aea7cb3';
 

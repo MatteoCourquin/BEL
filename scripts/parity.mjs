@@ -2,8 +2,8 @@
 // status, redirect target, head tags, h1, JSON-LD and internal links on both.
 // Usage: node scripts/parity.mjs <reference base URL> <candidate base URL>
 import { pathToFileURL } from 'node:url';
-import { sitemapUrls } from '../utils/seo.js';
-import { LEGACY_PROJECT_SLUGS } from '../utils/legacyProjectSlugs.js';
+import { sitemapUrls } from '../src/lib/seo.js';
+import { LEGACY_PROJECT_SLUGS } from '../src/lib/legacyProjectSlugs.js';
 
 const decode = (text) =>
   text.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');

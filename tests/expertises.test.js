@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EXPERTISES } from '../utils/content.js';
-import { SITE_URL, expertiseForTag, expertiseGraph, expertisePath, serializeJsonLd } from '../utils/seo.js';
+import { EXPERTISES } from '../src/lib/content.js';
+import { SITE_URL, expertiseForTag, expertiseGraph, expertisePath, serializeJsonLd } from '../src/lib/seo.js';
 
 test('expertiseForTag matches Contentful tags whatever the apostrophe', () => {
   assert.equal(expertiseForTag(EXPERTISES, "Aménagements autour de l'habitat")?.slug, 'lotissements');
