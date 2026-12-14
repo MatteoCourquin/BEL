@@ -53,6 +53,10 @@ export default defineNuxtConfig({
   // Global styles load once here; component styles import only '@/scss/tokens'.
   css: ['@/css/main.css', '@/scss/main.scss'],
   vite: {
+    // Vue 3.5 expects this flag and Nuxt 3.8 predates it: keep mismatch details out of the production bundle.
+    define: {
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
+    },
     resolve: {
       alias: {
         '~': '/public',
