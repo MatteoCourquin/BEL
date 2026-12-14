@@ -43,6 +43,15 @@
               class="placeholder-input w-full p-2 min-h-[120px] rounded-md bg-white focus:outline-gold border-gray border-dark-grey border focus-border-gold"
               id="description" ref="description" name="description"></textarea>
           </div>
+          <div class="w-full mt-4 flex flex-col items-start relative">
+            <label for='source' class="font-michroma text-sm pb-2">Comment nous avez-vous connus ?</label>
+            <select
+              class="w-full p-2 rounded-md bg-white focus:outline-gold border-gray border-dark-grey border"
+              id="source" ref="source" name="source">
+              <option value="">Choisir une réponse (facultatif)</option>
+              <option v-for="source in CONTACT_SOURCES" :key="source" :value="source">{{ source }}</option>
+            </select>
+          </div>
           <button @click="sendEmail"
             class="hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out cursor-pointer mt-10 w-full md:w-auto px-10 !text-white py-1 rounded-small uppercase font-inter-semi-bold bg-gold-dark">Envoyer</button>
           <p class="pt-4 !text-xs">Les informations saisies servent uniquement à répondre à votre demande.
@@ -120,7 +129,7 @@ export default {
         lastname: this.$refs.lastname.value,
         email: this.$refs.email.value,
         tel: this.$refs.tel.value,
-        description: this.$refs.description.value,
+        description: withContactSource(this.$refs.description.value, this.$refs.source.value),
         currentYear: new Date().getFullYear(),
       };
 

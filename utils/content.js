@@ -187,3 +187,18 @@ export const EXPERTISES = [
     ],
   },
 ];
+
+// Answers to "how did you find us": the only link between search work and real enquiries.
+export const CONTACT_SOURCES = [
+  'Recherche Google',
+  'Fiche Google / Google Maps',
+  'Recommandation, bouche-à-oreille',
+  'Appel d’offres, marché public',
+  'Article de presse',
+  'Autre',
+];
+
+// shortcut: appended to the message so it shows in the current EmailJS template; give it its own
+// {{source}} field once the template is edited in the EmailJS dashboard.
+export const withContactSource = (description, source) =>
+  source ? `${description}\n\nComment nous avez-vous connus : ${source}`.trim() : description;
