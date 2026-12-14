@@ -105,6 +105,18 @@ const fetchArticles = async ($client) => {
   }
 };
 
+// Articles published from Yony through /api/yony-webhook.
+// shortcut: every page payload carries every article body, fine for a few dozen; past that, fetch the body per page.
+const fetchBlogPosts = async ($client) => {
+  try {
+    const res = await $client.getEntries({ content_type: 'blogPost', order: '-fields.publishedAt', limit: 1000 });
+    return res.items.map((item) => ({ ...item.fields, updatedAt: item.sys.updatedAt }));
+  } catch (error) {
+    console.error('Error fetching blog posts:', error);
+    return [];
+  }
+};
+
 const projectsState = useProjects();
 const articlesState = useArticles();
 
@@ -112,12 +124,14 @@ const articlesState = useArticles();
 // serialized state, so the Contentful SDK never ships to the client.
 if (import.meta.server) {
   const { $client } = useNuxtApp();
-  const [projects, articles] = await Promise.all([
+  const [projects, articles, blogPosts] = await Promise.all([
     fetchProjects($client),
-    fetchArticles($client)
+    fetchArticles($client),
+    fetchBlogPosts($client)
   ]);
 
   projectsState.value = projects;
   articlesState.value = articles;
+  useBlogPosts().value = blogPosts;
 }
 </script>

@@ -24,6 +24,8 @@ export const projectSlugs = (titles) => {
 
 export const projectPath = (slug) => `/realisation/${slug}`;
 export const expertisePath = (slug) => `/expertises/${slug}`;
+// Must match the path template of the blog content type declared in Yony: /blog/{slug}.
+export const blogPath = (slug) => `/blog/${slug}`;
 
 // Contentful returns protocol-relative asset URLs ("//images.ctfassets.net/...").
 export const absoluteAssetUrl = (url) => (url.startsWith('//') ? `https:${url}` : url);

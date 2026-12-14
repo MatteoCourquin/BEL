@@ -32,10 +32,13 @@ export default defineNuxtConfig({
   // DEV
   // // ssr: false,
   devtools: { enabled: false },
-  // The site is deployed with `nuxt generate`: no page links to the sitemap, so the crawler would skip it.
+  // Every page is prerendered at build; only /api/yony-webhook runs as a function, and so does a blog
+  // article published after the last build, until the next build prerenders it.
+  // No page links to the sitemap, so the crawler would skip it.
   nitro: {
     prerender: {
-      routes: ['/sitemap.xml'],
+      crawlLinks: true,
+      routes: ['/', '/sitemap.xml'],
     },
   },
   // Public files are not fingerprinted, so Vercel serves them with max-age=0 and every visit revalidates them.
@@ -53,6 +56,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     contentfulSpaceId: process.env.VITE_CONTENTFUL_SPACE_ID || '',
     contentfulAccessToken: process.env.VITE_CONTENTFUL_ACCESS_TOKEN || '',
+    // Read at runtime by /api/yony-webhook (NUXT_YONY_WEBHOOK_SECRET, NUXT_CONTENTFUL_MANAGEMENT_TOKEN on Vercel).
+    yonyWebhookSecret: '',
+    contentfulManagementToken: '',
   },
   // Global styles load once here; component styles import only '@/scss/tokens'.
   css: ['@/css/main.css', '@/scss/main.scss'],
