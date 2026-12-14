@@ -24,6 +24,8 @@ The detailed plan, budgets and phases are in [docs/static-migration-plan.md](../
 
 We will rebuild the site with Astro in static output mode. Pages render to HTML at build time and ship no framework runtime; each interactive behaviour becomes a small vanilla `<script>` loaded only by the pages that use it. The Yony webhook stays the single serverless function, through the `@astrojs/vercel` adapter, and triggers a Vercel deploy hook so a new article is built into static HTML.
 
+Styles move to Tailwind 4 with its CSS-first configuration (`@theme` in CSS, `@tailwindcss/vite`), and the SCSS files become plain CSS, since Tailwind 4 does not support Sass.
+
 URLs, redirects, metadata, JSON-LD, the sitemap and the Contentful content model stay the same. Framework-free modules (`utils/seo.js`, `utils/content.js`, `utils/image.js`, `utils/legacyProjectSlugs.js`, `server/utils/*`) and their node:test suites are kept as they are.
 
 ## Options considered
@@ -51,12 +53,15 @@ URLs, redirects, metadata, JSON-LD, the sitemap and the Contentful content model
 - The 37.6 kB duplicated data payload disappears: each page holds only the content it shows.
 - The production dependency tree loses Vue, Nuxt, Nitro, Swiper and their transitive packages, which removes most of the open Dependabot alerts.
 - Building the site makes 3 Contentful requests in total, instead of 3 per page.
+- Sass, PostCSS and Autoprefixer leave the toolchain: Tailwind 4 handles imports, prefixes and nesting.
 
 ### Negative
 - A new Yony article appears after a build, about 1–2 minutes after publishing, instead of on the first request.
 - Page transitions rely on cross-document View Transitions; browsers without them change pages without animation.
 - The press carousel loses Swiper and must be rebuilt in vanilla JavaScript.
 - Until the cutover, two stacks coexist: fixes made on `main` must also be ported to the migration branch.
+- Tailwind 4 sets the browser floor at Safari 16.4, Chrome 111 and Firefox 128; older browsers get degraded styles.
+- Tailwind 4 renames some utilities (important modifier as a suffix, shadow, radius and outline scales): every ported page is compared with production.
 
 ### Neutral
 - Hosting stays on Vercel, with the framework preset switched from Nuxt to Astro.
@@ -67,3 +72,4 @@ URLs, redirects, metadata, JSON-LD, the sitemap and the Contentful content model
 - [ADR 0003 — Receive Yony articles in Contentful through a webhook](0003-receive-yony-articles-in-contentful-through-a-webhook.md)
 - https://docs.astro.build/en/guides/on-demand-rendering/
 - https://developer.chrome.com/docs/web-platform/view-transitions/cross-document
+- https://tailwindcss.com/docs/upgrade-guide

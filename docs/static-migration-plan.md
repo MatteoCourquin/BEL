@@ -1,6 +1,6 @@
 # Migration plan: Nuxt 3 to a static Astro build
 
-Status: proposed, waiting for approval. Decision record: [ADR 0004](adr/0004-build-the-site-as-static-html-with-astro.md).
+Status: proposed; trade-offs agreed on 2026-12-14 (see "Decisions taken"), implementation not started. Decision record: [ADR 0004](adr/0004-build-the-site-as-static-html-with-astro.md).
 
 ## Why
 
@@ -25,7 +25,15 @@ The content changes only when someone publishes in Contentful or Yony. Nothing o
 - **Astro, static output.** Pages render to HTML at build time and ship no JavaScript unless a page has a `<script>`. Astro is a build tool here, not a runtime: the visitor receives HTML, CSS and a few kilobytes of vanilla JS.
 - **One serverless function**: `POST /api/yony-webhook` (`export const prerender = false`, `@astrojs/vercel` adapter).
 - **Rebuild on publish**: the webhook calls a Vercel deploy hook after writing to Contentful; a Contentful webhook calls the same hook for edits made in Contentful.
-- **Unchanged**: URLs, legacy redirects, titles, meta, canonical, JSON-LD, sitemap, `robots.txt`, `llms.txt`, IndexNow, Tailwind 3 config, SCSS tokens, fonts, Contentful content model, Vercel hosting.
+- **Tailwind 4, plain CSS**: Tailwind moves from 3 to 4 with its CSS-first setup; the SCSS files become plain CSS (see phase 1).
+- **Unchanged**: URLs, legacy redirects, titles, meta, canonical, JSON-LD, sitemap, `robots.txt`, `llms.txt`, IndexNow, design tokens (colours, spacing, radii, fonts), Contentful content model, Vercel hosting.
+
+### Decisions taken (2026-12-14)
+
+1. Browsers without cross-document View Transitions change pages without animation: accepted.
+2. A new Yony article may take 1–2 minutes to appear, the time of a build: accepted.
+3. Tailwind is upgraded to version 4 during the migration, following its current conventions.
+4. The separate Nuxt upgrade task is dropped: this migration replaces it.
 
 ### Budgets (checked in CI)
 
@@ -61,11 +69,20 @@ Done when: baseline numbers are saved in `docs/perf-baseline.md` and both script
 
 ### Phase 1: scaffold
 
-1. Add Astro, `@astrojs/vercel`, Tailwind 3 (PostCSS), Sass; keep Yarn 4.
+1. Add Astro and `@astrojs/vercel`; keep Yarn 4.
 2. Move reusable modules (list above) to `src/lib/`, update imports, keep tests green.
-3. Remove Nuxt, Vue, `@nuxt/devtools`, `vue-router`, Swiper, `@number-flow/vue` once nothing imports them.
+3. Remove Nuxt, Vue, `@nuxt/devtools`, `vue-router`, Swiper, `@number-flow/vue`, Sass, `sass-loader`, PostCSS and Autoprefixer once nothing imports them.
 
-Done when: `yarn build` produces an empty static site and `yarn test` passes.
+Styles, Tailwind 3 to 4:
+
+1. Install `tailwindcss` 4 with `@tailwindcss/vite` (the Vite plugin, not PostCSS). Tailwind 4 handles imports, vendor prefixes and nesting itself, so PostCSS and Autoprefixer go.
+2. Replace `tailwind.config.js` with a CSS-first setup in `src/styles/global.css`: `@import "tailwindcss";` then `@theme` for the tokens (`--color-gold`, `--color-gold-dark`, `--color-black`, `--color-gray`, `--radius-small`, `--radius-medium`, `--spacing-x-default`, `--spacing-y-default`, `--max-width-default` and the `screen-header` sizes). Content detection is automatic: no `content` list.
+3. Tailwind 4 does not support Sass. Convert the 483 lines of SCSS to plain CSS: `$variables` to the `@theme` custom properties, the one mixin to a custom utility (`@utility`), `@import` to CSS `@import`, nesting kept as native CSS nesting. Component styles that need theme values use `@reference "../styles/global.css";`.
+4. Apply the v4 renames on the ported templates: important modifier as a suffix (`text-sm!`, 60 occurrences of the `!text-sm` prefix form), `shadow-sm` → `shadow-xs`, `rounded-sm` → `rounded-xs`, `outline-none` → `outline-hidden`, explicit border and ring colours (v4 defaults to `currentColor` and a 1 px ring). Run the official `@tailwindcss/upgrade` tool on a copy first, then review its diff by hand.
+5. Tailwind 4 applies `hover:` only on devices that can hover: check that no touch interaction relied on a tap-triggered hover.
+6. Browser floor becomes Safari 16.4, Chrome 111 and Firefox 128 (Tailwind 4 requirement), which also covers the `1lh` unit already used.
+
+Done when: `yarn build` produces an empty static site with the global stylesheet, `yarn test` passes, and a token page renders every colour, spacing and radius identical to production.
 
 ### Phase 2: data layer
 
@@ -144,10 +161,5 @@ Done when: a signed test webhook on the preview creates the entry and triggers a
 | Cross-document View Transitions missing in some browsers | Navigation still works, without the animation |
 | Press carousel looks different without Swiper | Rebuild the stacked-card look first, compare side by side |
 | Porting 4 000 lines introduces regressions | One page per commit, parity and browser checks per phase |
-
-## Open questions
-
-1. Is an instant page change (no transition) acceptable on browsers without cross-document View Transitions?
-2. Is a 1–2 minute delay before a new Yony article appears acceptable?
-3. Keep Tailwind 3, or move to Tailwind 4 in a later change? (The plan keeps 3.)
-4. The PR #21 Nuxt upgrade task becomes unnecessary if this plan is approved.
+| Tailwind 4 renames change the look of a utility silently | Token page and side-by-side screenshots against production for every ported page |
+| Visitors on browsers older than Safari 16.4, Chrome 111 or Firefox 128 get degraded styles | Accepted with the Tailwind 4 decision; check the share of such visitors in analytics before cutover |
