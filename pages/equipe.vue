@@ -33,11 +33,12 @@
       </div>
     </section>
     <section class="max-w-default pb-y-default mx-auto px-x-default">
-      <h2 class="reveal h3 py-10">BEL en bref</h2>
-      <dl class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-x-8 border-t border-gray">
+      <!-- Reference facts, not a selling point: small type and muted labels keep the section quiet. -->
+      <h2 class="reveal font-inter-bold !text-sm !leading-normal uppercase tracking-wider text-black/70 pb-4">BEL en bref</h2>
+      <dl class="reveal grid grid-cols-1 md:grid-cols-[12rem_1fr] gap-x-8 text-sm border-t border-gray">
         <template v-for="(fact, index) in facts" :key="index">
-          <dt class="reveal font-inter-bold pt-4 md:pb-4 md:border-b border-gray">{{ fact.label }}</dt>
-          <dd class="reveal pb-4 md:pt-4 border-b border-gray">{{ fact.value }}</dd>
+          <dt class="text-black/70 pt-3 md:pb-3 md:border-b border-gray">{{ fact.label }}</dt>
+          <dd class="pb-3 md:pt-3 border-b border-gray">{{ fact.value }}</dd>
         </template>
       </dl>
     </section>
