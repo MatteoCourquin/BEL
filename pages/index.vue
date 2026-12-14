@@ -22,7 +22,7 @@
     <Section variant="heading3" title="Domaines d'intervention">
       <ol class="px-x-default max-w-default mx-auto border-t border-gray">
         <li v-for="(service, index) in services" :key="index" class="reveal border-b border-gray">
-          <NuxtLink :to="{ path: '/realisations', query: { tab: formatSlug(service.title) } }"
+          <NuxtLink :to="serviceLink(service)"
             class="group grid grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] md:grid-cols-[3rem_minmax(0,18rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-8 gap-y-2 items-baseline py-6">
             <span class="font-michroma !text-sm text-gold-dark tabular-nums">{{ String(index + 1).padStart(2, '0') }}</span>
             <span class="flex items-center gap-3">
@@ -297,6 +297,11 @@ export default {
     this.figuresObserver?.disconnect();
   },
   methods: {
+    // Trades with their own page link there; the others open their tab of the projects list.
+    serviceLink(service) {
+      const expertise = expertiseForTag(EXPERTISES, service.title);
+      return expertise ? expertisePath(expertise.slug) : { path: '/realisations', query: { tab: formatSlug(service.title) } };
+    },
     toggleFaq(index) {
       this.openFaq = this.openFaq === index ? null : index;
     },

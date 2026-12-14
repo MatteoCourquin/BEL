@@ -1,9 +1,13 @@
 import * as contentful from 'contentful';
-import { PROJECT_ORDER, projectPath, projectSlugs, sitemapXml } from '~~/utils/seo.js';
+import { PROJECT_ORDER, expertisePath, projectPath, projectSlugs, sitemapXml } from '~~/utils/seo.js';
+import { EXPERTISES } from '~~/utils/content.js';
 
 const createClient = (contentful as any).createClient || (contentful as any).default?.createClient;
 
-const STATIC_PATHS = ['/', '/realisations', '/equipe', '/presse', '/contact', '/mentions-legales'];
+const STATIC_PATHS = [
+  '/', '/realisations', '/equipe', '/presse', '/contact', '/mentions-legales',
+  ...EXPERTISES.map((expertise) => expertisePath(expertise.slug)),
+];
 
 export default defineEventHandler(async (event) => {
   const { contentfulSpaceId, contentfulAccessToken } = useRuntimeConfig();

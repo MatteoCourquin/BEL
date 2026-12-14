@@ -23,6 +23,7 @@ export const projectSlugs = (titles) => {
 };
 
 export const projectPath = (slug) => `/realisation/${slug}`;
+export const expertisePath = (slug) => `/expertises/${slug}`;
 
 // Contentful returns protocol-relative asset URLs ("//images.ctfassets.net/...").
 export const absoluteAssetUrl = (url) => (url.startsWith('//') ? `https:${url}` : url);
@@ -184,6 +185,35 @@ export const projectListGraph = (projects) => ({
     },
   ],
 });
+
+// Matched by slug: the homepage writes apostrophes curly, Contentful straight.
+export const expertiseForTag = (expertises, tag) =>
+  expertises.find((expertise) => formatSlug(expertise.tag) === formatSlug(tag || ''));
+
+export const expertiseGraph = (expertise, projects) => {
+  const url = `${SITE_URL}${expertisePath(expertise.slug)}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      breadcrumb([
+        { name: 'Accueil', path: '/' },
+        { name: expertise.name, path: expertisePath(expertise.slug) },
+      ]),
+      {
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: expertise.title,
+        description: expertise.description,
+        url,
+        serviceType: "Maîtrise d'œuvre VRD",
+        provider: { '@id': ORGANIZATION_ID },
+        areaServed: { '@type': 'AdministrativeArea', name: 'Morbihan' },
+        subjectOf: projects.map((project) => ({ '@id': `${SITE_URL}${projectPath(project.slug)}#project` })),
+      },
+      { '@type': 'FAQPage', mainEntity: faqGraph(expertise.faq).mainEntity },
+    ],
+  };
+};
 
 const escapeXml = (value) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

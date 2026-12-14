@@ -3,7 +3,7 @@
     <!-- Cas 1 : Le projet a une vidéo -> Grand cadre vidéo centré sous le titre -->
     <div v-if="computedProject.video" class="max-w-default mx-auto px-x-default py-y-default">
       <div class="hero-in">
-        <p class="!text-gold-dark pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
+        <p class="!text-gold-dark pb-2 md:pb-4 !text-sm lowercase font-michroma"><NuxtLink v-if="expertise" :to="expertisePath(expertise.slug)" class="hover:underline">#{{ computedProject.tags }}</NuxtLink><template v-else>#{{ computedProject.tags }}</template></p>
         <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedProject.date) }}</p>
         <h1 class="h3 pb-8 md:pb-12 uppercase">{{ computedProject.title }}</h1>
       </div>
@@ -33,7 +33,7 @@
       v-else
       class="md:h-screen-header py-y-default flex flex-col md:flex-row gap-10 overflow-hidden pr-x-default md:px-0 ml-hero-project">
       <div class="hero-in md:w-1/2 overflow-y-scroll no-scrollbar">
-        <p class="!text-gold-dark pb-2 md:pb-4 !text-sm lowercase font-michroma">#{{ computedProject.tags }}</p>
+        <p class="!text-gold-dark pb-2 md:pb-4 !text-sm lowercase font-michroma"><NuxtLink v-if="expertise" :to="expertisePath(expertise.slug)" class="hover:underline">#{{ computedProject.tags }}</NuxtLink><template v-else>#{{ computedProject.tags }}</template></p>
         <p class="pb-4 lg:pb-6 text-xs">{{ formatDate(computedProject.date) }}</p>
         <h1 class="h3 pb-10">{{ computedProject.title }}</h1>
         <p v-html="computedProject.description"></p>
@@ -133,7 +133,9 @@ export default {
     const { public: { videoBaseUrl } } = useRuntimeConfig();
     const videoSrc = computed(() => computedProject.value?.video && videoUrl(computedProject.value.video, videoBaseUrl));
 
-    return { computedProject, similarProjects, posterUrl, videoSrc };
+    const expertise = computed(() => expertiseForTag(EXPERTISES, computedProject.value?.tags));
+
+    return { computedProject, similarProjects, posterUrl, videoSrc, expertise };
   },
   data() {
     return {
