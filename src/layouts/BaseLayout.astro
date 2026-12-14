@@ -42,6 +42,16 @@ const graphs = [organizationGraph(), ...jsonLd];
       </>
     )}
     <slot name="head" />
+    <script is:inline>
+      // Tags the incoming page transition with the direction the previous page stored (src/scripts/pageTransitions.js).
+      addEventListener('pagereveal', (event) => {
+        const type = sessionStorage.getItem('page-transition');
+        sessionStorage.removeItem('page-transition');
+        if (!event.viewTransition) return;
+        document.documentElement.dataset.navigated = '';
+        if (type) event.viewTransition.types.add(type);
+      });
+    </script>
     {graphs.map((graph) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(graph)} />)}
   </head>
   <body>
@@ -54,3 +64,8 @@ const graphs = [organizationGraph(), ...jsonLd];
     {chrome && <Footer />}
   </body>
 </html>
+
+<script>
+  import '../scripts/pageTransitions.js';
+  import '../scripts/reveal.js';
+</script>

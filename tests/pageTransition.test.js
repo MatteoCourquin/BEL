@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pageTransitionName } from '../src/lib/pageTransition.js';
+import { pageTransitionName, routeNameForPath } from '../src/lib/pageTransition.js';
 
 test('moving right in the header order pushes', () => {
   assert.equal(pageTransitionName('equipe', 'realisations'), 'page-forward');
@@ -26,4 +26,11 @@ test('a project page is deeper than the list and shallower than the next section
 test('one project to another, or an unknown route, pushes', () => {
   assert.equal(pageTransitionName('realisation-projet', 'realisation-projet'), 'page-forward');
   assert.equal(pageTransitionName(undefined, 'contact'), 'page-forward');
+});
+
+test('URL paths map to the route names the ranks use', () => {
+  assert.equal(routeNameForPath('/'), 'index');
+  assert.equal(routeNameForPath('/equipe/'), 'equipe');
+  assert.equal(routeNameForPath('/realisation/vannes-diro'), 'realisation-projet');
+  assert.equal(pageTransitionName(routeNameForPath('/'), routeNameForPath('/presse')), 'page-back');
 });

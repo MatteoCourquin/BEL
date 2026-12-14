@@ -13,3 +13,11 @@ const PAGE_RANK = {
 // Going to a shallower page pops (content arrives from the left); anything else pushes.
 export const pageTransitionName = (toName, fromName) =>
   PAGE_RANK[toName] < PAGE_RANK[fromName] ? 'page-back' : 'page-forward';
+
+// The route name of a URL path, as the ranks above know it.
+export const routeNameForPath = (pathname) => {
+  const path = pathname.replace(/\/$/, '') || '/';
+  if (path === '/') return 'index';
+  if (path.startsWith('/realisation/')) return 'realisation-projet';
+  return path.slice(1);
+};
