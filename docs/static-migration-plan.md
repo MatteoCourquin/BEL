@@ -172,12 +172,21 @@ Each behaviour is a `<script>` in the component that needs it; Astro bundles and
 
 Done when: each behaviour works with keyboard and touch, respects `prefers-reduced-motion`, and the budget script passes.
 
+Progress (2026-12-15): done.
+
+- **Tests:** 78/78, with new pure helpers for the count-up (`src/lib/countUp.js`), the projects filter (`src/lib/projectFilter.js`), the lightbox and press carousel paging (`src/lib/lightbox.js`) and the contact form (`src/lib/contactForm.js`).
+- **Budget:** 46/46 pages within budget. The largest external script is on `/presse` (1.4 kB Brotli, carousel plus lightbox); `/contact` loads 0.7 kB. Smaller scripts are inlined.
+- **Checked in the browser:** menu open, Escape and focus return at 375 px; `?tab=` filter, tab clicks and URL update; lightbox opening, arrow keys and swipe; press arrows, drag, Enter on the front card and "Tous les articles"; contact errors, focus on the first invalid field and the thank-you state (with `fetch` stubbed, nothing sent); a `page-forward` View Transition from `/` to `/equipe`.
+- **Reduced motion:** read from the code, not emulated: reveal, count-up and video autoplay are skipped, page transitions, the lightbox and the press cards fall back to a fade.
+- **EmailJS:** the page keeps the Nuxt build variables `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID` and `VITE_EMAILJS_PUBLIC_KEY`, so the Vercel project needs no new values. They are public keys inlined at build time. A real send is still to test on the preview (phase 6).
+- **Shared:** the 404 page and the contact thank-you state use one home countdown (`src/scripts/homeCountdown.js`).
+
 ### Phase 6: server, redirects, caching
 
 1. `src/pages/api/yony-webhook.ts` from the Nitro route, same contract and tests; after a successful write it calls the deploy hook (`VERCEL_DEPLOY_HOOK_URL`).
 2. Legacy project redirects as permanent redirects from `legacyProjectRedirects()` (Astro `redirects`, emitted as Vercel redirects).
 3. Cache headers from `routeRules` moved to `vercel.json` `headers`.
-4. Vercel project: framework preset Astro; env vars `CONTENTFUL_*`, `YONY_WEBHOOK_SECRET`, `CONTENTFUL_MANAGEMENT_TOKEN`, `VERCEL_DEPLOY_HOOK_URL`, `EMAILJS_*`.
+4. Vercel project: framework preset Astro; env vars `CONTENTFUL_*`, `YONY_WEBHOOK_SECRET`, `CONTENTFUL_MANAGEMENT_TOKEN`, `VERCEL_DEPLOY_HOOK_URL`, `VITE_EMAILJS_*` (already set for Nuxt).
 
 Done when: a signed test webhook on the preview creates the entry and triggers a build; an unsigned one gets `401`.
 
