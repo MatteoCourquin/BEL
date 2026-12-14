@@ -1,0 +1,153 @@
+# Migration plan: Nuxt 3 to a static Astro build
+
+Status: proposed, waiting for approval. Decision record: [ADR 0004](adr/0004-build-the-site-as-static-html-with-astro.md).
+
+## Why
+
+Every page of the site is already prerendered HTML, yet each one ships a full Vue application to re-run in the browser. Measured on the `feat/seo-content` build (2026-12-14, Brotli sizes):
+
+| Page | HTML | JavaScript | Files |
+|---|---|---|---|
+| `/` | 30.2 kB | 81.6 kB | 10 |
+| `/realisations` | 25.8 kB | 66.8 kB | 4 |
+| `/presse` | 26.7 kB | 91.3 kB | 6 |
+| `/contact` | 23.7 kB | 70.1 kB | 5 |
+| `/realisation/<slug>` | 24.4 kB | 72.4 kB | 8 |
+
+- 61 kB of every page's JavaScript is the Vue + router + Nuxt entry chunk.
+- Every page embeds the same 37.6 kB (raw) `__NUXT_DATA__` payload: the full text of every project, article and blog post, because `app.vue` loads all three Contentful collections for every route.
+- The 2023 Nuxt 3.8 toolchain pins most of the 257 open Dependabot alerts on `main`.
+
+The content changes only when someone publishes in Contentful or Yony. Nothing on a page needs a client-side framework: the interactive parts are eight small behaviours (listed in phase 5).
+
+## Target
+
+- **Astro, static output.** Pages render to HTML at build time and ship no JavaScript unless a page has a `<script>`. Astro is a build tool here, not a runtime: the visitor receives HTML, CSS and a few kilobytes of vanilla JS.
+- **One serverless function**: `POST /api/yony-webhook` (`export const prerender = false`, `@astrojs/vercel` adapter).
+- **Rebuild on publish**: the webhook calls a Vercel deploy hook after writing to Contentful; a Contentful webhook calls the same hook for edits made in Contentful.
+- **Unchanged**: URLs, legacy redirects, titles, meta, canonical, JSON-LD, sitemap, `robots.txt`, `llms.txt`, IndexNow, Tailwind 3 config, SCSS tokens, fonts, Contentful content model, Vercel hosting.
+
+### Budgets (checked in CI)
+
+| Metric | Budget |
+|---|---|
+| JavaScript per page (Brotli) | ≤ 15 kB; `/contact` ≤ 20 kB |
+| HTML per page (Brotli) | ≤ 25 kB |
+| LCP, WebPageTest mid-range Android on 4G | ≤ 2.0 s |
+| CLS | ≤ 0.05 |
+| Total Blocking Time | ≤ 50 ms |
+
+## What is reused as is
+
+These modules have no framework import and move to `src/lib/` unchanged, with their tests:
+
+- `utils/seo.js` (slugs, paths, JSON-LD graphs, sitemap XML, IndexNow payload)
+- `utils/content.js` (FAQ, expertises copy), `utils/image.js` (Contentful image URLs, srcset, ratios, average colour, video URL)
+- `utils/legacyProjectSlugs.js`, `utils/pageTransition.js`, `composables/slug.js`, `composables/formatDate.js`
+- `server/utils/yonyWebhook.js`, `server/utils/contentfulManagement.js`
+- `tests/*.test.js` (node:test, ADR 0002)
+
+## Phases
+
+Each phase ends with a commit on `feat/static-migration` and a Vercel preview. Production stays on Nuxt until phase 8.
+
+### Phase 0: baseline and guardrails (before any port)
+
+1. Record the baseline: WebPageTest runs (3 runs, mid-range Android, 4G) on `/`, `/realisations`, one project page and `/contact` of production; CrUX field data for `www.be-legavre.com` if available; Search Console export of pages with impressions (last 3 months).
+2. Write `scripts/parity.mjs`: for every URL in a sitemap, fetch it from two base URLs and compare status code, redirects, `<title>`, meta description, canonical, `og:*`, `<h1>`, JSON-LD (parsed, key by key), and internal links. Run it on production against itself to prove it is green.
+3. Write `scripts/budget.mjs`: read the build output and fail when a page exceeds the budgets above.
+
+Done when: baseline numbers are saved in `docs/perf-baseline.md` and both scripts run.
+
+### Phase 1: scaffold
+
+1. Add Astro, `@astrojs/vercel`, Tailwind 3 (PostCSS), Sass; keep Yarn 4.
+2. Move reusable modules (list above) to `src/lib/`, update imports, keep tests green.
+3. Remove Nuxt, Vue, `@nuxt/devtools`, `vue-router`, Swiper, `@number-flow/vue` once nothing imports them.
+
+Done when: `yarn build` produces an empty static site and `yarn test` passes.
+
+### Phase 2: data layer
+
+1. `src/lib/contentful.js`: `getProjects()`, `getArticles()`, `getBlogPosts()`, ported from `app.vue` (rich text to HTML, slugs, photo ratios, average colour). Cached per build, so 46 pages trigger 3 Contentful requests, not 138.
+2. Each page imports only the data it renders: no shared payload.
+
+Done when: unit tests cover the rich-text formatting and run without network.
+
+### Phase 3: layout and SEO
+
+1. `BaseLayout.astro`: `<head>` (title, meta, canonical, `og:*`, JSON-LD props), font preloads, Contentful preconnect, favicon set, Header, Footer.
+2. Header renders the active link and its dot server-side, from the current path.
+3. `404.astro` from `error.vue`.
+
+Done when: `/mentions-legales` passes the parity script against production.
+
+### Phase 4: pages
+
+Port in this order, each checked with the parity script:
+
+1. `/mentions-legales`, `/equipe`, `/contact` (markup only)
+2. `/` (sections, FAQ JSON-LD, figures)
+3. `/realisations` (every project in the HTML, filter in phase 5)
+4. `/realisation/[projet]` (`getStaticPaths`, video poster preload, related projects)
+5. `/expertises/[metier]`, `/presse`, `/blog`, `/blog/[slug]`
+6. `/sitemap.xml` as a prerendered endpoint using `sitemapXml()`
+
+Done when: parity is green on every sitemap URL and on every legacy redirect.
+
+### Phase 5: interactions in vanilla JavaScript
+
+Each behaviour is a `<script>` in the component that needs it; Astro bundles and deduplicates them, and a page without the component loads nothing.
+
+| Behaviour | Today | Replacement |
+|---|---|---|
+| Scroll reveal | `plugins/reveal.client.js` | Same IntersectionObserver code, as is |
+| Mobile menu | `Header.vue` | `<button aria-expanded>` + a class toggle |
+| Page transitions | Vue `<Transition>` + middleware | Cross-document View Transitions (`@view-transition { navigation: auto }`); `pagereveal` picks the direction with `pageTransitionName()`; reduced motion keeps the fade |
+| Figures counter | `@number-flow/vue` | `requestAnimationFrame` count-up with `Intl.NumberFormat`, tabular numbers |
+| Projects filter | `Tabs.vue` + `?tab=` | Script reads `?tab=`, hides cards by `data-tag`, updates the URL with `history.replaceState` |
+| Lightbox | `ProjectLightbox.vue` (387 lines) | Native `<dialog>`: Escape and focus return for free, arrow keys and swipe added |
+| Press carousel | Swiper `EffectCards` | Stacked cards with CSS transforms and the existing prev/next controls; drag-to-swipe with Pointer Events |
+| Contact form | `@emailjs/browser` | `fetch` to the EmailJS REST endpoint, loaded on `/contact` only |
+
+Done when: each behaviour works with keyboard and touch, respects `prefers-reduced-motion`, and the budget script passes.
+
+### Phase 6: server, redirects, caching
+
+1. `src/pages/api/yony-webhook.ts` from the Nitro route, same contract and tests; after a successful write it calls the deploy hook (`VERCEL_DEPLOY_HOOK_URL`).
+2. Legacy project redirects as permanent redirects from `legacyProjectRedirects()` (Astro `redirects`, emitted as Vercel redirects).
+3. Cache headers from `routeRules` moved to `vercel.json` `headers`.
+4. Vercel project: framework preset Astro; env vars `CONTENTFUL_*`, `YONY_WEBHOOK_SECRET`, `CONTENTFUL_MANAGEMENT_TOKEN`, `VERCEL_DEPLOY_HOOK_URL`, `EMAILJS_*`.
+
+Done when: a signed test webhook on the preview creates the entry and triggers a build; an unsigned one gets `401`.
+
+### Phase 7: verification
+
+1. `yarn test`, parity script (every URL and redirect), budget script: all green.
+2. Browser pass on Chrome, Safari (macOS and iOS) and Firefox: every page, every interaction, keyboard only, reduced motion.
+3. WebPageTest on the preview with the phase 0 settings; results added to `docs/perf-baseline.md`.
+4. Rich Results Test on `/`, one project page, one expertise page.
+5. Dependabot count on the branch with the same check as phase 0.
+
+### Phase 8: cutover and follow-up
+
+1. Merge into `main`; Vercel deploys. Rollback: Vercel instant rollback to the last Nuxt deployment, then revert the merge.
+2. Submit the sitemap in Search Console; run `yarn indexnow`.
+3. Watch for 28 days: Search Console coverage and clicks, CrUX p75 LCP / INP / CLS.
+
+## Risks
+
+| Risk | Mitigation |
+|---|---|
+| SEO loss from a changed URL, title or JSON-LD | Parity script on every URL before merge; same sitemap |
+| A new blog article waits for a build (about 1–2 min) instead of rendering on first request | Deploy hook on publish; Yony already waits only for the webhook's `2xx` |
+| Cross-document View Transitions missing in some browsers | Navigation still works, without the animation |
+| Press carousel looks different without Swiper | Rebuild the stacked-card look first, compare side by side |
+| Porting 4 000 lines introduces regressions | One page per commit, parity and browser checks per phase |
+
+## Open questions
+
+1. Is an instant page change (no transition) acceptable on browsers without cross-document View Transitions?
+2. Is a 1–2 minute delay before a new Yony article appears acceptable?
+3. Keep Tailwind 3, or move to Tailwind 4 in a later change? (The plan keeps 3.)
+4. The PR #21 Nuxt upgrade task becomes unnecessary if this plan is approved.
