@@ -86,6 +86,16 @@ Styles, Tailwind 3 to 4:
 
 Done when: `yarn build` produces an empty static site with the global stylesheet, `yarn test` passes, and a token page renders every colour, spacing and radius identical to production.
 
+Progress (2026-12-15): done with Astro 7.5, `@astrojs/vercel` 12 and Tailwind 4.3.
+
+- The Nuxt sources moved to `legacy/nuxt/` as the porting reference; they are not built and leave page by page in phase 4.
+- The build writes to `.vercel/output/static`: run `yarn budget .vercel/output/static`. The placeholder page ships 0 kB of JavaScript and one 7.4 kB (Brotli) stylesheet.
+- The placeholder `/` (noindex) renders the tokens. Computed styles compared with the reference preview at 1024 px: headings, fonts, weights, colours, radii, spacing, max width and screen height are identical. One gap was found and fixed: Tailwind 4 has a different default `font-sans` stack, so the Tailwind 3 stack is set in `@theme`.
+- Styles keep Tailwind 3's priority order under Tailwind 4's cascade layers: element defaults in `@layer base`, shared motion in `@layer components`, class helpers as `@utility`.
+- The Vue page-transition classes were not carried over; phase 5 replaces them with View Transitions.
+- Utilities to rename while porting templates: `rounded` → `rounded-sm` (36), `shadow` → `shadow-sm` (7), `blur` → `blur-sm` (2), `flex-grow` → `grow` (1), and the 60 `!` prefixes to suffixes.
+- `vercel.json` sets the Astro framework preset. Redirects and cache headers are not active on this branch until phase 6.
+
 ### Phase 2: data layer
 
 1. `src/lib/contentful.js`: `getProjects()`, `getArticles()`, `getBlogPosts()`, ported from `app.vue` (rich text to HTML, slugs, photo ratios, average colour). Cached per build, so 46 pages trigger 3 Contentful requests, not 138.

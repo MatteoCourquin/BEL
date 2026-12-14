@@ -1,78 +1,24 @@
-# Nuxt 3 Minimal Starter
+# BEL – Bureau d'Études Legavre
 
-Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Website of BEL, a civil engineering office in Theix-Noyalo (Morbihan).
 
-## Setup
+> **Migration in progress on this branch.** The site is moving from Nuxt 3 to a static Astro build ([ADR 0004](docs/adr/0004-build-the-site-as-static-html-with-astro.md), [plan](docs/static-migration-plan.md)). The Nuxt sources stay in `legacy/nuxt/` as the porting reference and are removed page by page; they are not built. Production still runs the Nuxt version from `main`.
 
-Make sure to install the dependencies:
+## Stack
+
+- [Astro](https://docs.astro.build) in static output: every page is HTML built at deploy time, with no framework runtime in the browser.
+- [Tailwind CSS 4](https://tailwindcss.com/docs) through `@tailwindcss/vite`, configured in CSS: design tokens in `src/styles/theme.css` (`@theme`), element defaults in `@layer base`, class helpers as `@utility`. No Sass.
+- Content from Contentful at build time; framework-free helpers in `src/lib/`.
+- Hosting on Vercel (`@astrojs/vercel`), Yarn 4.
+
+## Development
 
 ```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
 yarn install
-
-# bun
-bun install
+yarn dev        # http://localhost:3000
+yarn build      # static output in .vercel/output/static
+yarn preview    # serve the build locally
 ```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm run dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm run build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm run preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
 
 ## Tests
 
@@ -95,11 +41,13 @@ Reference numbers are in [docs/perf-baseline.md](docs/perf-baseline.md).
 
 ## SEO
 
-- Per-page `<title>`, description, canonical and Open Graph tags are set with `usePageSeo()` (`composables/seo.js`).
-- JSON-LD structured data is built by pure functions in `utils/seo.js` and injected with `useJsonLd()`: organization on every page, breadcrumb and project data on `/realisations` and `/realisation/[slug]`.
-- Project URLs come from `formatSlug` (`composables/slug.js`): accents folded, one hyphen between words. URLs indexed before that change redirect permanently (301) through `utils/legacyProjectSlugs.js`, loaded into `routeRules`; old `/realisations?tab=` values are mapped there too (`LEGACY_TAB_SLUGS`). Renaming a project in Contentful changes its URL, so add its old slug there.
-- Trade pages live at `/expertises/[slug]` (urban development, road programmes, housing estates, public facilities). Their copy is in `EXPERTISES` (`utils/content.js`); each lists the Contentful projects whose category matches its `tag`. Edit the copy there, not in the page.
-- `/sitemap.xml` is built from Contentful projects (`server/routes/sitemap.xml.ts`). It is listed in `nitro.prerender.routes` so the build writes it as a static file; rebuild the site after publishing projects. It also lists the blog articles. `public/robots.txt` points to it and explicitly allows AI search crawlers.
+What follows describes the Nuxt version in production; files under `legacy/nuxt/` move to Astro in phases 3–6 of the migration plan.
+
+- Per-page `<title>`, description, canonical and Open Graph tags are set with `usePageSeo()` (`legacy/nuxt/composables/seo.js`).
+- JSON-LD structured data is built by pure functions in `src/lib/seo.js` and injected with `useJsonLd()`: organization on every page, breadcrumb and project data on `/realisations` and `/realisation/[slug]`.
+- Project URLs come from `formatSlug` (`src/lib/slug.js`): accents folded, one hyphen between words. URLs indexed before that change redirect permanently (301) through `src/lib/legacyProjectSlugs.js`, loaded into `routeRules`; old `/realisations?tab=` values are mapped there too (`LEGACY_TAB_SLUGS`). Renaming a project in Contentful changes its URL, so add its old slug there.
+- Trade pages live at `/expertises/[slug]` (urban development, road programmes, housing estates, public facilities). Their copy is in `EXPERTISES` (`src/lib/content.js`); each lists the Contentful projects whose category matches its `tag`. Edit the copy there, not in the page.
+- `/sitemap.xml` is built from Contentful projects (`legacy/nuxt/server/routes/sitemap.xml.ts`). It is listed in `nitro.prerender.routes` so the build writes it as a static file; rebuild the site after publishing projects. It also lists the blog articles. `public/robots.txt` points to it and explicitly allows AI search crawlers.
 - `public/llms.txt` summarizes the company and its key pages for AI answer engines.
 - After a production deploy, run `yarn indexnow` to submit every sitemap URL to IndexNow (Bing, Yandex…). The key file is `public/dc80a09df0f831bf821e57795aea7cb3.txt`.
 
@@ -107,7 +55,7 @@ Reference numbers are in [docs/perf-baseline.md](docs/perf-baseline.md).
 
 Articles written in Yony are published to `/blog/[slug]` through Yony's signed publication webhook (contract: `yony.publication` v1). See [ADR 0003](docs/adr/0003-receive-yony-articles-in-contentful-through-a-webhook.md).
 
-- `POST /api/yony-webhook` (`server/api/yony-webhook.post.ts`) checks the Standard Webhooks signature, then creates, updates, unpublishes or deletes a Contentful `blogPost` entry. It answers `401` on a bad signature and `500` when Contentful refuses, so Yony shows the publish as failed.
+- `POST /api/yony-webhook` (`legacy/nuxt/server/api/yony-webhook.post.ts`) checks the Standard Webhooks signature, then creates, updates, unpublishes or deletes a Contentful `blogPost` entry. It answers `401` on a bad signature and `500` when Contentful refuses, so Yony shows the publish as failed.
 - Vercel builds with `nuxt build` (`vercel.json`): every page is still prerendered, and only the webhook runs as a function. An article published after the last build is rendered on demand until the next build prerenders it.
 
 Setup, once:
