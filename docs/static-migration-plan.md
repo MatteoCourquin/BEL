@@ -118,6 +118,14 @@ Progress (2026-12-15): done.
 
 Done when: `/mentions-legales` passes the parity script against production.
 
+Progress (2026-12-15): done.
+
+- `src/layouts/BaseLayout.astro` holds the `<head>`, the organisation JSON-LD and the site chrome. Pages pass `title`, `description`, `path` and extra `jsonLd` graphs. Components: `Header`, `Footer`, `Logo`.
+- The active dot is a child of the active link, placed at build time by `activeDotPath()` in `src/lib/navigation.js`: no measuring, no layout shift, no JavaScript.
+- Until phase 5 the mobile menu panel stays closed and `inert`, so its hidden links are out of the tab order.
+- `404.astro` keeps the 10-second redirect home, with a small inline script, and is `noindex`.
+- Production does not have `/mentions-legales` yet (404), so it was checked against the `feat/seo-content` reference preview instead. All 12 compared fields match: title, description, robots, canonical, `og:*`, h1, JSON-LD and internal links. Both pages ship 0 kB of JavaScript.
+
 ### Phase 4: pages
 
 Port in this order, each checked with the parity script:
