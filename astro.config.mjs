@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import { SITE_URL } from './src/lib/seo.js';
@@ -11,6 +11,13 @@ export default defineConfig({
   adapter: vercel(),
   // Current URLs have no trailing slash: keep them identical for search engines.
   trailingSlash: 'never',
+  // Secrets are read from the environment when used, never inlined into generated code.
+  env: {
+    schema: {
+      CONTENTFUL_SPACE_ID: envField.string({ context: 'server', access: 'secret' }),
+      CONTENTFUL_ACCESS_TOKEN: envField.string({ context: 'server', access: 'secret' }),
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
   },

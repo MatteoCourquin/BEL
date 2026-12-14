@@ -2,6 +2,9 @@
 // Phase 1 placeholder (docs/static-migration-plan.md): renders every design token so the Tailwind 4 theme can
 // be compared with production. Replaced by the real home page in phase 4.
 import '../styles/global.css';
+import { getArticles, getBlogPosts, getProjects } from '../lib/siteContent.js';
+
+const [projects, articles, blogPosts] = await Promise.all([getProjects(), getArticles(), getBlogPosts()]);
 
 // Full class names: Tailwind finds utilities by scanning source text, not by running code.
 const colors = [['black', 'bg-black'], ['white', 'bg-white'], ['gold', 'bg-gold'], ['gold-dark', 'bg-gold-dark'], ['gray', 'bg-gray']];
@@ -20,6 +23,7 @@ const colors = [['black', 'bg-black'], ['white', 'bg-white'], ['gold', 'bg-gold'
     <p class="h4 font-michroma">Michroma h4</p>
     <p class="text-sm! font-inter-semi-bold">Texte sm semi-bold</p>
     <a class="link" href="/">Lien</a>
+    <p data-content>{projects.length} projets, {articles.length} articles, {blogPosts.length} billets</p>
     <ul class="flex gap-4 pt-10">
       {colors.map(([name, background]) => (
         <li data-token={`color-${name}`} class={`${background} size-16 rounded-small border border-gray`}>{name}</li>
