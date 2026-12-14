@@ -1,5 +1,5 @@
 ---
-// Every project is in the HTML; the tabs filter them in phase 5 (docs/static-migration-plan.md), reading `?tab=`.
+// Every project is in the HTML; the tabs filter them in place and keep `?tab=` in the URL, so a filtered list can be shared.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { contentfulImage, contentfulSrcset } from '../lib/image.js';
 import { projectCommunes, projectListGraph, projectPath } from '../lib/seo.js';
@@ -44,17 +44,18 @@ const year = (date) => datePart(date, { year: 'numeric' });
       <!-- The first rows are on screen at load, so the hero entrance carries them instead of the scroll reveal. -->
       {projects.map((project, index) => (
         <div
+          data-project-row
           data-tag={formatSlug(project.tags)}
+          data-year={year(project.date)}
           class:list={['reveal w-full', index < 4 && 'hero-in']}
           style={index < 4 ? `--i: ${index + 3}` : undefined}
         >
-          {(index === 0 || year(projects[index - 1].date) !== year(project.date)) && (
-            <div class="flex items-center gap-4 pb-10 pt-16">
-              <div class="w-full bg-gray h-px"></div>
-              <h2 class="h4 font-michroma">{year(project.date)}</h2>
-              <div class="hidden md:block w-1/6 bg-gray h-px"></div>
-            </div>
-          )}
+          <!-- Every row carries its year heading; the filter script shows it on the first visible row of each year. -->
+          <div data-year-heading hidden={index > 0 && year(projects[index - 1].date) === year(project.date)} class="flex items-center gap-4 pb-10 pt-16">
+            <div class="w-full bg-gray h-px"></div>
+            <h2 class="h4 font-michroma">{year(project.date)}</h2>
+            <div class="hidden md:block w-1/6 bg-gray h-px"></div>
+          </div>
           <a href={projectPath(project.slug)} class="project-row grid gap-4 md:h-44 pb-4 ml-auto">
             <div class="flex">
               <span class="font-inter-black text-5xl">{datePart(project.date, { day: '2-digit' })}</span>
@@ -122,6 +123,10 @@ const year = (date) => datePart(date, { year: 'numeric' });
     color: var(--color-gold-dark);
   }
 
+  [data-year-heading]:not([hidden]) {
+    display: flex;
+  }
+
   .tab[aria-pressed='true']::after {
     content: '';
     position: absolute;
@@ -132,3 +137,34 @@ const year = (date) => datePart(date, { year: 'numeric' });
     background-color: var(--color-gold);
   }
 </style>
+
+<script>
+  import { activeTab, filterRows } from '../lib/projectFilter.js';
+
+  const tabButtons = [...document.querySelectorAll('[data-tab]')];
+  const rows = [...document.querySelectorAll('[data-project-row]')];
+  const tabs = tabButtons.map((button) => button.dataset.tab);
+
+  const show = (tab, { scrollTab = true } = {}) => {
+    for (const button of tabButtons) button.setAttribute('aria-pressed', String(button.dataset.tab === tab));
+    filterRows(rows.map((row) => ({ tag: row.dataset.tag, year: row.dataset.year })), tab).forEach(({ visible, firstOfYear }, index) => {
+      rows[index].hidden = !visible;
+      rows[index].querySelector('[data-year-heading]').hidden = !firstOfYear;
+    });
+    const current = tabButtons.find((button) => button.dataset.tab === tab);
+    if (scrollTab) current?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
+  for (const button of tabButtons) {
+    button.addEventListener('click', () => {
+      const url = new URL(location.href);
+      if (button.dataset.tab === 'tous') url.searchParams.delete('tab');
+      else url.searchParams.set('tab', button.dataset.tab);
+      history.replaceState(null, '', url);
+      show(button.dataset.tab);
+    });
+  }
+
+  const initial = activeTab(location.search, tabs);
+  if (initial !== 'tous') show(initial);
+</script>

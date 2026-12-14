@@ -317,6 +317,34 @@ const missions = [
 </style>
 
 <script>
+  import { countUpValue } from '../lib/countUp.js';
+
+  // Figures count up when they scroll into view; the HTML already holds the final values for crawlers,
+  // so figures visible at load, and visitors who prefer reduced motion, see them as they are.
+  const figures = document.querySelector('[data-figure]')?.closest('dl');
+  if (figures && figures.getBoundingClientRect().top >= innerHeight && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const cells = [...figures.querySelectorAll('[data-figure]')].map((cell) => {
+      const target = Number(cell.dataset.figure);
+      return { cell, target, suffix: cell.textContent.trim().slice(String(target).length) };
+    });
+    const show = (progress) => {
+      for (const { cell, target, suffix } of cells) cell.textContent = `${countUpValue(target, progress)}${suffix}`;
+    };
+    show(0);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      const step = (now) => {
+        const progress = (now - start) / 1200;
+        show(progress);
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { rootMargin: '0px 0px -15% 0px' });
+    observer.observe(figures);
+  }
+
   // One card per click, wrapping at both ends.
   const slider = document.querySelector('[data-slider]');
   for (const button of document.querySelectorAll('[data-slide]')) {
