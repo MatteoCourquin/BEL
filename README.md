@@ -82,6 +82,17 @@ Unit tests use the Node.js built-in test runner (see [ADR 0002](docs/adr/0002-us
 yarn test
 ```
 
+Two checks guard the [static migration](docs/static-migration-plan.md):
+
+```bash
+# Brotli weight of every built page against the budgets; exits 1 when one is over
+yarn budget .output/public
+# Same status, redirects, head tags, h1, JSON-LD and links on two deployments
+yarn parity https://reference.example https://candidate.example
+```
+
+Reference numbers are in [docs/perf-baseline.md](docs/perf-baseline.md).
+
 ## SEO
 
 - Per-page `<title>`, description, canonical and Open Graph tags are set with `usePageSeo()` (`composables/seo.js`).

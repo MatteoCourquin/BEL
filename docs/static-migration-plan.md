@@ -67,6 +67,8 @@ Each phase ends with a commit on `feat/static-migration` and a Vercel preview. P
 
 Done when: baseline numbers are saved in `docs/perf-baseline.md` and both scripts run.
 
+Progress (2026-12-14): both scripts written and tested (`yarn parity`, `yarn budget`). The parity reference is the `feat/seo-content` preview, not production, which still serves `main`. Build weights and partial lab timings are recorded; WebPageTest, CrUX, Search Console and visitor-browser figures are still to collect (see the baseline document).
+
 ### Phase 1: scaffold
 
 1. Add Astro and `@astrojs/vercel`; keep Yarn 4.
