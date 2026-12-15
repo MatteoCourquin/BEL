@@ -217,6 +217,7 @@ Progress (2026-12-15): local checks done; the WebPageTest runs and the Rich Resu
 - **iOS Safari (simulator, iOS 27.2):** navigation, menu, filter, lightbox tap and swipe, press swipe and tap, contact fields (no zoom on focus) work. Seen but already in Nuxt: the menu panel is `h-screen`, so the home "scroll" button shows below it behind the Safari toolbar. Safari also draws the focus ring on the lightbox close button when it opens on a tap. The simulator reaches the build on `127.0.0.1`, not on `localhost`.
 - **Not covered:** Safari on macOS and Firefox (not drivable here), reduced motion (no emulation available; the code paths were read in phase 5).
 - **Dependabot:** 74 of the 257 open alerts still apply to the branch lockfile (2 critical), down from 251; details in `docs/perf-baseline.md`.
+- **Preview fixed (build log shared by Matteo):** Vercel did not install the locked `contentful@10.6.10` (CommonJS) but a later 10.x, which is ESM with no default export, so `import contentful from 'contentful'` failed while prerendering. The lockfile now holds `contentful@10.15.2` and `src/lib/siteContent.js` imports `createClient` by name. The build output is byte-identical to the previous one on every page.
 
 ### Phase 8: cutover and follow-up
 

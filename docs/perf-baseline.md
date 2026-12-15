@@ -76,3 +76,5 @@ Not changed, on purpose:
 257 open Dependabot alerts on `main` (8 critical, 114 high, 105 medium, 30 low); 251 still apply to the branch lockfile.
 
 Phase 7 recount (2026-12-15), with the same 257 alerts matched against the branch `yarn.lock` (the matcher finds all 257 in the `main` lockfile): **74 apply** (2 critical, 43 high, 28 medium, 1 low), all on transitive packages. 37 come from `axios@1.6.2` and its `form-data` and `follow-redirects`, which `contentful@10.6.10` pulls in; the SDK runs only at build time, the webhook uses `fetch`. Most of the rest are build tools: `tar` (23) and `undici` (8) through `node-gyp`, `cross-spawn` (2) through `execa`, `picomatch` (2) through Vite and Astro. None of them ships to the browser. Refreshing the lockfile entries would clear most of them without a range change in `package.json`.
+
+After the move to `contentful@10.15.2` (which brings `axios@1.22.0`), **38 apply** (1 critical, 29 high, 8 medium): the `axios` group is gone; the build tools above remain.
