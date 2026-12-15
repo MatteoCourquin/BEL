@@ -18,8 +18,11 @@ const observer = new IntersectionObserver(
 );
 
 // `.hero-in` blocks already get the load entrance; a second animation would fight it.
-for (const element of document.querySelectorAll('.reveal:not(.hero-in)')) {
-  if (element.getBoundingClientRect().top < innerHeight) continue;
+// All positions are read before any class changes, so the page lays out once instead of once per block.
+const belowFold = [...document.querySelectorAll('.reveal:not(.hero-in)')].filter(
+  (element) => element.getBoundingClientRect().top >= innerHeight,
+);
+for (const element of belowFold) {
   element.classList.add('reveal-hidden');
   observer.observe(element);
 }

@@ -15,6 +15,8 @@ export default defineConfig({
   adapter: vercel(),
   // Current URLs have no trailing slash: keep them identical for search engines.
   trailingSlash: 'never',
+  // The whole stylesheet is ~9 kB (≈2.5 kB Brotli): inlined, it no longer blocks the first paint behind a request.
+  build: { inlineStylesheets: 'always' },
   // Old project URLs (before readable slugs) keep their search ranking; the adapter emits them as Vercel redirects.
   redirects: legacyProjectRedirects(LEGACY_PROJECT_SLUGS),
   // Secrets are read from the environment when used, never inlined into generated code.

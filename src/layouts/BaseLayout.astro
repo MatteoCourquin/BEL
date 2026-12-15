@@ -15,11 +15,10 @@ const graphs = [organizationGraph(), ...jsonLd];
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <!-- Fonts are discovered late (inside CSS) and both render above the fold: preload them.
+    <!-- No font preload: the stylesheet is inlined, so fonts are found at once, and a preload made them take
+         bandwidth from the LCP photo (Lighthouse mobile 99 → 100 on the video pages). Metric-matched fallbacks keep CLS at 0.
          No crossorigin on the preconnect: <img> requests are no-cors and would not reuse a CORS connection. -->
     <link rel="preconnect" href="https://images.ctfassets.net" />
-    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/michroma-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="msapplication-TileColor" content="#a7904a" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />

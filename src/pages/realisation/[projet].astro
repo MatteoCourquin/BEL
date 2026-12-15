@@ -20,8 +20,18 @@ const similarProjects = projects.filter((other) => other.tags === project.tags &
 const expertise = expertiseForTag(EXPERTISES, project.tags);
 const [firstPhoto, secondPhoto] = project.photos;
 const ogImage = firstPhoto && contentfulImage(firstPhoto, { width: 1200, ratio: 1200 / 630, format: 'jpg', quality: 80 });
-// The video poster is the LCP element: preload it so the browser does not wait for the <video> to be parsed.
-const posterUrl = project.video && firstPhoto ? contentfulImage(firstPhoto, { width: 720, ratio: 16 / 9, quality: 60 }) : undefined;
+// The poster is a responsive <img> behind the video, not the `poster` attribute (one URL for every screen):
+// it is the LCP element, so it gets a srcset sized to the hero and is preloaded from the head.
+const poster = project.video && firstPhoto
+  ? {
+      src: contentfulImage(firstPhoto, { width: 960, ratio: 16 / 9, quality: 60 }),
+      srcset: contentfulSrcset(firstPhoto, [480, 640, 960, 1080, 1280, 1620], { ratio: 16 / 9, quality: 60 }),
+      // AVIF is about half the WebP size on these photos; browsers without it take the WebP srcset.
+      avifSrcset: contentfulSrcset(firstPhoto, [480, 640, 960, 1080, 1280, 1620], { ratio: 16 / 9, quality: 45, format: 'avif' }),
+      // The hero spans the container minus its side padding: 84vw below 1280px, 1080px above.
+      sizes: '(min-width: 1280px) 1080px, 84vw',
+    }
+  : undefined;
 const photoAlt = `photos du projet ${project.title}`;
 ---
 <BaseLayout
@@ -31,7 +41,7 @@ const photoAlt = `photos du projet ${project.title}`;
   image={ogImage}
   jsonLd={[projectGraph(project)]}
 >
-  {posterUrl && <link slot="head" rel="preload" as="image" href={posterUrl} fetchpriority="high" />}
+  {poster && <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={poster.avifSrcset} imagesizes={poster.sizes} fetchpriority="high" />}
 
   {project.video ? (
     <div class="max-w-default mx-auto px-x-default py-y-default">
@@ -42,19 +52,30 @@ const photoAlt = `photos du projet ${project.title}`;
         <p class="pb-4 lg:pb-6 text-xs">{formatDate(project.date)}</p>
         <h1 class="h3 pb-8 md:pb-12 uppercase">{project.title}</h1>
       </div>
-      <div style="--i: 1" class="hero-in w-full rounded-small overflow-hidden mb-12 shadow-md aspect-video bg-black flex items-center justify-center">
+      <div style="--i: 1" class="hero-in relative w-full rounded-small overflow-hidden mb-12 shadow-md aspect-video bg-black">
+        {poster && (
+          <picture>
+            <source type="image/avif" srcset={poster.avifSrcset} sizes={poster.sizes} />
+            <img
+              src={poster.src}
+              srcset={poster.srcset}
+              sizes={poster.sizes}
+              fetchpriority="high"
+              alt={`Vue du projet ${project.title}`}
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+          </picture>
+        )}
         <video
           data-project-video
-          class="w-full h-full object-cover rounded-small"
+          class="relative w-full h-full object-cover rounded-small"
           controls
           loop
           playsinline
           muted
           preload="none"
           src={videoUrl(project.video)}
-          poster={posterUrl}
         ></video>
-        {posterUrl && <img data-video-fallback hidden src={posterUrl} alt={`Vue du projet ${project.title}`} class="w-full h-full object-cover rounded-small" />}
       </div>
       {project.description && <div style="--i: 2" class="hero-in w-full md:w-2/3" set:html={project.description} />}
     </div>
@@ -105,7 +126,7 @@ const photoAlt = `photos du projet ${project.title}`;
             <img
               src={contentfulImage(photo, { width: 640 })}
               srcset={contentfulSrcset(photo, [320, 480, 640, 960])}
-              sizes="(min-width: 768px) 33vw, 100vw"
+              sizes="(min-width: 768px) 28vw, 84vw"
               loading="lazy"
               fetchpriority="low"
               style={{ backgroundColor: project.color }}
@@ -159,19 +180,14 @@ const photoAlt = `photos du projet ${project.title}`;
 </style>
 
 <script>
-  // The video waits for the page's load event, so it never competes with the poster (the LCP element) and
+  // The video waits for the page's load event, so it never competes with the poster image (the LCP element) and
   // the fonts, then plays once it nears the viewport: with sound on desktop when the browser allows it,
   // muted otherwise. Visitors who prefer reduced motion start it themselves.
   const video = document.querySelector('[data-project-video]');
-  const fallback = document.querySelector('[data-video-fallback]');
 
   if (video) {
-    // A browser that cannot decode the file gets the poster instead of a black box.
-    video.addEventListener('error', () => {
-      if (!fallback) return;
-      video.remove();
-      fallback.hidden = false;
-    }, true);
+    // A browser that cannot decode the file keeps the poster behind it instead of controls over a black box.
+    video.addEventListener('error', () => video.remove(), true);
 
     const play = async () => {
       video.muted = !matchMedia('(min-width: 768px)').matches;

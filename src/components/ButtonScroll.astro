@@ -2,14 +2,14 @@
 // Points to the content below the hero; `href` is the in-page anchor to jump to.
 const { href, class: className, style } = Astro.props;
 ---
-<a href={href} aria-label="Voir la suite" class:list={["flex items-center w-fit gap-2 pt-6", className]} style={style}>
+<a href={href} class:list={["flex items-center w-fit gap-2 pt-6", className]} style={style}>
   <div class="w-14 h-[70px] border-2 rounded-full border-gray flex justify-center">
     <div class="-translate-y-2">
-      <svg class="motion-safe:animate-bounce" width="16" height="59" viewBox="0 0 16 59" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg aria-hidden="true" class="motion-safe:animate-bounce" width="16" height="59" viewBox="0 0 16 59" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M8.20142 1.92529V56.4494" stroke="#333" stroke-width="1.77796" stroke-linecap="square" />
         <path d="M13.7335 51.7081L8.20209 57.2396L2.67065 51.7081" stroke="#333" stroke-width="1.77796" stroke-linecap="square" />
       </svg>
     </div>
   </div>
-  <p class="font-inter-semi-bold">scroll</p>
+  <p class="font-inter-semi-bold">scroll<span class="sr-only"> : voir la suite</span></p>
 </a>

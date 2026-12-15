@@ -23,6 +23,7 @@ const count = (value) => String(value).padStart(2, '0');
           <img
             data-press-card={index}
             data-lightbox-open={index}
+            data-far={index > 3 ? '' : undefined}
             tabindex="0"
             role="button"
             style={`--offset: ${Math.min(index, 4)}; z-index: ${articles.length - index}`}
@@ -31,7 +32,7 @@ const count = (value) => String(value).padStart(2, '0');
             srcset={contentfulSrcset(article.photo, [480, 640, 960])}
             sizes="(min-width: 1024px) 40vw, 60vw"
             loading={index === 0 ? 'eager' : 'lazy'}
-            fetchpriority={index === 0 ? 'high' : 'auto'}
+            fetchpriority={index === 0 ? 'high' : 'low'}
             alt={`Illustration de l'article ${article.title}`}
           />
         ))}
@@ -86,11 +87,19 @@ const count = (value) => String(value).padStart(2, '0');
   }
 
   /* Cards behind the front one fan out a little; passed cards leave to the left. Up to three show behind. */
+  /* Each step back shrinks a card by 6%, more than its 2deg tilt widens it: the front card stays the largest
+     on screen, so it, not a lazy card behind it, is the page's LCP element. */
   .press-card {
     transform: translate(calc(var(--offset) * 12px), calc(var(--offset) * 6px)) rotate(calc(var(--offset) * 2deg))
-      scale(calc(1 - var(--offset) * 0.03));
+      scale(calc(1 - var(--offset) * 0.06));
     opacity: calc(4 - var(--offset));
     transition: transform 400ms var(--ease-entrance), opacity 300ms ease-out;
+  }
+
+  /* Cards four or more steps back are invisible anyway; out of the layout, their lazy images wait until needed
+     instead of all sixteen competing with the front card on load. */
+  .press-card[data-far] {
+    display: none;
   }
 
   .press-card[data-passed] {
@@ -129,6 +138,7 @@ const count = (value) => String(value).padStart(2, '0');
     cards.forEach((card, cardIndex) => {
       const offset = cardIndex - current;
       card.toggleAttribute('data-passed', offset < 0);
+      card.toggleAttribute('data-far', offset > 3);
       card.style.setProperty('--offset', String(Math.min(Math.max(offset, 0), 4)));
       // Only the front card is clickable and reachable; it opens the lightbox on its own photo.
       card.toggleAttribute('inert', offset !== 0);
