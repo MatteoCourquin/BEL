@@ -71,6 +71,22 @@ Not changed, on purpose:
 4. **Search Console**: export of pages with impressions over the last 3 months, to confirm each one is in the 76 parity paths.
 5. **Visitor browsers**: share of visits below Safari 16.4, Chrome 111 or Firefox 128 (Tailwind 4 floor), from Vercel Analytics or any analytics in place.
 
+## Lighthouse on the Vercel preview (2026-12-15)
+
+Lighthouse 13.8 from this machine against `bel-muvs0b0vy-matteocourquins-projects.vercel.app` (commit `9acdab0`), simulated throttling, median of 3 runs. Scores are performance / accessibility / best practices / SEO; SEO is 69 everywhere because Vercel sends `x-robots-tag: noindex` on previews.
+
+| Page | Mobile | LCP | Desktop | LCP |
+|---|---|---|---|---|
+| `/` | 100/100/100/69 | 1.03 s | 100/100/100/69 | 0.31 s |
+| `/realisations` | 100/100/100/69 | 0.98 s | 100/100/100/69 | 0.30 s |
+| `/realisation/vannes-diro` | 99/100/100/69 | 2.02 s | 99/100/100/69 | 0.64 s |
+| `/realisation/arradon-extension-cimetiere` | 99/100/100/69 | 2.18 s | 100/100/100/69 | 0.69 s |
+| `/presse` | 99/100/100/69 | 2.03 s | 100/100/100/69 | 0.30 s |
+| `/contact` | 100/100/100/69 | 0.98 s | 100/100/100/69 | 0.36 s |
+| `/expertises/lotissements` | 100/100/100/69 | 0.97 s | 100/100/100/69 | 0.27 s |
+
+CLS is 0.001 or less and TBT 0 ms on every run. The 99s are the pages whose LCP element is a Contentful photo, as predicted in the local audit: on the real CDN their simulated LCP lands just over the 100 threshold.
+
 ## Dependencies
 
 257 open Dependabot alerts on `main` (8 critical, 114 high, 105 medium, 30 low); 251 still apply to the branch lockfile.
