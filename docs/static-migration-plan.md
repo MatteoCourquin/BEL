@@ -208,6 +208,16 @@ Progress (2026-12-15): code done; the preview test waits for the Vercel settings
 4. Rich Results Test on `/`, one project page, one expertise page.
 5. Dependabot count on the branch with the same check as phase 0.
 
+Progress (2026-12-15): local checks done; the WebPageTest runs and the Rich Results Test wait for a working Vercel preview.
+
+- **Scripts:** `yarn test` 85/85, parity 76/76 paths (redirects included) against the reference preview, budget 46/46 pages.
+- **Chromium, keyboard only:** all 46 pages load (the Lighthouse best-practices audit, at 100 on every page, also reports no console error). Mobile menu (Enter, Tab into the links, Escape returns focus), projects filter (Enter and Space, `?tab=` kept in sync), project lightbox (arrows wrap, focus stays in the dialog, Escape returns focus to the photo) and contact form (errors shown, focus on the first invalid field) work.
+- **Bug found on `/presse`:** after an arrow key, focus stays on the previous card, now `inert`, so Enter opens the wrong article and closing the lightbox cannot return focus. Touch and the arrow buttons are not affected.
+- **To improve on `/contact`:** the error messages are not tied to their field with `aria-describedby`; the Nuxt form did not do it either.
+- **iOS Safari (simulator, iOS 27.2):** navigation, menu, filter, lightbox tap and swipe, press swipe and tap, contact fields (no zoom on focus) work. Seen but already in Nuxt: the menu panel is `h-screen`, so the home "scroll" button shows below it behind the Safari toolbar. Safari also draws the focus ring on the lightbox close button when it opens on a tap. The simulator reaches the build on `127.0.0.1`, not on `localhost`.
+- **Not covered:** Safari on macOS and Firefox (not drivable here), reduced motion (no emulation available; the code paths were read in phase 5).
+- **Dependabot:** 74 of the 257 open alerts still apply to the branch lockfile (2 critical), down from 251; details in `docs/perf-baseline.md`.
+
 ### Phase 8: cutover and follow-up
 
 1. Merge into `main`; Vercel deploys. Rollback: Vercel instant rollback to the last Nuxt deployment, then revert the merge.
