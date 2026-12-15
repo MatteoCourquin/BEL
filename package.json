@@ -9,7 +9,8 @@
     "test": "node --test tests/",
     "indexnow": "node scripts/indexnow.mjs",
     "budget": "node scripts/budget.mjs",
-    "parity": "node scripts/parity.mjs"
+    "parity": "node scripts/parity.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "^12.0.1",

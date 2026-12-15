@@ -39,13 +39,16 @@ Unit tests use the Node.js built-in test runner (see [ADR 0002](docs/adr/0002-us
 yarn test
 ```
 
-Two checks guard the [static migration](docs/static-migration-plan.md):
+Three checks guard the [static migration](docs/static-migration-plan.md):
 
 ```bash
 # Brotli weight of every built page against the budgets; exits 1 when one is over
-yarn budget .output/public
+yarn budget .vercel/output/static
 # Same status, redirects, head tags, h1, JSON-LD and links on two deployments
 yarn parity https://reference.example https://candidate.example
+# Lighthouse 100 in all four categories, mobile and desktop, median of 3 runs per page; exits 1 below 100.
+# Lighthouse is not a dependency: point LIGHTHOUSE_BIN at an installed CLI (and CHROME_PATH at Chrome).
+LIGHTHOUSE_BIN=$(which lighthouse) yarn lighthouse http://localhost:4321
 ```
 
 Reference numbers are in [docs/perf-baseline.md](docs/perf-baseline.md).
