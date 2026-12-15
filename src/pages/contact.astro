@@ -23,7 +23,7 @@ const error = 'text-red-500! text-sm pt-2';
             <div class="w-full flex flex-col items-start relative">
               <label for="firstname" class={label}>Prénom <span class="text-red-500!">*</span></label>
               <input type="text" placeholder="Jean" class={field} id="firstname" name="firstname" autocomplete="given-name" required />
-              <span hidden data-error="firstname" class={error}>Le prénom est requis</span>
+              <span hidden id="firstname-error" data-error="firstname" class={error}>Le prénom est requis</span>
             </div>
             <div class="w-full flex flex-col items-start relative">
               <label for="lastname" class={label}>Nom</label>
@@ -34,8 +34,8 @@ const error = 'text-red-500! text-sm pt-2';
             <div class="w-full flex flex-col items-start relative">
               <label for="email" class={label}>Mail <span class="text-red-500!">*</span></label>
               <input type="email" placeholder="jean.dupont@gmail.com" class={field} id="email" name="email" autocomplete="email" required />
-              <span hidden data-error="email" class={error}>Le mail est requis</span>
-              <span hidden data-error="isValidEmail" class={error}>Votre email n'est pas valide</span>
+              <span hidden id="email-error" data-error="email" class={error}>Le mail est requis</span>
+              <span hidden id="isValidEmail-error" data-error="isValidEmail" class={error}>Votre email n'est pas valide</span>
             </div>
             <div class="w-full flex flex-col items-start relative">
               <label for="tel" class={label}>Téléphone</label>
@@ -126,8 +126,16 @@ const error = 'text-red-500! text-sm pt-2';
     const fields = Object.fromEntries(new FormData(form));
     const errors = contactErrors(fields);
     for (const [key, shown] of Object.entries(errors)) form.querySelector(`[data-error="${key}"]`).hidden = !shown;
-    form.querySelector('#firstname').setAttribute('aria-invalid', String(errors.firstname));
-    form.querySelector('#email').setAttribute('aria-invalid', String(errors.email || errors.isValidEmail));
+    // Only the shown messages describe a field: a hidden one would still be read out.
+    const markField = (id, keys) => {
+      const input = form.querySelector(`#${id}`);
+      const shownIds = keys.filter((key) => errors[key]).map((key) => `${key}-error`);
+      input.setAttribute('aria-invalid', String(shownIds.length > 0));
+      if (shownIds.length) input.setAttribute('aria-describedby', shownIds.join(' '));
+      else input.removeAttribute('aria-describedby');
+    };
+    markField('firstname', ['firstname']);
+    markField('email', ['email', 'isValidEmail']);
     if (hasErrors(errors)) {
       form.querySelector('[aria-invalid="true"]').focus();
       return;
