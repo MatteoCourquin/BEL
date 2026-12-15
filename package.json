@@ -15,7 +15,7 @@
   "dependencies": {
     "@astrojs/vercel": "^12.0.1",
     "astro": "^7.5.1",
-    "contentful": "^10.6.5"
+    "contentful": "^10.15.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
