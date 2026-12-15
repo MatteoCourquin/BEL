@@ -134,6 +134,7 @@ const count = (value) => String(value).padStart(2, '0');
   let current = 0;
 
   const show = (index) => {
+    const cardHadFocus = cards.includes(document.activeElement);
     current = Math.min(Math.max(index, 0), cards.length - 1);
     cards.forEach((card, cardIndex) => {
       const offset = cardIndex - current;
@@ -143,6 +144,8 @@ const count = (value) => String(value).padStart(2, '0');
       // Only the front card is clickable and reachable; it opens the lightbox on its own photo.
       card.toggleAttribute('inert', offset !== 0);
     });
+    // The previous card just became inert: keep keyboard focus on the new front card.
+    if (cardHadFocus) cards[current].focus();
     details.forEach((detail, detailIndex) => (detail.hidden = detailIndex !== current));
     if (counter) counter.textContent = String(current + 1).padStart(2, '0');
     previous?.classList.toggle('opacity-30', current === 0);
