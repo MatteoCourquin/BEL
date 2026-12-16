@@ -24,6 +24,11 @@ export default defineConfig({
     schema: {
       CONTENTFUL_SPACE_ID: envField.string({ context: 'server', access: 'secret' }),
       CONTENTFUL_ACCESS_TOKEN: envField.string({ context: 'server', access: 'secret' }),
+      // Public EmailJS ids, inlined in the /contact script. Astro hides unprefixed variables from client code,
+      // so they must be declared here; the Nuxt names are kept so the Vercel project needs no change.
+      VITE_EMAILJS_SERVICE_ID: envField.string({ context: 'client', access: 'public', optional: true }),
+      VITE_EMAILJS_TEMPLATE_ID: envField.string({ context: 'client', access: 'public', optional: true }),
+      VITE_EMAILJS_PUBLIC_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
   vite: {

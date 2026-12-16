@@ -115,6 +115,7 @@ const error = 'text-red-500! text-sm pt-2';
 </style>
 
 <script>
+  import { VITE_EMAILJS_PUBLIC_KEY, VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID } from 'astro:env/client';
   import { contactErrors, emailJsRequest, hasErrors } from '../lib/contactForm.js';
   import { startHomeCountdown } from '../scripts/homeCountdown.js';
 
@@ -143,9 +144,9 @@ const error = 'text-red-500! text-sm pt-2';
 
     submit.disabled = true;
     const ids = {
-      serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID,
-      templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-      publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+      serviceId: VITE_EMAILJS_SERVICE_ID,
+      templateId: VITE_EMAILJS_TEMPLATE_ID,
+      publicKey: VITE_EMAILJS_PUBLIC_KEY,
     };
     try {
       const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
