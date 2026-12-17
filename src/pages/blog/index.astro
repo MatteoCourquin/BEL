@@ -20,7 +20,7 @@ const posts = await getBlogPosts();
       {posts.map((post) => (
         <li class="reveal">
           <a href={blogPath(post.slug)} class="group block">
-            <time datetime={post.publishedAt} class="text-sm text-gray">{formatDate(post.publishedAt)}</time>
+            <time datetime={post.publishedAt} class="text-sm">{formatDate(post.publishedAt)}</time>
             <h2 class="text-2xl! py-2 group-hover:text-gold-dark transition-colors">{post.title}</h2>
             <p>{post.metaDescription}</p>
           </a>

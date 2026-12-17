@@ -1,14 +1,19 @@
-// Yony sends an article's cover, author and last update only inside its JSON-LD (contract `yony.publication` v1),
-// and the webhook stores that JSON-LD as is: the page reads these facts there, so they have one source.
+// Yony's Contentful connection stores the article's JSON-LD as one `{ "@context", "@graph": [...] }` object. The
+// page reads the author and the last update from its BlogPosting node, so those facts keep a single source.
+import { absoluteAssetUrl } from './seo.js';
+
 const ARTICLE_TYPES = new Set(['BlogPosting', 'Article', 'NewsArticle']);
 
-export const articleGraph = (jsonLd = []) => jsonLd.find((graph) => ARTICLE_TYPES.has(graph['@type']));
+const graphNodes = (jsonLd) => (jsonLd ? jsonLd['@graph'] ?? [jsonLd] : []);
+
+export const articleNode = (jsonLd) => graphNodes(jsonLd).find((node) => ARTICLE_TYPES.has(node['@type']));
 
 export const blogPostMeta = (post) => {
-  const article = articleGraph(post.jsonLd) ?? {};
-  const cover = [article.image].flat()[0];
+  const article = articleNode(post.jsonLd) ?? {};
+  const sourceCover = [article.image].flat()[0];
   return {
-    image: typeof cover === 'string' ? cover : cover?.url,
+    // The Contentful asset first: it is the copy the site serves; Yony's source URL only when there is none.
+    image: post.cover ? absoluteAssetUrl(post.cover.url) : typeof sourceCover === 'string' ? sourceCover : sourceCover?.url,
     datePublished: article.datePublished ?? post.publishedAt,
     dateModified: article.dateModified ?? article.datePublished ?? post.publishedAt,
     authorName: article.author?.name,
@@ -16,13 +21,16 @@ export const blogPostMeta = (post) => {
 };
 
 // Yony names the business as a separate publisher; pointing it at the site's Organization node makes Google read one
-// entity, the one the rest of the site describes.
-export const linkPublisher = (jsonLd = [], { siteUrl, organizationId }) =>
-  jsonLd.map((graph) => {
-    const publisherHost = graph.publisher?.url && new URL(graph.publisher.url, siteUrl).host;
-    if (!ARTICLE_TYPES.has(graph['@type']) || publisherHost !== new URL(siteUrl).host) return graph;
-    return { ...graph, publisher: { '@id': organizationId } };
-  });
+// entity, the one the rest of the site describes. Returns the page's JSON-LD graphs, none when Yony sent nothing.
+export const linkPublisher = (jsonLd, { siteUrl, organizationId }) => {
+  if (!jsonLd) return [];
+  const siteHost = new URL(siteUrl).host;
+  const link = (node) => {
+    const publisherHost = node.publisher?.url && new URL(node.publisher.url, siteUrl).host;
+    return ARTICLE_TYPES.has(node['@type']) && publisherHost === siteHost ? { ...node, publisher: { '@id': organizationId } } : node;
+  };
+  return [jsonLd['@graph'] ? { ...jsonLd, '@graph': jsonLd['@graph'].map(link) } : link(jsonLd)];
+};
 
-// Body images come as plain <img> tags from Yony: below the title they are never the LCP element, so they wait.
+// Body images come as plain <img> tags from the Markdown: below the title they are never the LCP element, so they wait.
 export const lazyBodyImages = (html = '') => html.replace(/<img(?![^>]*\sloading=)/g, '<img loading="lazy" decoding="async"');

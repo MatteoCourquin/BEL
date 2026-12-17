@@ -2,6 +2,7 @@
 // per build, so 46 pages cost 3 requests in total. Ported from legacy/nuxt/app.vue.
 import { PROJECT_ORDER, cleanTitle, projectSlugs } from './seo.js';
 import { averageColor as defaultAverageColor, imageRatio } from './image.js';
+import { marked } from 'marked';
 
 const escapeHtml = (text) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -52,7 +53,26 @@ export const articleFromEntry = ({ fields }) => ({
   photo: fields.photo ? fields.photo.fields.file.url : '',
 });
 
-export const blogPostFromEntry = ({ fields, sys }) => ({ ...fields, updatedAt: sys.updatedAt });
+// Yony writes the body as Markdown and the JSON-LD as one `@graph` object (its native Contentful connection).
+// `marked` runs at build time only: the page ships plain HTML.
+export const blogPostFromEntry = ({ fields, sys }) => {
+  const cover = fields.cover?.fields;
+  return {
+    title: fields.title,
+    slug: fields.slug,
+    metaTitle: fields.metaTitle,
+    metaDescription: fields.metaDescription,
+    publishedAt: fields.publishedAt,
+    cover: cover?.file && {
+      url: cover.file.url,
+      ratio: imageRatio(cover.file.details),
+      alt: cover.description || cover.title || '',
+    },
+    body: marked.parse(fields.body ?? ''),
+    jsonLd: fields.jsonLd,
+    updatedAt: sys.updatedAt,
+  };
+};
 
 // The SDK puts the API's JSON error body in `message`.
 const isUnknownContentType = (error) => {
@@ -89,7 +109,7 @@ export const createContentStore = (getClient, { averageColor = defaultAverageCol
       const { items } = await client.getEntries({ content_type: 'blogPost', order: '-fields.publishedAt', limit: 1000 });
       return items.map(blogPostFromEntry);
     } catch (error) {
-      // The blogPost type is created once by scripts/create-blog-content-type.mjs (ADR 0003); until then, no posts.
+      // The blogPost type is created once by scripts/create-blog-content-type.mjs (ADR 0005); until then, no posts.
       if (isUnknownContentType(error)) return [];
       throw error;
     }

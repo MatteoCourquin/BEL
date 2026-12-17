@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { articleFromEntry, createContentStore, projectFromEntry, richTextToHtml, richTextToText } from '../src/lib/contentful.js';
+import { articleFromEntry, blogPostFromEntry, createContentStore, projectFromEntry, richTextToHtml, richTextToText } from '../src/lib/contentful.js';
 
 const text = (value) => ({ nodeType: 'text', value });
 const link = (uri, value) => ({ nodeType: 'hyperlink', data: { uri }, content: [text(value)] });
@@ -111,4 +111,24 @@ test('importing the store needs no credentials until a page queries it', () => {
   let created = false;
   createContentStore(() => { created = true; });
   assert.equal(created, false);
+});
+
+test('blogPostFromEntry renders the Markdown body and keeps the cover asset, as Yony writes them', () => {
+  const post = blogPostFromEntry({
+    sys: { updatedAt: '2026-12-09T10:00:00Z' },
+    fields: {
+      title: 'Choisir un bureau VRD',
+      slug: 'choisir-un-bureau-vrd',
+      metaTitle: 'Choisir un bureau VRD en 2026',
+      metaDescription: 'Les critères.',
+      publishedAt: '2026-12-05',
+      cover: { fields: { title: 'Chantier', description: 'Un chantier VRD', file: { url: '//images.ctfassets.net/s/a/c.jpg', details: { image: { width: 1600, height: 900 } } } } },
+      body: '## Pourquoi\n\nTexte **gras**.\n\n- un\n- deux',
+      jsonLd: { '@graph': [] },
+    },
+  });
+  assert.equal(post.body, '<h2>Pourquoi</h2>\n<p>Texte <strong>gras</strong>.</p>\n<ul>\n<li>un</li>\n<li>deux</li>\n</ul>\n');
+  assert.deepEqual(post.cover, { url: '//images.ctfassets.net/s/a/c.jpg', ratio: 1.778, alt: 'Un chantier VRD' });
+  assert.equal(post.updatedAt, '2026-12-09T10:00:00Z');
+  assert.deepEqual(post.jsonLd, { '@graph': [] });
 });
