@@ -5,11 +5,13 @@ import { blogPath } from '../../lib/seo.js';
 import { getBlogPosts } from '../../lib/siteContent.js';
 
 const posts = await getBlogPosts();
+// An empty list is a thin page: kept out of the index (and of the sitemap) until the first article is published.
 ---
 <BaseLayout
   path="/blog"
   title="Blog · Conseils VRD et aménagement dans le Morbihan · BEL"
   description="Articles de BEL – Bureau d'Études Legavre sur la maîtrise d'œuvre VRD, la voirie et l'aménagement des communes du Morbihan."
+  robots={posts.length ? 'index' : 'noindex, follow'}
 >
   <section class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
     <h1 class="hero-in h3 pb-10">Le blog de BEL</h1>

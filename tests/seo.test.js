@@ -156,6 +156,12 @@ test('sitemapUrls extracts every loc and indexNowPayload targets the site host',
   });
 });
 
+test('sitemapEntries leaves the blog index out while it has no article', () => {
+  const paths = (posts) => sitemapEntries({ expertises: [], projects: [], posts }).map(({ path }) => path);
+  assert.ok(!paths([]).includes('/blog'));
+  assert.ok(paths([{ slug: 'guide' }]).includes('/blog'));
+});
+
 test('sitemapEntries lists fixed pages, trades, projects and posts with their lastmod', () => {
   const entries = sitemapEntries({
     expertises: [{ slug: 'voirie' }],
