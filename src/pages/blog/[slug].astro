@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { blogPostMeta, lazyBodyImages, linkPublisher } from '../../lib/blogPost.js';
+import { formatDate } from '../../lib/formatDate.js';
+import { contentfulImage, contentfulSrcset } from '../../lib/image.js';
+import { ORGANIZATION_ID, SITE_URL, blogPath } from '../../lib/seo.js';
+import { getBlogPosts } from '../../lib/siteContent.js';
+
+export const getStaticPaths = async () => (await getBlogPosts()).map((post) => ({ params: { slug: post.slug }, props: { post } }));
+
+const { post } = Astro.props;
+const meta = blogPostMeta(post);
+// A day-level difference only: Yony stamps dateModified at publish time even on a first publish.
+const updated = meta.dateModified.slice(0, 10) !== meta.datePublished.slice(0, 10);
+const jsonLd = linkPublisher(post.jsonLd, { siteUrl: SITE_URL, organizationId: ORGANIZATION_ID });
+
+// The cover is the LCP element: a 16:9 crop in AVIF and WebP, preloaded, never the 8-12 MB original.
+const COVER_WIDTHS = [480, 640, 960, 1280, 1600];
+const cover = post.cover && {
+  src: contentfulImage(post.cover.url, { width: 960, ratio: 16 / 9, quality: 60 }),
+  srcset: contentfulSrcset(post.cover.url, COVER_WIDTHS, { ratio: 16 / 9, quality: 60 }),
+  avifSrcset: contentfulSrcset(post.cover.url, COVER_WIDTHS, { ratio: 16 / 9, quality: 45, format: 'avif' }),
+  sizes: '(min-width: 1280px) 720px, (min-width: 1024px) 60vw, 84vw',
+  alt: post.cover.alt,
+};
+// Share previews want 1200 × 630 in JPEG.
+const ogImage = post.cover ? contentfulImage(post.cover.url, { width: 1200, ratio: 1200 / 630, quality: 80, format: 'jpg' }) : meta.image;
+---
+<BaseLayout
+  path={blogPath(post.slug)}
+  title={post.metaTitle || post.title}
+  description={post.metaDescription}
+  image={ogImage}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={meta.datePublished} />
+    <meta property="article:modified_time" content={meta.dateModified} />
+    {meta.authorName && <meta property="article:author" content={meta.authorName} />}
+    {cover && <link rel="preload" as="image" type="image/avif" imagesrcset={cover.avifSrcset} imagesizes={cover.sizes} fetchpriority="high" />}
+  </Fragment>
+  <article class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
+    <a href="/blog" class="hero-in text-sm hover:text-gold-dark transition-colors">← Tous les articles</a>
+    <h1 class="hero-in h3 pt-6 pb-4">{post.title}</h1>
+    <p class="hero-in text-sm pb-10">
+      {meta.authorName && <>Par {meta.authorName} · </>}
+      Publié le <time datetime={meta.datePublished}>{formatDate(meta.datePublished)}</time>
+      {updated && <> · Mis à jour le <time datetime={meta.dateModified}>{formatDate(meta.dateModified)}</time></>}
+    </p>
+    {cover && (
+      <picture class="hero-in block w-full lg:w-2/3 mb-10">
+        <source type="image/avif" srcset={cover.avifSrcset} sizes={cover.sizes} />
+        <img
+          src={cover.src}
+          srcset={cover.srcset}
+          sizes={cover.sizes}
+          alt={cover.alt}
+          width="1600"
+          height="900"
+          fetchpriority="high"
+          class="w-full h-auto aspect-video object-cover rounded-small outline-1 -outline-offset-1 outline-black/10"
+        />
+      </picture>
+    )}
+    <!-- The HTML comes from the Markdown Yony writes into Contentful, rendered at build time. -->
+    <div class="blog-body w-full lg:w-2/3" set:html={lazyBodyImages(post.body)} />
+  </article>
+</BaseLayout>
+
+<style>
+  .blog-body :global(h2) { font-size: 1.75rem; line-height: 1.2; padding: 2.5rem 0 1rem; }
+  .blog-body :global(h3) { font-size: 1.25rem; line-height: 1.3; padding: 1.75rem 0 0.75rem; }
+  .blog-body :global(:is(p, ul, ol, blockquote)) { padding-bottom: 1rem; }
+  .blog-body :global(ul) { list-style: disc; padding-left: 1.5rem; }
+  .blog-body :global(ol) { list-style: decimal; padding-left: 1.5rem; }
+  .blog-body :global(a) { text-decoration: underline; }
+  .blog-body :global(img) { max-width: 100%; height: auto; }
+  .blog-body :global(blockquote) { border-left: 2px solid var(--color-gold-dark); padding-left: 1rem; font-style: italic; }
+</style>

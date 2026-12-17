@@ -1,0 +1,199 @@
+---
+// The form posts to EmailJS from the script below; the hidden blocks are the error and thank-you states it reveals.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT_SOURCES } from '../lib/content.js';
+
+const field = 'placeholder-input w-full p-2 rounded-md bg-white focus:outline-gold border-gray border';
+const label = 'font-michroma text-sm pb-2';
+const error = 'text-red-500! text-sm pt-2';
+---
+<BaseLayout
+  path="/contact"
+  title="Contact · Bureau d'études VRD BEL à Theix-Noyalo (Vannes)"
+  description="Contactez BEL, bureau d'études VRD à Theix-Noyalo près de Vannes : 02 97 47 53 27, etudes@be-legavre.com. Demande de renseignements et de devis."
+>
+  <section class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
+    <div data-contact-form-view>
+      <h1 class="hero-in h3 pb-2">Contacter le bureau d'études VRD BEL</h1>
+      <p class="hero-in pb-10 font-michroma" style="--i: 1">Demande de renseignements</p>
+      <div class="hero-in grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16" style="--i: 2">
+        <form data-contact-form novalidate>
+          <div class="w-full flex flex-wrap sm:flex-nowrap gap-4">
+            <div class="w-full flex flex-col items-start relative">
+              <label for="firstname" class={label}>Prénom <span class="text-red-500!">*</span></label>
+              <input type="text" placeholder="Jean" class={field} id="firstname" name="firstname" autocomplete="given-name" required />
+              <span hidden id="firstname-error" data-error="firstname" class={error}>Le prénom est requis</span>
+            </div>
+            <div class="w-full flex flex-col items-start relative">
+              <label for="lastname" class={label}>Nom</label>
+              <input type="text" placeholder="Dupont" class={field} id="lastname" name="lastname" autocomplete="family-name" />
+            </div>
+          </div>
+          <div class="w-full flex flex-wrap sm:flex-nowrap gap-4 mt-4">
+            <div class="w-full flex flex-col items-start relative">
+              <label for="email" class={label}>Mail <span class="text-red-500!">*</span></label>
+              <input type="email" placeholder="jean.dupont@gmail.com" class={field} id="email" name="email" autocomplete="email" required />
+              <span hidden id="email-error" data-error="email" class={error}>Le mail est requis</span>
+              <span hidden id="isValidEmail-error" data-error="isValidEmail" class={error}>Votre email n'est pas valide</span>
+            </div>
+            <div class="w-full flex flex-col items-start relative">
+              <label for="tel" class={label}>Téléphone</label>
+              <input type="tel" placeholder="06 00 00 00 00" class={field} id="tel" name="tel" autocomplete="tel" />
+            </div>
+          </div>
+          <div class="w-full mt-4 flex flex-col items-start relative">
+            <label for="description" class={label}>Description</label>
+            <textarea placeholder="Je vous contact pour..." class={`${field} min-h-[120px]`} id="description" name="description"></textarea>
+          </div>
+          <div class="w-full mt-4 flex flex-col items-start relative">
+            <label for="source" class={label}>Comment nous avez-vous connus ?</label>
+            <select class="w-full p-2 rounded-md bg-white focus:outline-gold border-gray border" id="source" name="source">
+              <option value="">Choisir une réponse (facultatif)</option>
+              {CONTACT_SOURCES.map((source) => <option value={source}>{source}</option>)}
+            </select>
+          </div>
+          <button
+            type="submit"
+            class="hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out mt-10 w-full md:w-auto px-10 text-white! py-1 rounded-small uppercase font-inter-semi-bold bg-gold-dark"
+          >
+            Envoyer
+          </button>
+          <p class="pt-4 text-xs!">
+            Les informations saisies servent uniquement à répondre à votre demande.
+            <a href="/mentions-legales" class="underline">En savoir plus sur vos données</a>.
+          </p>
+        </form>
+        <!-- Stretches to the form's height: the image spans from the first field to the last line. -->
+        <div class="hidden lg:block relative border-image">
+          <img
+            src="/images/architect.webp"
+            alt="illustration d'architecture"
+            class="absolute inset-0 w-full h-full object-cover rounded-small outline-1 -outline-offset-1 outline-black/10"
+          />
+        </div>
+      </div>
+    </div>
+    <div hidden data-contact-sent class="flex-col w-full">
+      <h2 tabindex="-1" class="h3 outline-none">Merci, nous vous recontacterons très vite !</h2>
+      <p class="py-2 md:py-4">
+        Si vous ne faites rien, vous allez être redirigé sur la page d'accueil dans <span data-countdown>10 secondes</span>
+      </p>
+      <a
+        href="/"
+        class="bg-gold-dark hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out px-10 text-white! py-1 rounded-small uppercase font-inter-semi-bold w-fit"
+      >
+        accueil
+      </a>
+    </div>
+  </section>
+  <section class="max-w-default pb-y-default px-x-default mx-auto grid lg:grid-cols-2 grid-cols-1 gap-10">
+    <div class="reveal">
+      <h2 class="h4 pb-6">Nos coordonnées</h2>
+      <address class="not-italic flex flex-col gap-2">
+        <p class="font-inter-bold">BEL – Bureau d'Études Legavre</p>
+        <p>7 rue Surcouf, ZA d'Atlantheix<br />56450 Theix-Noyalo</p>
+        <p><a href="tel:+33297475327" class="link inline-block">02 97 47 53 27</a></p>
+        <p><a href="mailto:etudes@be-legavre.com" class="link inline-block">etudes@be-legavre.com</a></p>
+        <p>Du lundi au vendredi, de 8 h à 18 h (fermé le week-end)</p>
+      </address>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  [data-contact-sent]:not([hidden]) {
+    display: flex;
+  }
+
+  .placeholder-input::placeholder {
+    color: var(--color-gray);
+    font-family: var(--font-inter);
+    font-weight: 300;
+    font-size: 14px;
+  }
+</style>
+
+<script>
+  import { VITE_EMAILJS_PUBLIC_KEY, VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID } from 'astro:env/client';
+  import { contactErrors, emailJsRequest, hasErrors } from '../lib/contactForm.js';
+  import { startHomeCountdown } from '../scripts/homeCountdown.js';
+
+  const form = document.querySelector('[data-contact-form]');
+  const submit = form.querySelector('[type="submit"]');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(form));
+    const errors = contactErrors(fields);
+    for (const [key, shown] of Object.entries(errors)) form.querySelector(`[data-error="${key}"]`).hidden = !shown;
+    // Only the shown messages describe a field: a hidden one would still be read out.
+    const markField = (id, keys) => {
+      const input = form.querySelector(`#${id}`);
+      const shownIds = keys.filter((key) => errors[key]).map((key) => `${key}-error`);
+      input.setAttribute('aria-invalid', String(shownIds.length > 0));
+      if (shownIds.length) input.setAttribute('aria-describedby', shownIds.join(' '));
+      else input.removeAttribute('aria-describedby');
+    };
+    markField('firstname', ['firstname']);
+    markField('email', ['email', 'isValidEmail']);
+    if (hasErrors(errors)) {
+      form.querySelector('[aria-invalid="true"]').focus();
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = 'Envoi en cours…';
+    const ids = {
+      serviceId: VITE_EMAILJS_SERVICE_ID,
+      templateId: VITE_EMAILJS_TEMPLATE_ID,
+      publicKey: VITE_EMAILJS_PUBLIC_KEY,
+    };
+    try {
+      const request = emailJsRequest(ids, fields, new Date().getFullYear());
+      // `yarn dev` without the EmailJS ids: pretend the send worked, so the form can be tried locally. A build never
+      // takes this path.
+      if (import.meta.env.DEV && !ids.publicKey) {
+        console.info('EmailJS ids missing: send simulated', request);
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+      } else {
+        const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(request),
+        });
+        if (!response.ok) throw new Error(`EmailJS answered ${response.status}`);
+      }
+    } catch (error) {
+      console.error('FAILED : ', error);
+      alert('Une erreur est survenue, veuillez réessayer');
+      submit.disabled = false;
+      submit.textContent = 'Envoyer';
+      return;
+    }
+    await showSentView();
+    startHomeCountdown();
+  });
+
+  // The form leaves faster and smaller than the thank-you message arrives; its three lines then enter one after
+  // the other. Reduced motion keeps the fades only.
+  async function showSentView() {
+    const view = document.querySelector('[data-contact-form-view]');
+    const sent = document.querySelector('[data-contact-sent]');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const exit = reduceMotion
+      ? { opacity: [1, 0] }
+      : { opacity: [1, 0], translate: ['0 0', '0 -12px'], filter: ['blur(0)', 'blur(4px)'] };
+    const enter = reduceMotion
+      ? { opacity: [0, 1] }
+      : { opacity: [0, 1], translate: ['0 12px', '0 0'], filter: ['blur(4px)', 'blur(0)'] };
+
+    await view.animate(exit, { duration: 150, easing: 'ease-out', fill: 'forwards' }).finished;
+    view.hidden = true;
+    sent.hidden = false;
+    scrollTo({ top: 0 });
+    [...sent.children].forEach((line, index) =>
+      line.animate(enter, { duration: 300, delay: index * 100, easing: 'ease-out', fill: 'backwards' }),
+    );
+    sent.querySelector('h2').focus({ preventScroll: true });
+  }
+</script>

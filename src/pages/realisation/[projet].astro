@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/Section.astro';
+import Circle from '../../components/Circle.astro';
+import ProjectTile from '../../components/ProjectTile.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { EXPERTISES } from '../../lib/content.js';
+import { formatDate } from '../../lib/formatDate.js';
+import { contentfulImage, contentfulSrcset, videoUrl } from '../../lib/image.js';
+import { expertiseForTag, expertisePath, projectDescription, projectGraph } from '../../lib/seo.js';
+import { getProjects } from '../../lib/siteContent.js';
+
+export const getStaticPaths = async () => {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { projet: project.slug }, props: { project, projects } }));
+};
+
+const { project, projects } = Astro.props;
+const similarProjects = projects.filter((other) => other.tags === project.tags && other.slug !== project.slug).slice(0, 3);
+const expertise = expertiseForTag(EXPERTISES, project.tags);
+const [firstPhoto, secondPhoto] = project.photos;
+const ogImage = firstPhoto && contentfulImage(firstPhoto, { width: 1200, ratio: 1200 / 630, format: 'jpg', quality: 80 });
+// The poster is a responsive <img> behind the video, not the `poster` attribute (one URL for every screen):
+// it is the LCP element, so it gets a srcset sized to the hero and is preloaded from the head.
+const poster = project.video && firstPhoto
+  ? {
+      src: contentfulImage(firstPhoto, { width: 960, ratio: 16 / 9, quality: 60 }),
+      srcset: contentfulSrcset(firstPhoto, [480, 640, 960, 1080, 1280, 1620], { ratio: 16 / 9, quality: 60 }),
+      // AVIF is about half the WebP size on these photos; browsers without it take the WebP srcset.
+      avifSrcset: contentfulSrcset(firstPhoto, [480, 640, 960, 1080, 1280, 1620], { ratio: 16 / 9, quality: 45, format: 'avif' }),
+      // The hero spans the container minus its side padding: 84vw below 1280px, 1080px above.
+      sizes: '(min-width: 1280px) 1080px, 84vw',
+    }
+  : undefined;
+const photoAlt = `photos du projet ${project.title}`;
+---
+<BaseLayout
+  path={`/realisation/${project.slug}`}
+  title={`${project.title} · Réalisation VRD BEL`}
+  description={projectDescription(project)}
+  image={ogImage}
+  jsonLd={[projectGraph(project)]}
+>
+  {poster && <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={poster.avifSrcset} imagesizes={poster.sizes} fetchpriority="high" />}
+
+  {project.video ? (
+    <div class="max-w-default mx-auto px-x-default py-y-default">
+      <div class="hero-in">
+        <p class="text-gold-dark! pb-2 md:pb-4 text-sm! lowercase font-michroma">
+          {expertise ? <a href={expertisePath(expertise.slug)} class="hover:underline">#{project.tags}</a> : `#${project.tags}`}
+        </p>
+        <p class="pb-4 lg:pb-6 text-xs">{formatDate(project.date)}</p>
+        <h1 class="h3 pb-8 md:pb-12 uppercase">{project.title}</h1>
+      </div>
+      <div style="--i: 1" class="hero-in relative w-full rounded-small overflow-hidden mb-12 shadow-md aspect-video bg-black">
+        {poster && (
+          <picture>
+            <source type="image/avif" srcset={poster.avifSrcset} sizes={poster.sizes} />
+            <img
+              src={poster.src}
+              srcset={poster.srcset}
+              sizes={poster.sizes}
+              fetchpriority="high"
+              alt={`Vue du projet ${project.title}`}
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+          </picture>
+        )}
+        <video
+          data-project-video
+          class="relative w-full h-full object-cover rounded-small"
+          controls
+          loop
+          playsinline
+          muted
+          preload="none"
+          src={videoUrl(project.video)}
+        ></video>
+      </div>
+      {project.description && <div style="--i: 2" class="hero-in w-full md:w-2/3" set:html={project.description} />}
+    </div>
+  ) : (
+    <div class="hero-project md:h-screen-header py-y-default flex flex-col md:flex-row gap-10 overflow-hidden pr-x-default md:px-0">
+      <div class="hero-in md:w-1/2 overflow-y-scroll no-scrollbar">
+        <p class="text-gold-dark! pb-2 md:pb-4 text-sm! lowercase font-michroma">
+          {expertise ? <a href={expertisePath(expertise.slug)} class="hover:underline">#{project.tags}</a> : `#${project.tags}`}
+        </p>
+        <p class="pb-4 lg:pb-6 text-xs">{formatDate(project.date)}</p>
+        <h1 class="h3 pb-10">{project.title}</h1>
+        <div set:html={project.description} />
+      </div>
+      <div style="--i: 1" class="hero-in flex-col h-full w-1/2 justify-center md:flex hidden">
+        {secondPhoto && (
+          <div class="photo-outline relative translate-x-4 h-2/5 pb-5">
+            <img
+              src={contentfulImage(secondPhoto, { width: 960 })}
+              srcset={contentfulSrcset(secondPhoto, [640, 960, 1280])}
+              sizes="50vw"
+              fetchpriority="high"
+              alt={photoAlt}
+              class="rounded-small w-full h-full object-cover"
+            />
+          </div>
+        )}
+        {firstPhoto && (
+          <div class="h-2/5 pt-5 relative">
+            <img
+              class="object-cover w-full h-full translate-x-4 rounded-small"
+              src={contentfulImage(firstPhoto, { width: 960 })}
+              srcset={contentfulSrcset(firstPhoto, [640, 960, 1280])}
+              sizes="50vw"
+              alt={photoAlt}
+            />
+            <Circle href="#galerie" label="Voir les photos" orientation="bottom" variant="photos" class="bottom-1 left-1 -translate-x-9 translate-y-1/2" />
+          </div>
+        )}
+      </div>
+    </div>
+  )}
+
+  <Section id="galerie" variant="h3" title="Le projet en images">
+    <div class="max-w-default mx-auto px-x-default">
+      <div class="gallery flex flex-wrap gap-4">
+        {project.photos.map((photo, index) => (
+          <button type="button" data-lightbox-open={index} aria-label={`Agrandir la photo ${index + 1}`} class="reveal grow h-64 rounded-small overflow-hidden">
+            <img
+              src={contentfulImage(photo, { width: 640 })}
+              srcset={contentfulSrcset(photo, [320, 480, 640, 960])}
+              sizes="(min-width: 768px) 28vw, 84vw"
+              loading="lazy"
+              fetchpriority="low"
+              style={{ backgroundColor: project.color }}
+              width={Math.round(256 * (project.photoRatios[index] || 16 / 9))}
+              height="256"
+              alt={photoAlt}
+              class="w-full h-full object-cover hover:scale-[1.02] transition-transform"
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <Lightbox images={project.photos} label={`Photos du projet ${project.title}`} />
+
+  {similarProjects.length > 0 && (
+    <Section variant="h3" title="Réalisations similaires">
+      <ul class="max-w-default mx-auto px-x-default grid grid-cols-1 md:grid-cols-3 gap-8">
+        {similarProjects.map((similar) => <ProjectTile project={similar} />)}
+      </ul>
+    </Section>
+  )}
+</BaseLayout>
+
+<style>
+  /* Last row of photos keeps its natural width instead of stretching across the page. */
+  .gallery::after {
+    content: '';
+    display: block;
+    flex-grow: 10;
+  }
+
+  /* Aligns the text column with the page container while the photos bleed to the right edge. */
+  .hero-project {
+    margin-left: max(var(--spacing-x-default), calc((100vw - var(--container-default)) / 2 + var(--spacing-x-default)));
+  }
+
+  .photo-outline::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -16px;
+    left: -16px;
+    width: 70%;
+    height: 30%;
+    border: 1px solid var(--color-gold);
+    border-radius: var(--radius-small);
+    border-top-left-radius: var(--radius-medium);
+  }
+</style>
+
+<script>
+  // The video waits for the page's load event, so it never competes with the poster image (the LCP element) and
+  // the fonts, then plays once it nears the viewport: with sound on desktop when the browser allows it,
+  // muted otherwise. Visitors who prefer reduced motion start it themselves.
+  const video = document.querySelector('[data-project-video]');
+
+  if (video) {
+    // A browser that cannot decode the file keeps the poster behind it instead of controls over a black box.
+    video.addEventListener('error', () => video.remove(), true);
+
+    const play = async () => {
+      video.muted = !matchMedia('(min-width: 768px)').matches;
+      try {
+        await video.play();
+      } catch {
+        if (video.muted) return;
+        video.muted = true;
+        await video.play().catch(() => {});
+      }
+    };
+
+    const observe = () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        play();
+      }, { rootMargin: '200px' });
+      observer.observe(video);
+    };
+
+    if (document.readyState === 'complete') observe();
+    else addEventListener('load', observe, { once: true });
+  }
+</script>

@@ -1,0 +1,12 @@
+/* Single stylesheet entry. Tailwind 4 puts its own rules in cascade layers, and unlayered CSS beats every
+   layer, so each file below declares its layer: element defaults in `base`, shared motion in `components`,
+   class helpers as `@utility`. That keeps utilities able to override them, as with Tailwind 3. */
+@import "tailwindcss";
+@import "./theme.css";
+@import "./fonts.css";
+@import "./base.css";
+@import "./utilities.css";
+@import "./motion.css";
+@import "./service-icon.css";
+@import "./decor.css";
+@import "./page-transitions.css";

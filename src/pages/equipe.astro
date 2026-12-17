@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Circle from '../components/Circle.astro';
+
+const facts = [
+  ['Raison sociale', "Bureau d'Études Legavre (BEL), SARL"],
+  ['Création', '4 juillet 1988'],
+  ['Activité', "Maîtrise d'œuvre VRD (voirie et réseaux divers) et aménagements paysagers"],
+  ['Adresse', "7 rue Surcouf, ZA d'Atlantheix, 56450 Theix-Noyalo"],
+  ["Zone d'intervention", 'Morbihan (80 % des projets), Bretagne et départements limitrophes'],
+  ['Gérance', 'Franck Legavre et Audes Legavre'],
+  ['SIREN', '347 446 437'],
+  ['Code NAF', '71.12B – Ingénierie, études techniques'],
+  ['Contact', '02 97 47 53 27 · etudes@be-legavre.com'],
+];
+
+const missions = (intro, items) =>
+  `<p>${intro}</p><p class="pt-4 pb-2">Ses missions :</p><ul class="list-disc pl-4">${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
+
+const team = [
+  {
+    name: 'Franck Legavre',
+    job: 'Maître d’œuvre VRD • Gérant du Bureau d’Etudes VRD depuis 2008',
+    image: '/images/franck.webp',
+    description: missions(
+      "Responsable du développement des études VRD Franck apporte toute sa réactivité et sa connaissance des techniques routières et des réseaux. Gérant du bureau d'études depuis 2008, il est votre interlocuteur privilégié pour toutes les questions d'aménagements VRD.",
+      [
+        'diriger la conception du projet VRD en veillant à la pertinence des choix technico-économiques et au respect des objectifs de coûts',
+        'piloter les études, assurer leur planification et le respect des délais',
+        'organiser la production et mobiliser les spécialistes utiles au projet',
+        'assurer le suivi technique, financier et la coordination auprès des entreprises chargées des travaux',
+        'Développer la relation commerciale avec les partenaires et maîtres d’ouvrages',
+      ],
+    ),
+  },
+  {
+    name: 'Audes Legavre',
+    job: 'Dessinatrice • Projeteuse aménagements paysagers',
+    image: '/images/audes.webp',
+    description: missions("Audes est votre interlocutrice privilégiée pour toutes les questions d'aménagements paysagers", [
+      'conception informatique des projets',
+      'suivi administratif du projet',
+      'conceptrice des aménagements paysagers',
+    ]),
+  },
+  {
+    name: 'Alexandre',
+    job: 'Assistant Maître d’œuvre • Conducteur de travaux depuis 2022',
+    image: '/images/alex.webp',
+    description: missions('Alexandre sera votre interlocuteur pour toutes questions ayant trait aux travaux', [
+      'organisation du suivi et du bon achèvement des projets VRD',
+      'suivi technique, financier et coordination auprès des entreprises chargées des travaux',
+      'Développer la relation commerciale avec les partenaires et maîtres d’ouvrages',
+    ]),
+  },
+];
+---
+<BaseLayout
+  path="/equipe"
+  title="Le bureau d'études VRD BEL et son équipe · Theix-Noyalo"
+  description="Depuis 1988, BEL – Bureau d'Études Legavre réunit à Theix-Noyalo, près de Vannes, une équipe de maîtrise d'œuvre VRD et de projet paysager."
+>
+  <section class="h-screen-header max-w-default pt-y-default mx-auto flex flex-col px-x-default relative">
+    <h1 class="hero-in h3 pb-4 grow-0">Une équipe soudée et une entité à taille humaine.</h1>
+    <p class="hero-in grow-0" style="--i: 1">
+      Le BET LEGAVRE est en mesure d’apporter son expertise technique, ses compétences de conception, de suivi de travaux
+      et de coordination pour l’aménagement des opérations liées aux voiries, réseaux mais également au paysage. Depuis
+      une dizaine d’années, l’intégration de l’environnement dans les projets d’aménagement du territoire s’est imposée.
+      Pour exemple, la gestion de l’eau a pris une place importante dans la vie de nos communes et la question de la
+      préservation de la biodiversité devient peu à peu elle aussi l’un des enjeux de l’aménagement.
+    </p>
+    <Circle href="#experts" label="Voir l'équipe" orientation="bottom" variant="team" class="hidden md:block top-2/3 right-1 -translate-x-1/2 -translate-y-1/2" />
+    <div class="translate-y-10 h-full grow flex overflow-hidden">
+      <img
+        src="/images/equipe.webp"
+        srcset="/images/equipe-800.webp 800w, /images/equipe.webp 1600w"
+        sizes="(min-width: 1280px) 1280px, 100vw"
+        width="1600"
+        height="1651"
+        fetchpriority="high"
+        alt="Équipe du Bureau d'études Legavre"
+        style="--i: 2"
+        class="hero-in rounded-md object-cover w-full"
+      />
+    </div>
+  </section>
+  <section id="experts" class="flex flex-col justify-center sm:items-start min-h-[800px] max-w-default py-y-default mx-auto items-center px-x-default">
+    <h2 class="reveal h3 py-10">Notre équipe d'experts</h2>
+    <div class="w-full grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] justify-items-center justify-center gap-10">
+      {team.map((member, index) => (
+        <div class="reveal w-full">
+          <img src={member.image} alt={`Photo de ${member.name}`} width="720" height="720" loading="lazy" class="rounded-md aspect-square object-cover w-full" />
+          <h3 class="h4 py-2 md:py-4">{member.name}</h3>
+          <p class="font-inter-bold">{member.job}</p>
+          <div id={`member-${index}`} class="member-description pt-2 md:pt-4" set:html={member.description} />
+          <button class="link pt-2 md:pt-4" aria-expanded="false" aria-controls={`member-${index}`} data-member-toggle>En voir plus</button>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="max-w-default pb-y-default mx-auto px-x-default">
+    <!-- Reference facts, not a selling point: small type and muted labels keep the section quiet. -->
+    <h2 class="reveal font-inter-bold text-sm! leading-normal! uppercase tracking-wider text-black/70 pb-4">BEL en bref</h2>
+    <dl class="reveal grid grid-cols-1 md:grid-cols-[12rem_1fr] gap-x-8 text-sm border-t border-gray">
+      {facts.map(([label, value]) => (
+        <>
+          <dt class="text-black/70 pt-3 md:pb-3 md:border-b border-gray">{label}</dt>
+          <dd class="pb-3 md:pt-3 border-b border-gray">{value}</dd>
+        </>
+      ))}
+    </dl>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Two lines of each bio (three on phones) until "En voir plus" opens it. */
+  .member-description:not(.is-open) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .member-description:not(.is-open) {
+      -webkit-line-clamp: 2;
+    }
+  }
+</style>
+
+<script>
+  for (const button of document.querySelectorAll('[data-member-toggle]')) {
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      document.getElementById(button.getAttribute('aria-controls')).classList.toggle('is-open', open);
+    });
+  }
+</script>

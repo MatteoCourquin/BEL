@@ -1,0 +1,56 @@
+/* Same-origin navigations cross-fade; the direction pushes or pops like an iOS navigation stack
+   (src/scripts/pageTransitions.js). Reduced motion keeps the fade only. */
+@view-transition {
+  navigation: auto;
+}
+
+@layer components {
+  ::view-transition-old(root) {
+    animation: page-out 150ms var(--ease-entrance) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in 250ms var(--ease-entrance) both;
+  }
+
+  /* The header and its active dot stay put; the dot glides to its new link. */
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  .nav-dot {
+    view-transition-name: nav-dot;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:active-view-transition-type(page-forward) {
+      --page-in-shift: 32px;
+      --page-out-shift: -16px;
+    }
+
+    html:active-view-transition-type(page-back) {
+      --page-in-shift: -32px;
+      --page-out-shift: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(nav-dot) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--page-out-shift, 0));
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-in-shift, 0));
+  }
+}
