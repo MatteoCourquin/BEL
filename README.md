@@ -70,6 +70,7 @@ What follows describes the Nuxt version in production; files under `legacy/nuxt/
 Articles written in Yony are published to `/blog/[slug]` through Yony's signed publication webhook (contract: `yony.publication` v1). See [ADR 0003](docs/adr/0003-receive-yony-articles-in-contentful-through-a-webhook.md).
 
 - `POST /api/yony-webhook` (`src/pages/api/yony-webhook.js`) checks the Standard Webhooks signature, then creates, updates, unpublishes or deletes a Contentful `blogPost` entry. It answers `401` on a bad signature and `500` when Contentful refuses, so Yony shows the publish as failed.
+- The article page reads the cover, author and update date from the `BlogPosting` JSON-LD Yony sends (`src/lib/blogPost.js`): they become `og:image`, `og:type` article, `article:*` times and the visible byline. Its `publisher` is pointed at the site's own Organization node. While no article exists, `/blog` is `noindex, follow` and left out of the sitemap.
 - Every page is static; the webhook is the only Vercel function. After each change it calls the Vercel deploy hook (`VERCEL_DEPLOY_HOOK_URL`), and the article appears once the new build is live (about 1 to 2 minutes).
 - The Vercel project still uses the Nuxt variable names (`VITE_CONTENTFUL_SPACE_ID`, `VITE_CONTENTFUL_ACCESS_TOKEN`, `NUXT_YONY_WEBHOOK_SECRET`, `NUXT_CONTENTFUL_MANAGEMENT_TOKEN`). `src/lib/legacyEnv.js` maps them to the current names when those are unset; delete it once the project owner renames them.
 
@@ -81,5 +82,6 @@ Setup, once:
    ```
 2. In Vercel, create a deploy hook on the production branch (Settings → Git → Deploy Hooks), then set `CONTENTFUL_MANAGEMENT_TOKEN` (the token), `YONY_WEBHOOK_SECRET` (the `whsec_…` secret Yony shows) and `VERCEL_DEPLOY_HOOK_URL` (the hook URL).
 3. In Yony, CMS page → destination **Webhook / API**: endpoint `https://www.be-legavre.com/api/yony-webhook`, content type path `/blog/{slug}`. Put the deploy hook in « Lien de mise en ligne » only while `VERCEL_DEPLOY_HOOK_URL` is unset; with both, each publish builds twice.
+4. In Yony, set the project's site address to `https://www.be-legavre.com` (without it Yony leaves out the publisher and the breadcrumb) and give each article a cover image (it is the share image and the `BlogPosting` image Google asks for). « Envoyer un test » must answer `200`.
 
 # bel
