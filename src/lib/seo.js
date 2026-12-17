@@ -4,7 +4,7 @@ export const SITE_URL = 'https://www.be-legavre.com';
 export const SITE_NAME = "BEL – Bureau d'Études Legavre";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/ogimage.jpg`;
 
-const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
 // Ties on date are broken by creation date so slug suffixes stay stable between requests.
 export const PROJECT_ORDER = '-fields.date,sys.createdAt';

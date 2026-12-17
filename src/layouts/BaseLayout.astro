@@ -6,7 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { DEFAULT_OG_IMAGE, SITE_URL, organizationGraph, serializeJsonLd } from '../lib/seo.js';
 
-const { title, description, path, image = DEFAULT_OG_IMAGE, robots = 'index', jsonLd = [], chrome = true } = Astro.props;
+const { title, description, path, image = DEFAULT_OG_IMAGE, ogType = 'website', robots = 'index', jsonLd = [], chrome = true } = Astro.props;
 const url = path && `${SITE_URL}${path}`;
 const graphs = [organizationGraph(), ...jsonLd];
 ---
@@ -34,7 +34,7 @@ const graphs = [organizationGraph(), ...jsonLd];
         {description && <meta property="og:description" content={description} />}
         <meta property="og:url" content={url} />
         <meta property="og:image" content={image} />
-        <meta property="og:type" content="website" />
+        <meta property="og:type" content={ogType} />
         <meta property="og:locale" content="fr_FR" />
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="canonical" href={url} />

@@ -1,21 +1,50 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { blogPostMeta, lazyBodyImages, linkPublisher } from '../../lib/blogPost.js';
 import { formatDate } from '../../lib/formatDate.js';
-import { blogPath } from '../../lib/seo.js';
+import { ORGANIZATION_ID, SITE_URL, blogPath } from '../../lib/seo.js';
 import { getBlogPosts } from '../../lib/siteContent.js';
 
 export const getStaticPaths = async () => (await getBlogPosts()).map((post) => ({ params: { slug: post.slug }, props: { post } }));
 
 const { post } = Astro.props;
+const meta = blogPostMeta(post);
+// A day-level difference only: Yony stamps dateModified at publish time even on a first publish.
+const updated = meta.dateModified.slice(0, 10) !== meta.datePublished.slice(0, 10);
 // Yony builds the BlogPosting, FAQPage and BreadcrumbList graphs: one script per entry, as its contract asks.
+const jsonLd = linkPublisher(post.jsonLd || [], { siteUrl: SITE_URL, organizationId: ORGANIZATION_ID });
 ---
-<BaseLayout path={blogPath(post.slug)} title={post.metaTitle || post.title} description={post.metaDescription} jsonLd={post.jsonLd || []}>
+<BaseLayout
+  path={blogPath(post.slug)}
+  title={post.metaTitle || post.title}
+  description={post.metaDescription}
+  image={meta.image}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={meta.datePublished} />
+    <meta property="article:modified_time" content={meta.dateModified} />
+    {meta.authorName && <meta property="article:author" content={meta.authorName} />}
+  </Fragment>
   <article class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
     <a href="/blog" class="hero-in text-sm text-gray hover:text-gold-dark transition-colors">← Tous les articles</a>
     <h1 class="hero-in h3 pt-6 pb-4">{post.title}</h1>
-    <time datetime={post.publishedAt} class="hero-in block text-sm text-gray pb-10">{formatDate(post.publishedAt)}</time>
+    <p class="hero-in text-sm text-gray pb-10">
+      {meta.authorName && <>Par {meta.authorName} · </>}
+      Publié le <time datetime={meta.datePublished}>{formatDate(meta.datePublished)}</time>
+      {updated && <> · Mis à jour le <time datetime={meta.dateModified}>{formatDate(meta.dateModified)}</time></>}
+    </p>
+    {meta.image && (
+      <img
+        src={meta.image}
+        alt=""
+        fetchpriority="high"
+        class="hero-in w-full lg:w-2/3 aspect-video object-cover rounded-small mb-10 outline-1 -outline-offset-1 outline-black/10"
+      />
+    )}
     <!-- The HTML comes from Yony through a signed webhook (api/yony-webhook), not from visitors. -->
-    <div class="blog-body w-full lg:w-2/3" set:html={post.body} />
+    <div class="blog-body w-full lg:w-2/3" set:html={lazyBodyImages(post.body)} />
   </article>
 </BaseLayout>
 
