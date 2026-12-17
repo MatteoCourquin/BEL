@@ -4,7 +4,7 @@ Date: 2026-12-14
 
 ## Status
 
-Proposed
+Superseded by [ADR-0005](0005-publish-blog-articles-to-contentful-from-yony-natively.md)
 
 ## Context
 

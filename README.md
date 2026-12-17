@@ -67,12 +67,13 @@ What follows describes the Nuxt version in production; files under `legacy/nuxt/
 
 ## Blog published from Yony
 
-Articles written in Yony are published to `/blog/[slug]` through Yony's signed publication webhook (contract: `yony.publication` v1). See [ADR 0003](docs/adr/0003-receive-yony-articles-in-contentful-through-a-webhook.md).
+Articles written in Yony go straight into Contentful through Yony's Contentful connection, then a build puts them online at `/blog/[slug]`. See [ADR 0005](docs/adr/0005-publish-blog-articles-to-contentful-from-yony-natively.md). The site has no server function.
 
-- `POST /api/yony-webhook` (`src/pages/api/yony-webhook.js`) checks the Standard Webhooks signature, then creates, updates, unpublishes or deletes a Contentful `blogPost` entry. It answers `401` on a bad signature and `500` when Contentful refuses, so Yony shows the publish as failed.
-- The article page reads the cover, author and update date from the `BlogPosting` JSON-LD Yony sends (`src/lib/blogPost.js`): they become `og:image`, `og:type` article, `article:*` times and the visible byline. Its `publisher` is pointed at the site's own Organization node. While no article exists, `/blog` is `noindex, follow` and left out of the sitemap.
-- Every page is static; the webhook is the only Vercel function. After each change it calls the Vercel deploy hook (`VERCEL_DEPLOY_HOOK_URL`), and the article appears once the new build is live (about 1 to 2 minutes).
-- The Vercel project still uses the Nuxt variable names (`VITE_CONTENTFUL_SPACE_ID`, `VITE_CONTENTFUL_ACCESS_TOKEN`, `NUXT_YONY_WEBHOOK_SECRET`, `NUXT_CONTENTFUL_MANAGEMENT_TOKEN`). `src/lib/legacyEnv.js` maps them to the current names when those are unset; delete it once the project owner renames them.
+- Yony writes a `blogPost` entry: `title`, `slug`, `metaTitle`, `metaDescription`, `publishedAt`, `cover` (an asset it uploads), `body` (Markdown) and `jsonLd` (one `@graph` object). Unpublishing or deleting in Yony does the same to the entry.
+- The build renders the Markdown with `marked` (no client code) and reads the author and update date from the JSON-LD's `BlogPosting` node (`src/lib/blogPost.js`). The cover is served as a 16:9 AVIF/WebP rendition and preloaded; its 1200 × 630 JPEG rendition is the `og:image`. The page is `og:type` article with `article:*` times, and the JSON-LD publisher points at the site's Organization node.
+- While no article exists, `/blog` is `noindex, follow` and left out of the sitemap.
+- A Contentful webhook calls the Vercel deploy hook on every publish, unpublish and delete, so any change (articles, projects, press) is online after one build (about 1 to 2 minutes).
+- The Vercel project still uses the Nuxt names `VITE_CONTENTFUL_SPACE_ID` and `VITE_CONTENTFUL_ACCESS_TOKEN`; `src/lib/legacyEnv.js` maps them to the current names when those are unset. Delete it once the project owner renames them.
 
 Setup, once:
 
@@ -80,8 +81,8 @@ Setup, once:
    ```bash
    CONTENTFUL_SPACE_ID=… CONTENTFUL_MANAGEMENT_TOKEN=… node scripts/create-blog-content-type.mjs
    ```
-2. In Vercel, create a deploy hook on the production branch (Settings → Git → Deploy Hooks), then set `CONTENTFUL_MANAGEMENT_TOKEN` (the token), `YONY_WEBHOOK_SECRET` (the `whsec_…` secret Yony shows) and `VERCEL_DEPLOY_HOOK_URL` (the hook URL).
-3. In Yony, CMS page → destination **Webhook / API**: endpoint `https://www.be-legavre.com/api/yony-webhook`, content type path `/blog/{slug}`. Put the deploy hook in « Lien de mise en ligne » only while `VERCEL_DEPLOY_HOOK_URL` is unset; with both, each publish builds twice.
-4. In Yony, set the project's site address to `https://www.be-legavre.com` (without it Yony leaves out the publisher and the breadcrumb) and give each article a cover image (it is the share image and the `BlogPosting` image Google asks for). « Envoyer un test » must answer `200`.
+2. In Vercel, create a deploy hook on the production branch (Settings → Git → Deploy Hooks).
+3. In Contentful, Settings → Webhooks → Add webhook: method `POST`, URL the deploy hook, triggers **Entry** and **Asset** on Publish, Unpublish and Delete. No payload is needed.
+4. In Yony, create the site with the address `https://www.be-legavre.com` (without it Yony leaves out the JSON-LD publisher and breadcrumb), choose **Contentful** on the CMS page, pick the `blogPost` content type and check that every field is mapped, with the article path `/blog/{slug}`. Leave « Lien de mise en ligne » empty: the Contentful webhook already builds. Give each article a cover image.
 
 # bel

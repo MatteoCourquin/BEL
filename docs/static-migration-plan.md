@@ -23,7 +23,7 @@ The content changes only when someone publishes in Contentful or Yony. Nothing o
 ## Target
 
 - **Astro, static output.** Pages render to HTML at build time and ship no JavaScript unless a page has a `<script>`. Astro is a build tool here, not a runtime: the visitor receives HTML, CSS and a few kilobytes of vanilla JS.
-- **One serverless function**: `POST /api/yony-webhook` (`export const prerender = false`, `@astrojs/vercel` adapter).
+- **No serverless function** (since ADR 0005): Yony publishes into Contentful and a Contentful webhook calls the Vercel deploy hook. The first version kept one function, `POST /api/yony-webhook` (ADR 0003); the `@astrojs/vercel` adapter stays for the 301 redirects.
 - **Rebuild on publish**: the webhook calls a Vercel deploy hook after writing to Contentful; a Contentful webhook calls the same hook for edits made in Contentful.
 - **Tailwind 4, plain CSS**: Tailwind moves from 3 to 4 with its CSS-first setup; the SCSS files become plain CSS (see phase 1).
 - **Unchanged**: URLs, legacy redirects, titles, meta, canonical, JSON-LD, sitemap, `robots.txt`, `llms.txt`, IndexNow, design tokens (colours, spacing, radii, fonts), Contentful content model, Vercel hosting.
@@ -222,6 +222,7 @@ Progress (2026-12-15): local checks done; the WebPageTest runs and the Rich Resu
 - **Rich Results Test:** valid `ProfessionalService`/`Organization` on `/` and valid breadcrumbs, business and organization on `/realisation/vannes-diro`; only the optional `priceRange` is missing, as on Nuxt. Google reports the crawl as failed because Vercel sends `x-robots-tag: noindex` on previews; production does not. The expertise page was not run (the tool asked to sign in after two tests); its JSON-LD matches the reference in the parity script.
 - **Lighthouse on the preview** (median of 3, real Vercel CDN, recorded in `docs/perf-baseline.md`): performance 100 on 10 of 14 page and form-factor pairs, 99 on `/presse` mobile and the two video project pages mobile and on `vannes-diro` desktop (LCP about 2.0 s against about 1.9 s locally). SEO reads 69 only because of the preview's `noindex` header.
 - **EmailJS ids missing in the bundle (found by a manual send on the preview):** Astro only exposes `PUBLIC_` variables to client code, so `import.meta.env.VITE_EMAILJS_*` was `undefined` and EmailJS answered "The Public Key is required". The three ids are now declared as public client fields in the `astro:env` schema and imported from `astro:env/client`; a build with dummy values inlines them in the `/contact` script only.
+- **Blog switched to Yony's Contentful connection (ADR 0005):** the webhook route and its secrets are gone and the build is fully static. `blogPost` now has a `cover` Media field and a Markdown `body`, rendered with `marked` at build time; the cover is served as AVIF/WebP and preloaded. The content type still has to be created in Contentful, the Contentful webhook added and the BEL site created in Yony (README).
 - **Still to do on the preview:** a signed Yony publication (needs the Yony account) and a real EmailJS send (sends a real email to BEL). PageSpeed Insights hit the shared daily quota of its keyless API; run it from the web page once production is live.
 
 ### Phase 8: cutover and follow-up
