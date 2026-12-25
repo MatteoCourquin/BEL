@@ -71,6 +71,7 @@ Articles written in Yony go straight into Contentful through Yony's Contentful c
 
 - Yony writes a `blogPost` entry: `title`, `slug`, `metaTitle`, `metaDescription`, `publishedAt`, `cover` (an asset it uploads), `body` (Markdown) and `jsonLd` (one `@graph` object). Unpublishing or deleting in Yony does the same to the entry.
 - The build renders the Markdown with `marked` (no client code) and reads the author and update date from the JSON-LD's `BlogPosting` node (`src/lib/blogPost.js`). The cover is served as a 16:9 AVIF/WebP rendition and preloaded; its 1200 × 630 JPEG rendition is the `og:image`. The page is `og:type` article with `article:*` times, and the JSON-LD publisher points at the site's Organization node.
+- `/blog` lists each article with its cover (when it has one) and the first paragraph of its body, cut to two lines. Articles far from the screen are not rendered (`content-visibility`), so a long list scrolls like a short one. `publishedAt` is only displayed: an article with a future date is online as soon as it is built.
 - While no article exists, `/blog` is `noindex, follow` and left out of the sitemap.
 - A Contentful webhook calls the Vercel deploy hook on every publish, unpublish and delete, so any change (articles, projects, press) is online after one build (about 1 to 2 minutes).
 - The Vercel project still uses the Nuxt names `VITE_CONTENTFUL_SPACE_ID` and `VITE_CONTENTFUL_ACCESS_TOKEN`; `src/lib/legacyEnv.js` maps them to the current names when those are unset. Delete it once the project owner renames them.
