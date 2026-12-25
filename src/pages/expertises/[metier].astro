@@ -19,12 +19,12 @@ const otherExpertises = EXPERTISES.filter((item) => item.slug !== expertise.slug
   jsonLd={[expertiseGraph(expertise, projects)]}
 >
   <section class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
-    <p class="hero-in font-michroma text-sm! text-gold-dark pb-4">Maîtrise d'œuvre VRD · {expertise.name}</p>
+    <p class="hero-in font-michroma text-sm text-gold-dark pb-4">Maîtrise d'œuvre VRD · {expertise.name}</p>
     <h1 class="hero-in h3 pb-8" style="--i: 1">{expertise.title}</h1>
     {expertise.intro.map((paragraph, index) => (
-      <p class="hero-in w-full md:w-2/3 pb-6" style={`--i: ${index + 2}`}>{paragraph}</p>
+      <p class="hero-in w-full md:w-2/3 pb-6 text-muted" style={`--i: ${index + 2}`}>{paragraph}</p>
     ))}
-    <a href="/contact" class="hero-in link inline-block font-michroma" style="--i: 4">Parler de votre projet →</a>
+    <a href="/contact" class="hero-in button bg-gold-dark hover:bg-black text-white mt-2" style="--i: 4">Parler de votre projet</a>
   </section>
   <Section variant="h3" title="Ce que nous prenons en charge">
     <ul class="px-x-default max-w-default mx-auto border-t border-gray">
@@ -42,8 +42,8 @@ const otherExpertises = EXPERTISES.filter((item) => item.slug !== expertise.slug
     <dl class="px-x-default max-w-default mx-auto border-t border-gray">
       {expertise.faq.map((item) => (
         <div class="reveal border-b border-gray py-5">
-          <dt class="text-xl! leading-snug! font-inter-bold pb-3">{item.question}</dt>
-          <dd class="w-full md:w-2/3">{item.answer}</dd>
+          <dt class="title pb-2">{item.question}</dt>
+          <dd class="w-full md:w-2/3 text-muted">{item.answer}</dd>
         </div>
       ))}
     </dl>

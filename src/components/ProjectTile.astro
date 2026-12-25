@@ -18,9 +18,9 @@ const photo = project.photos[0];
         loading="lazy"
         style={{ backgroundColor: project.color }}
         alt={`Illustration du projet ${project.title}`}
-        class="rounded-small w-full aspect-video object-cover grayscale group-hover:grayscale-0 transition-[filter] duration-500"
+        class="rounded-small w-full aspect-video object-cover photo-edge grayscale group-hover:grayscale-0 transition-[filter] duration-500"
       />
     )}
-    <h3 class="text-xl! pt-4 group-hover:text-gold-dark transition-colors">{project.title}</h3>
+    <h3 class="title pt-4 group-hover:text-gold-dark transition-colors">{project.title}</h3>
   </a>
 </li>

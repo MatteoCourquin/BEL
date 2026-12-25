@@ -27,8 +27,8 @@ const sections = [
     <div class="flex flex-col gap-8 w-full lg:w-2/3">
       {sections.map(([heading, paragraphs]) => (
         <div class="reveal">
-          <h2 class="text-lg! leading-snug! font-inter-bold pb-2">{heading}</h2>
-          {paragraphs.map((text, index) => <p class={index > 0 ? 'pt-2' : undefined}>{text}</p>)}
+          <h2 class="title pb-2">{heading}</h2>
+          {paragraphs.map((text, index) => <p class:list={['text-muted', index > 0 && 'pt-2']}>{text}</p>)}
         </div>
       ))}
     </div>

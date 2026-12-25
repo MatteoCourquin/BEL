@@ -4,13 +4,22 @@
   --color-black: #333333;
   --color-white: #ffffff;
   --color-gold: #a7904a;
-  /* Same hue, darkened to reach 4.5:1 on white (WCAG AA) for text and solid buttons. */
-  --color-gold-dark: #85733b;
-  --color-gray: #dbe1ea;
+  /* Same hue, darkened to reach 4.5:1 on white (WCAG AA), on --color-gold-soft too, for text and solid buttons. */
+  --color-gold-dark: #786733;
+  /* Gold on the dark footer, and the tint behind framed icons. */
+  --color-gold-light: #d9c98f;
+  --color-gold-soft: #f3f0e6;
+  /* Separators only: too light for text or for a field's edge. */
+  --color-gray: #e3e3de;
+  --color-surface: #f8f8f6;
+  /* Secondary text steps back by opacity; 70% is the floor that keeps 4.5:1 on white and on --color-surface. */
+  --color-muted: color-mix(in srgb, var(--color-black) 70%, transparent);
+  --color-field: #8a8f98;
+  --color-error: #b42318;
 
-  /* Tailwind 3's default stack, for text without a font class: Tailwind 4 ships a different one. */
-  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-inter: "Inter", "Inter Fallback", sans-serif;
+  /* The default for every element, so lists, tables and captions match the paragraphs. */
+  --font-sans: "Inter", "Inter Fallback", sans-serif;
+  --font-inter: var(--font-sans);
   --font-michroma: "Michroma", "Michroma Fallback", sans-serif;
 
   --spacing-x-default: clamp(20px, 8vw, 100px);

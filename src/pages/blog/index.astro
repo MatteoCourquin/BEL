@@ -47,14 +47,14 @@ const items = posts.map((post) => ({ ...post, intro: bodyIntro(post.body) || pos
                   decoding="async"
                   style={{ backgroundColor: post.color }}
                   alt=""
-                  class="w-full h-auto aspect-video object-cover rounded-small"
+                  class="w-full h-auto aspect-video object-cover rounded-small photo-edge"
                 />
               </picture>
             )}
             <div>
-              <time datetime={post.publishedAt} class="text-sm">{formatDate(post.publishedAt)}</time>
-              <h2 class="text-2xl! py-2 group-hover:text-gold-dark transition-colors">{post.title}</h2>
-              <p class="line-clamp-2" set:html={post.intro} />
+              <time datetime={post.publishedAt} class="text-sm text-muted">{formatDate(post.publishedAt)}</time>
+              <h2 class="h4 py-2 group-hover:text-gold-dark transition-colors">{post.title}</h2>
+              <p class="line-clamp-2 text-muted" set:html={post.intro} />
             </div>
             <!-- Same arrow as Circle.astro; it slides in while the card is hovered or focused. -->
             <svg width="19" height="22" viewBox="0 0 19 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"

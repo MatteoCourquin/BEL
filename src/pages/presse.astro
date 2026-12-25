@@ -48,13 +48,13 @@ const count = (value) => String(value).padStart(2, '0');
 
     {articles.length > 0 && (
       <div class="hero-in flex flex-col relative lg:col-start-1 lg:col-end-2 lg:row-end-2 px-x-default lg:px-0">
-        <h1 class="h4 pb-6">BEL dans la presse</h1>
+        <h1 class="h3 pb-8">BEL dans la presse</h1>
         {articles.map((article, index) => (
           <div hidden={index > 0} data-press-article={index} class="flex-col min-h-0">
-            <p class="pb-2 font-michroma">{article.subtitle}</p>
-            <p class="pb-4 lg:pb-6 text-xs">{formatDate(article.date)}</p>
-            <h2 class="h3 pb-10">{article.title}</h2>
-            <div class="overflow-y-scroll" set:html={article.content} />
+            <p class="pb-2 font-michroma text-sm text-gold-dark">{article.subtitle}</p>
+            <p class="pb-4 text-sm text-muted">{formatDate(article.date)}</p>
+            <h2 class="h4 pb-6">{article.title}</h2>
+            <div class="overflow-y-auto text-muted" set:html={article.content} />
           </div>
         ))}
       </div>
@@ -70,9 +70,9 @@ const count = (value) => String(value).padStart(2, '0');
         {articles.map((article, index) => (
           <li class="reveal border-b border-gray">
             <button type="button" data-press-show={index} class="w-full text-left py-4 flex flex-col items-start gap-1 group">
-              <span class="font-michroma text-sm!">{article.subtitle}</span>
-              <h3 class="text-lg! leading-snug! font-inter-bold group-hover:text-gold-dark transition-colors">{article.title}</h3>
-              <span class="text-xs">{formatDate(article.date)}</span>
+              <span class="font-michroma text-sm text-gold-dark">{article.subtitle}</span>
+              <h3 class="title group-hover:text-gold-dark transition-colors">{article.title}</h3>
+              <span class="text-sm text-muted">{formatDate(article.date)}</span>
             </button>
           </li>
         ))}

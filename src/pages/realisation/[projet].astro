@@ -46,10 +46,10 @@ const photoAlt = `photos du projet ${project.title}`;
   {project.video ? (
     <div class="max-w-default mx-auto px-x-default py-y-default">
       <div class="hero-in">
-        <p class="text-gold-dark! pb-2 md:pb-4 text-sm! lowercase font-michroma">
+        <p class="text-gold-dark pb-2 md:pb-4 text-sm lowercase font-michroma">
           {expertise ? <a href={expertisePath(expertise.slug)} class="hover:underline">#{project.tags}</a> : `#${project.tags}`}
         </p>
-        <p class="pb-4 lg:pb-6 text-xs">{formatDate(project.date)}</p>
+        <p class="pb-4 lg:pb-6 text-sm text-muted">{formatDate(project.date)}</p>
         <h1 class="h3 pb-8 md:pb-12 uppercase">{project.title}</h1>
       </div>
       <div style="--i: 1" class="hero-in relative w-full rounded-small overflow-hidden mb-12 shadow-md aspect-video bg-black">
@@ -82,10 +82,10 @@ const photoAlt = `photos du projet ${project.title}`;
   ) : (
     <div class="hero-project md:h-screen-header py-y-default flex flex-col md:flex-row gap-10 overflow-hidden pr-x-default md:px-0">
       <div class="hero-in md:w-1/2 overflow-y-scroll no-scrollbar">
-        <p class="text-gold-dark! pb-2 md:pb-4 text-sm! lowercase font-michroma">
+        <p class="text-gold-dark pb-2 md:pb-4 text-sm lowercase font-michroma">
           {expertise ? <a href={expertisePath(expertise.slug)} class="hover:underline">#{project.tags}</a> : `#${project.tags}`}
         </p>
-        <p class="pb-4 lg:pb-6 text-xs">{formatDate(project.date)}</p>
+        <p class="pb-4 lg:pb-6 text-sm text-muted">{formatDate(project.date)}</p>
         <h1 class="h3 pb-10">{project.title}</h1>
         <div set:html={project.description} />
       </div>

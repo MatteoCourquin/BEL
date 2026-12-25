@@ -49,14 +49,16 @@
 
 @layer components {
   /* Circle and Section arrows loop while their wrapper is hovered. */
-  .wrapper-circle:hover .arrow-right,
-  .group:hover .arrow-right {
-    animation: move-right 0.4s cubic-bezier(0.66, 0, 0.35, 1) forwards;
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wrapper-circle:hover .arrow-right,
+    .group:hover .arrow-right {
+      animation: move-right 0.4s cubic-bezier(0.66, 0, 0.35, 1) forwards;
+    }
 
-  .wrapper-circle:hover .arrow-bottom,
-  .group:hover .arrow-bottom {
-    animation: move-bottom 0.4s cubic-bezier(0.66, 0, 0.35, 1) forwards;
+    .wrapper-circle:hover .arrow-bottom,
+    .group:hover .arrow-bottom {
+      animation: move-bottom 0.4s cubic-bezier(0.66, 0, 0.35, 1) forwards;
+    }
   }
 
   /* Reveal on enter: the reveal script hides `.reveal` blocks below the fold, then removes `.reveal-hidden`

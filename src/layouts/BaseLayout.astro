@@ -54,10 +54,11 @@ const graphs = [organizationGraph(), ...jsonLd];
     {graphs.map((graph) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(graph)} />)}
   </head>
   <body>
+    <a href="#contenu" class="button sr-only focus:not-sr-only focus:fixed focus:top-6 focus:left-6 focus:z-300 focus:px-6 focus:py-2 bg-gold-dark text-white">Aller au contenu</a>
     <img src="/images/paper.svg" alt="" class="fixed -z-10 opacity-25 w-screen h-screen object-cover" />
     {chrome && <Header />}
     <!-- clip, not hidden: no horizontal scrollbar from sliding content, and sticky children keep working. -->
-    <main class="pt-[90px] min-h-screen overflow-x-clip">
+    <main id="contenu" tabindex="-1" class="outline-none pt-[90px] min-h-screen overflow-x-clip">
       <slot />
     </main>
     {chrome && <Footer />}

@@ -4,14 +4,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout title="Page introuvable · BEL Bureau d'Études Legavre" robots="noindex" chrome={false}>
   <section class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
     <div class="flex flex-col justify-center items-center text-center gap-4">
-      <h1 class="text-4xl font-inter-bold text-center">Oups !</h1>
+      <h1 class="h3 text-center">Oups !</h1>
       <p class="text-center">La page que vous cherchez n'existe pas.</p>
-      <p class="py-2 md:py-4">
+      <p class="py-2 md:py-4 text-muted">
         Si vous ne faites rien, vous allez être redirigé dans <span data-countdown>10 secondes</span>.
       </p>
       <a
         href="/"
-        class="bg-gold-dark hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out px-10 text-white! py-1 rounded-small uppercase font-inter-semi-bold"
+        class="button bg-gold-dark hover:bg-black text-white"
       >
         Retour à l'accueil
       </a>
