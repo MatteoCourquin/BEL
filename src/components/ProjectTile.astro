@@ -1,0 +1,26 @@
+---
+// A 16:9 project card with its title, used by "Réalisations similaires" and the expertise pages.
+import { contentfulImage, contentfulSrcset } from '../lib/image.js';
+import { projectPath } from '../lib/seo.js';
+
+const { project } = Astro.props;
+const photo = project.photos[0];
+---
+<li class="reveal">
+  <a href={projectPath(project.slug)} class="group block">
+    {photo && (
+      <img
+        src={contentfulImage(photo, { width: 480, ratio: 16 / 9 })}
+        srcset={contentfulSrcset(photo, [320, 480, 640], { ratio: 16 / 9 })}
+        sizes="(min-width: 768px) 33vw, 100vw"
+        width="480"
+        height="270"
+        loading="lazy"
+        style={{ backgroundColor: project.color }}
+        alt={`Illustration du projet ${project.title}`}
+        class="rounded-small w-full aspect-video object-cover grayscale group-hover:grayscale-0 transition-[filter] duration-500"
+      />
+    )}
+    <h3 class="text-xl! pt-4 group-hover:text-gold-dark transition-colors">{project.title}</h3>
+  </a>
+</li>

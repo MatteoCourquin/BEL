@@ -1,0 +1,208 @@
+---
+// Every article is in the HTML and the first one shows. The script below turns the stacked cards into a
+// carousel (arrows, keys, drag, "Tous les articles") and the front card opens the photo lightbox.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { formatDate } from '../lib/formatDate.js';
+import { contentfulImage, contentfulSrcset } from '../lib/image.js';
+import { getArticles } from '../lib/siteContent.js';
+
+const articles = await getArticles();
+const count = (value) => String(value).padStart(2, '0');
+---
+<BaseLayout
+  path="/presse"
+  title="BEL dans la presse · Projets VRD dans le Morbihan"
+  description="Articles de presse consacrés aux projets d'aménagement et de voirie menés par BEL – Bureau d'Études Legavre dans le Morbihan."
+>
+  <section class="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-1 max-w-default px-0 lg:px-x-default py-y-default mx-auto min-h-screen-header lg:min-h-fit lg:h-screen-header">
+    <div style="--i: 2" class="hero-in flex flex-col justify-center items-center pb-10 lg:pb-0 lg:col-start-2 lg:col-end-3 lg:row-end-2 overflow-hidden lg:overflow-visible px-0 lg:px-x-default">
+      <div data-press-cards class="press-cards grid w-7/12 md:w-9/12 lg:w-[90%] select-none touch-pan-y">
+        {articles.map((article, index) => (
+          <img
+            data-press-card={index}
+            data-lightbox-open={index}
+            data-far={index > 3 ? '' : undefined}
+            tabindex="0"
+            role="button"
+            style={`--offset: ${Math.min(index, 4)}; z-index: ${articles.length - index}`}
+            class="press-card col-start-1 row-start-1 rounded-small shadow-lg w-full h-[50vh] max-h-96 object-cover cursor-pointer"
+            src={contentfulImage(article.photo, { width: 640 })}
+            srcset={contentfulSrcset(article.photo, [480, 640, 960])}
+            sizes="(min-width: 1024px) 40vw, 60vw"
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : 'low'}
+            alt={`Illustration de l'article ${article.title}`}
+          />
+        ))}
+      </div>
+      {articles.length > 1 && (
+        <div class="flex justify-center gap-10 items-center pt-10">
+          <button type="button" data-press-step="-1" aria-label="Article précédent" class="opacity-30"><Arrow direction="left" /></button>
+          <p class="font-michroma"><span data-press-current>01</span><span class="px-2">/</span>{count(articles.length)}</p>
+          <button type="button" data-press-step="1" aria-label="Article suivant"><Arrow direction="right" /></button>
+        </div>
+      )}
+    </div>
+
+    {articles.length > 0 && (
+      <div class="hero-in flex flex-col relative lg:col-start-1 lg:col-end-2 lg:row-end-2 px-x-default lg:px-0">
+        <h1 class="h4 pb-6">BEL dans la presse</h1>
+        {articles.map((article, index) => (
+          <div hidden={index > 0} data-press-article={index} class="flex-col min-h-0">
+            <p class="pb-2 font-michroma">{article.subtitle}</p>
+            <p class="pb-4 lg:pb-6 text-xs">{formatDate(article.date)}</p>
+            <h2 class="h3 pb-10">{article.title}</h2>
+            <div class="overflow-y-scroll" set:html={article.content} />
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <Lightbox images={articles.map((article) => article.photo)} label="Articles de presse" />
+
+  {articles.length > 1 && (
+    <section class="max-w-default px-x-default pb-y-default mx-auto">
+      <h2 class="reveal h4 pb-6">Tous les articles</h2>
+      <ul class="flex flex-col border-t border-gray">
+        {articles.map((article, index) => (
+          <li class="reveal border-b border-gray">
+            <button type="button" data-press-show={index} class="w-full text-left py-4 flex flex-col items-start gap-1 group">
+              <span class="font-michroma text-sm!">{article.subtitle}</span>
+              <h3 class="text-lg! leading-snug! font-inter-bold group-hover:text-gold-dark transition-colors">{article.title}</h3>
+              <span class="text-xs">{formatDate(article.date)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  [data-press-article]:not([hidden]) {
+    display: flex;
+  }
+
+  /* Cards behind the front one fan out a little; passed cards leave to the left. Up to three show behind. */
+  /* Each step back shrinks a card by 6%, more than its 2deg tilt widens it: the front card stays the largest
+     on screen, so it, not a lazy card behind it, is the page's LCP element. */
+  .press-card {
+    transform: translate(calc(var(--offset) * 12px), calc(var(--offset) * 6px)) rotate(calc(var(--offset) * 2deg))
+      scale(calc(1 - var(--offset) * 0.06));
+    opacity: calc(4 - var(--offset));
+    transition: transform 400ms var(--ease-entrance), opacity 300ms ease-out;
+  }
+
+  /* Cards four or more steps back are invisible anyway; out of the layout, their lazy images wait until needed
+     instead of all sixteen competing with the front card on load. */
+  .press-card[data-far] {
+    display: none;
+  }
+
+  .press-card[data-passed] {
+    transform: translateX(-120%) rotate(-8deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .press-card[data-dragging] {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press-card,
+    .press-card[data-passed] {
+      transition: opacity 200ms ease-out;
+    }
+
+    .press-card[data-passed] {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import { swipeStep } from '../lib/lightbox.js';
+
+  const cards = [...document.querySelectorAll('[data-press-card]')];
+  const details = [...document.querySelectorAll('[data-press-article]')];
+  const counter = document.querySelector('[data-press-current]');
+  const [previous, next] = ['-1', '1'].map((step) => document.querySelector(`[data-press-step="${step}"]`));
+  let current = 0;
+
+  const show = (index) => {
+    const cardHadFocus = cards.includes(document.activeElement);
+    current = Math.min(Math.max(index, 0), cards.length - 1);
+    cards.forEach((card, cardIndex) => {
+      const offset = cardIndex - current;
+      card.toggleAttribute('data-passed', offset < 0);
+      card.toggleAttribute('data-far', offset > 3);
+      card.style.setProperty('--offset', String(Math.min(Math.max(offset, 0), 4)));
+      // Only the front card is clickable and reachable; it opens the lightbox on its own photo.
+      card.toggleAttribute('inert', offset !== 0);
+    });
+    // The previous card just became inert: keep keyboard focus on the new front card.
+    if (cardHadFocus) cards[current].focus();
+    details.forEach((detail, detailIndex) => (detail.hidden = detailIndex !== current));
+    if (counter) counter.textContent = String(current + 1).padStart(2, '0');
+    previous?.classList.toggle('opacity-30', current === 0);
+    next?.classList.toggle('opacity-30', current === cards.length - 1);
+  };
+
+  previous?.addEventListener('click', () => show(current - 1));
+  next?.addEventListener('click', () => show(current + 1));
+  for (const button of document.querySelectorAll('[data-press-show]')) {
+    button.addEventListener('click', () => {
+      show(Number(button.dataset.pressShow));
+      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+
+  // Drag the front card: it follows the pointer 1:1, then pages or springs back on release.
+  let drag;
+  const stack = document.querySelector('[data-press-cards]');
+  stack?.addEventListener('pointerdown', (event) => {
+    const card = cards[current];
+    if (event.target !== card || event.button !== 0) return;
+    drag = { card, x: event.clientX, y: event.clientY, moved: false };
+    card.setPointerCapture(event.pointerId);
+  });
+  stack?.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    const deltaX = event.clientX - drag.x;
+    if (Math.abs(deltaX) > 5) drag.moved = true;
+    drag.card.toggleAttribute('data-dragging', true);
+    drag.card.style.transform = `translateX(${deltaX}px) rotate(${deltaX / 40}deg)`;
+  });
+  const release = (event) => {
+    if (!drag) return;
+    const { card, moved } = drag;
+    const step = swipeStep(event.clientX - drag.x, event.clientY - drag.y);
+    drag = undefined;
+    card.removeAttribute('data-dragging');
+    card.style.transform = '';
+    if (step) show(current + step);
+    // A drag is not a click: keep the lightbox shut.
+    if (moved) card.addEventListener('click', (click) => click.stopImmediatePropagation(), { capture: true, once: true });
+  };
+  stack?.addEventListener('pointerup', release);
+  stack?.addEventListener('pointercancel', release);
+
+  // Enter or Space on the front card opens the lightbox like a click.
+  stack?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    event.target.click();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.target.closest('input, textarea, dialog')) return;
+    if (event.key === 'ArrowRight') show(current + 1);
+    if (event.key === 'ArrowLeft') show(current - 1);
+  });
+
+  show(0);
+</script>

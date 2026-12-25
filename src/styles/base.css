@@ -1,0 +1,77 @@
+@layer base {
+  *,
+  *::before,
+  *::after {
+    color: var(--color-black);
+  }
+
+  *:focus {
+    outline-color: var(--color-gold);
+  }
+
+  *::selection {
+    color: var(--color-white);
+    background: #a7904a9d;
+  }
+
+  /* In-page anchors (the "scroll" badges) glide instead of jumping, and stop below the fixed header. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  :target {
+    scroll-margin-top: 90px;
+  }
+
+  /* Tailwind 4 gives buttons the default cursor; the site was built with Tailwind 3's pointer. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  a {
+    font-family: var(--font-inter);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 7vw, 5rem);
+    line-height: clamp(3.2rem, 7vw, 5.4rem);
+    font-weight: var(--font-weight-bold);
+  }
+
+  h2 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: clamp(2.5rem, 6vw, 4rem);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  h3 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: clamp(2rem, 5vw, 3rem);
+    font-weight: var(--font-weight-bold);
+  }
+
+  h4 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: clamp(1.5rem, 3vw, 2rem);
+    font-weight: var(--font-weight-bold);
+  }
+
+  p {
+    font-size: 1rem;
+    font-weight: var(--font-weight-normal);
+  }
+
+  a {
+    font-weight: var(--font-weight-normal);
+  }
+}

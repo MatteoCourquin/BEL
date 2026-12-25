@@ -1,0 +1,92 @@
+// ServiceIcon hover motion: loops while the parent .group is hovered. Global so it ships in the inlined CSS.
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Pin Map */
+  .group:hover .pin-bounce {
+    animation: movePin 0.65s ease-in-out infinite alternate;
+  }
+  @keyframes movePin {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-3px);
+    }
+  }
+
+  /* 2. Toit House */
+  .group:hover .roof-bounce {
+    animation: moveRoof 0.65s ease-in-out infinite alternate;
+  }
+  @keyframes moveRoof {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-3px);
+    }
+  }
+
+  /* 3. Fenêtres carrées Building : scale de 0 à 1 en va-et-vient avec stagger */
+  .windows-scale path {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .group:hover .windows-scale path {
+    animation: scaleSquare 0.65s ease-in-out infinite alternate;
+  }
+  .group:hover .windows-scale path:nth-child(1)  { animation-delay: 0.00s; }
+  .group:hover .windows-scale path:nth-child(2)  { animation-delay: 0.04s; }
+  .group:hover .windows-scale path:nth-child(3)  { animation-delay: 0.08s; }
+  .group:hover .windows-scale path:nth-child(4)  { animation-delay: 0.12s; }
+  .group:hover .windows-scale path:nth-child(5)  { animation-delay: 0.16s; }
+  .group:hover .windows-scale path:nth-child(6)  { animation-delay: 0.20s; }
+  .group:hover .windows-scale path:nth-child(7)  { animation-delay: 0.24s; }
+  .group:hover .windows-scale path:nth-child(8)  { animation-delay: 0.28s; }
+  .group:hover .windows-scale path:nth-child(9)  { animation-delay: 0.32s; }
+  .group:hover .windows-scale path:nth-child(10) { animation-delay: 0.36s; }
+  .group:hover .windows-scale path:nth-child(11) { animation-delay: 0.40s; }
+  .group:hover .windows-scale path:nth-child(12) { animation-delay: 0.44s; }
+  .group:hover .windows-scale path:nth-child(13) { animation-delay: 0.48s; }
+  .group:hover .windows-scale path:nth-child(14) { animation-delay: 0.52s; }
+  .group:hover .windows-scale path:nth-child(15) { animation-delay: 0.56s; }
+  .group:hover .windows-scale path:nth-child(16) { animation-delay: 0.60s; }
+  .group:hover .windows-scale path:nth-child(17) { animation-delay: 0.64s; }
+  .group:hover .windows-scale path:nth-child(18) { animation-delay: 0.68s; }
+
+  @keyframes scaleSquare {
+    from {
+      transform: scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: scale(0);
+      opacity: 0;
+    }
+  }
+
+  /* 4. Soleil Landscape */
+  .group:hover .sun-bounce {
+    animation: moveSun 0.65s ease-in-out infinite alternate;
+  }
+  @keyframes moveSun {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-3px);
+    }
+  }
+
+  /* 5. Ligne pointillée Road */
+  .group:hover .road-dash {
+    animation: moveRoad 0.65s ease-in-out infinite alternate;
+  }
+  @keyframes moveRoad {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(3.5px);
+    }
+  }
+}

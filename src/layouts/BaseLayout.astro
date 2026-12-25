@@ -1,0 +1,70 @@
+---
+// Every page: shared <head>, SEO tags, the organisation JSON-LD and the site chrome.
+// Pages pass extra JSON-LD graphs in `jsonLd`; `path` drives the canonical and og:url.
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { DEFAULT_OG_IMAGE, SITE_URL, organizationGraph, serializeJsonLd } from '../lib/seo.js';
+
+const { title, description, path, image = DEFAULT_OG_IMAGE, ogType = 'website', robots = 'index', jsonLd = [], chrome = true } = Astro.props;
+const url = path && `${SITE_URL}${path}`;
+const graphs = [organizationGraph(), ...jsonLd];
+---
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <!-- No font preload: the stylesheet is inlined, so fonts are found at once, and a preload made them take
+         bandwidth from the LCP photo (Lighthouse mobile 99 → 100 on the video pages). Metric-matched fallbacks keep CLS at 0.
+         No crossorigin on the preconnect: <img> requests are no-cors and would not reuse a CORS connection. -->
+    <link rel="preconnect" href="https://images.ctfassets.net" />
+    <meta name="msapplication-TileColor" content="#a7904a" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
+    <link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color="#a7904a" />
+    {description && <meta name="description" content={description} />}
+    <meta name="robots" content={robots} />
+    {url && (
+      <>
+        <meta property="og:title" content={title} />
+        {description && <meta property="og:description" content={description} />}
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={image} />
+        <meta property="og:type" content={ogType} />
+        <meta property="og:locale" content="fr_FR" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link rel="canonical" href={url} />
+      </>
+    )}
+    <slot name="head" />
+    <script is:inline>
+      // Tags the incoming page transition with the direction the previous page stored (src/scripts/pageTransitions.js).
+      addEventListener('pagereveal', (event) => {
+        const type = sessionStorage.getItem('page-transition');
+        sessionStorage.removeItem('page-transition');
+        if (!event.viewTransition) return;
+        document.documentElement.dataset.navigated = '';
+        if (type) event.viewTransition.types.add(type);
+      });
+    </script>
+    {graphs.map((graph) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(graph)} />)}
+  </head>
+  <body>
+    <img src="/images/paper.svg" alt="" class="fixed -z-10 opacity-25 w-screen h-screen object-cover" />
+    {chrome && <Header />}
+    <!-- clip, not hidden: no horizontal scrollbar from sliding content, and sticky children keep working. -->
+    <main class="pt-[90px] min-h-screen overflow-x-clip">
+      <slot />
+    </main>
+    {chrome && <Footer />}
+  </body>
+</html>
+
+<script>
+  import '../scripts/pageTransitions.js';
+  import '../scripts/reveal.js';
+</script>

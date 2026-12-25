@@ -1,0 +1,72 @@
+---
+// The active dot is placed at build time from the page path and glides between pages through the
+// `nav-dot` view transition. The mobile menu panel is `inert` while closed, so its links stay out of the tab order.
+import Logo from './Logo.astro';
+import { DOT_LINKS, activeDotPath } from '../lib/navigation.js';
+
+const active = activeDotPath(Astro.url.pathname);
+const menuLinks = [{ path: '/', label: 'Accueil' }, ...DOT_LINKS, { path: '/contact', label: 'Contact' }];
+---
+<header class="site-header fixed top-0 w-screen flex items-center h-[90px] md:border-b md:border-gray md:bg-white md:shadow-lg z-200">
+  <nav class="px-x-default flex items-center w-full justify-between max-w-default m-auto">
+    <div class="flex items-center gap-10">
+      <a href="/" aria-label="Logo de l'entreprise BEL">
+        <Logo class="stroke-gold hover:stroke-gray transition-colors" />
+      </a>
+      <div class="hidden md:flex gap-10 self-stretch">
+        {DOT_LINKS.map(({ path, label }) => (
+          <a
+            href={path}
+            class="relative flex items-center uppercase hover:text-gray transition-colors font-inter-semi-bold"
+            aria-current={path === active ? 'page' : undefined}
+          >
+            {label}
+            {path === active && <span class="nav-dot absolute bottom-0 left-1/2 -translate-x-1/2 size-[5px] bg-gold-dark rounded-full" />}
+          </a>
+        ))}
+      </div>
+    </div>
+    <button data-menu-toggle class="md:hidden flex flex-col justify-between items-end group gap-3" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="h-[2px] w-14 bg-black transition-[width,transform] duration-300 group-aria-expanded:w-8 group-aria-expanded:-rotate-45 group-aria-expanded:translate-y-[7px]"></span>
+      <span class="h-[2px] w-10 group-hover:w-14 bg-black transition-[width,transform] duration-300 group-aria-expanded:w-8 group-aria-expanded:rotate-45 group-aria-expanded:-translate-y-[7px]"></span>
+    </button>
+    <a
+      href="/contact"
+      class="hidden md:block bg-gold-dark hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out px-10 text-white! py-1 rounded-small uppercase font-inter-semi-bold"
+    >
+      Contact
+    </a>
+  </nav>
+</header>
+<div
+  id="mobile-menu"
+  inert
+  class="md:hidden w-screen h-screen fixed bg-white left-0 z-110 transition-transform duration-500 ease-entrance motion-reduce:duration-0 border-b border-gray shadow-lg -translate-y-[calc(100vh-90px)] data-open:translate-y-0"
+>
+  <div class="flex flex-col items-center justify-center h-full gap-y-4">
+    {menuLinks.map(({ path, label }) => (
+      <a href={path} class="text-black font-inter-medium text-4xl min-[380px]:text-5xl mb-4 uppercase">{label}</a>
+    ))}
+  </div>
+</div>
+
+<script>
+  const toggle = document.querySelector('[data-menu-toggle]');
+  const panel = document.getElementById('mobile-menu');
+
+  const setOpen = (open) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.toggleAttribute('data-open', open);
+    panel.inert = !open;
+  };
+
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  panel.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setOpen(false);
+  });
+  addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') return;
+    setOpen(false);
+    toggle.focus();
+  });
+</script>

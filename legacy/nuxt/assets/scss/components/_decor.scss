@@ -1,0 +1,19 @@
+// Shared decorative components (Circle, Section). Kept global so they ship in the inlined CSS
+// instead of tiny render-blocking per-component stylesheets.
+.animate-spin-circle {
+  animation: spin-circle 6s linear infinite;
+}
+
+.wrapper-circle:hover .arrow-right,
+.group:hover .arrow-right {
+  animation: move-right 0.4s cubic-bezier(0.66, 0, 0.35, 1) forwards;
+}
+
+.wrapper-circle:hover .arrow-bottom,
+.group:hover .arrow-bottom {
+  animation: move-bottom 0.4s cubic-bezier(0.66, 0, 0.35, 1) forwards;
+}
+
+.gradient-white {
+  background: radial-gradient(#ffffff, #ffffff00);
+}

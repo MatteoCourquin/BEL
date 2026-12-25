@@ -1,0 +1,90 @@
+@keyframes spin-circle {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Arrows animate `translate`, not `transform`: Tailwind 4 centres and rotates them with the individual
+   `translate` and `rotate` properties, and a `transform` would add to those instead of replacing them. */
+@keyframes move-right {
+  0%,
+  100% {
+    translate: -50% -50%;
+    opacity: 1;
+  }
+  50% {
+    translate: 300% -50%;
+    opacity: 0;
+  }
+  51% {
+    translate: -300% -50%;
+    opacity: 0;
+  }
+}
+
+@keyframes move-bottom {
+  0%,
+  100% {
+    translate: -50% -50%;
+    opacity: 1;
+  }
+  50% {
+    translate: -50% 300%;
+    opacity: 0;
+  }
+  51% {
+    translate: -50% -300%;
+    opacity: 0;
+  }
+}
+
+/* Page opening entrance: plays once on load, cascading by `--i`. */
+@keyframes hero-in {
+  from {
+    /* Not 0: Chrome never reports an LCP for elements that start fully transparent. */
+    opacity: 0.01;
+    transform: translateY(16px);
+  }
+}
+
+@layer components {
+  /* Circle and Section arrows loop while their wrapper is hovered. */
+  .wrapper-circle:hover .arrow-right,
+  .group:hover .arrow-right {
+    animation: move-right 0.4s cubic-bezier(0.66, 0, 0.35, 1) forwards;
+  }
+
+  .wrapper-circle:hover .arrow-bottom,
+  .group:hover .arrow-bottom {
+    animation: move-bottom 0.4s cubic-bezier(0.66, 0, 0.35, 1) forwards;
+  }
+
+  /* Reveal on enter: the reveal script hides `.reveal` blocks below the fold, then removes `.reveal-hidden`
+     when they enter the viewport. Without JS the content simply stays visible. */
+  .reveal {
+    transition: opacity 600ms var(--ease-entrance), transform 600ms var(--ease-entrance);
+  }
+
+  .reveal-hidden {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-hidden {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-in {
+      animation: hero-in 700ms var(--ease-entrance) both;
+      animation-delay: calc(var(--i, 0) * 80ms);
+    }
+  }
+
+  /* The cascade only plays on the first load; later pages enter through the page transition. */
+  html[data-navigated] .hero-in {
+    animation: none;
+  }
+}
