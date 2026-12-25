@@ -43,10 +43,9 @@ const ogImage = post.cover ? contentfulImage(post.cover.url, { width: 1200, rati
   <article class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
     <a href="/blog" class="hero-in text-sm hover:text-gold-dark transition-colors">← Tous les articles</a>
     <h1 class="hero-in h3 pt-6 pb-4">{post.title}</h1>
-    <p class="hero-in text-sm pb-10">
-      {meta.authorName && <>Par {meta.authorName} · </>}
-      Publié le <time datetime={meta.datePublished}>{formatDate(meta.datePublished)}</time>
-      {updated && <> · Mis à jour le <time datetime={meta.dateModified}>{formatDate(meta.dateModified)}</time></>}
+    <p class="hero-in text-sm text-muted pb-10">
+      {meta.authorName ? <>Par {meta.authorName}, le </> : 'Publié le '}<time datetime={meta.datePublished}>{formatDate(meta.datePublished)}</time>
+      {updated && <> (mis à jour le <time datetime={meta.dateModified}>{formatDate(meta.dateModified)}</time>)</>}
     </p>
     {cover && (
       <picture class="hero-in block w-full lg:w-2/3 mb-10">
@@ -59,7 +58,7 @@ const ogImage = post.cover ? contentfulImage(post.cover.url, { width: 1200, rati
           width="1600"
           height="900"
           fetchpriority="high"
-          class="w-full h-auto aspect-video object-cover rounded-small outline-1 -outline-offset-1 outline-black/10"
+          class="w-full h-auto aspect-video object-cover rounded-small photo-edge"
         />
       </picture>
     )}

@@ -62,7 +62,7 @@ const team = [
 >
   <section class="h-screen-header max-w-default pt-y-default mx-auto flex flex-col px-x-default relative">
     <h1 class="hero-in h3 pb-4 grow-0">Une équipe soudée et une entité à taille humaine.</h1>
-    <p class="hero-in grow-0" style="--i: 1">
+    <p class="hero-in grow-0 max-w-[75ch] text-muted" style="--i: 1">
       Le BET LEGAVRE est en mesure d’apporter son expertise technique, ses compétences de conception, de suivi de travaux
       et de coordination pour l’aménagement des opérations liées aux voiries, réseaux mais également au paysage. Depuis
       une dizaine d’années, l’intégration de l’environnement dans les projets d’aménagement du territoire s’est imposée.
@@ -80,7 +80,7 @@ const team = [
         fetchpriority="high"
         alt="Équipe du Bureau d'études Legavre"
         style="--i: 2"
-        class="hero-in rounded-md object-cover w-full"
+        class="hero-in rounded-small object-cover w-full"
       />
     </div>
   </section>
@@ -89,10 +89,10 @@ const team = [
     <div class="w-full grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] justify-items-center justify-center gap-10">
       {team.map((member, index) => (
         <div class="reveal w-full">
-          <img src={member.image} alt={`Photo de ${member.name}`} width="720" height="720" loading="lazy" class="rounded-md aspect-square object-cover w-full" />
+          <img src={member.image} alt={`Photo de ${member.name}`} width="720" height="720" loading="lazy" class="rounded-small photo-edge aspect-square object-cover w-full" />
           <h3 class="h4 py-2 md:py-4">{member.name}</h3>
-          <p class="font-inter-bold">{member.job}</p>
-          <div id={`member-${index}`} class="member-description pt-2 md:pt-4" set:html={member.description} />
+          <p class="font-inter-medium text-gold-dark">{member.job}</p>
+          <div id={`member-${index}`} class="member-description pt-2 md:pt-4 text-muted" set:html={member.description} />
           <button class="link pt-2 md:pt-4" aria-expanded="false" aria-controls={`member-${index}`} data-member-toggle>En voir plus</button>
         </div>
       ))}
@@ -100,11 +100,11 @@ const team = [
   </section>
   <section class="max-w-default pb-y-default mx-auto px-x-default">
     <!-- Reference facts, not a selling point: small type and muted labels keep the section quiet. -->
-    <h2 class="reveal font-inter-bold text-sm! leading-normal! uppercase tracking-wider text-black/70 pb-4">BEL en bref</h2>
+    <h2 class="reveal font-inter-bold text-sm leading-normal uppercase tracking-wider text-muted pb-4">BEL en bref</h2>
     <dl class="reveal grid grid-cols-1 md:grid-cols-[12rem_1fr] gap-x-8 text-sm border-t border-gray">
       {facts.map(([label, value]) => (
         <>
-          <dt class="text-black/70 pt-3 md:pb-3 md:border-b border-gray">{label}</dt>
+          <dt class="text-muted pt-3 md:pb-3 md:border-b border-gray">{label}</dt>
           <dd class="pb-3 md:pt-3 border-b border-gray">{value}</dd>
         </>
       ))}

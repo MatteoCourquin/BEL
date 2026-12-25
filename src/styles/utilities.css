@@ -1,23 +1,107 @@
-/* Heading sizes for elements whose level differs from their look (an h2 styled as h3, a p as h1). */
+/* The type scale. Headings take these through base.css; the classes serve elements whose level differs from their
+   look (an h2 styled as h3, a p as h1). Below them come `title` (rows and cards), body (1rem) and `text-sm`. */
 @utility h1 {
-  font-size: clamp(3rem, 7vw, 5rem);
-  line-height: clamp(3.2rem, 7vw, 5.4rem);
+  font-size: clamp(2.75rem, 6.5vw, 4.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   font-weight: var(--font-weight-bold);
+  text-wrap: balance;
 }
 @utility h2 {
-  font-size: clamp(2.5rem, 6vw, 4rem);
-  line-height: clamp(2.5rem, 6vw, 4rem);
-  font-weight: var(--font-weight-semibold);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-bold);
+  text-wrap: balance;
 }
 @utility h3 {
-  font-size: clamp(2rem, 5vw, 3rem);
-  line-height: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   font-weight: var(--font-weight-bold);
+  text-wrap: balance;
 }
 @utility h4 {
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  line-height: clamp(1.5rem, 3vw, 2rem);
+  font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   font-weight: var(--font-weight-bold);
+  text-wrap: balance;
+}
+@utility title {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  font-weight: var(--font-weight-bold);
+  text-wrap: pretty;
+}
+
+@utility button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1.5rem;
+  border-radius: var(--radius-small);
+  font-weight: var(--font-weight-semibold);
+  transition: background-color 150ms ease-out, color 150ms ease-out, scale 150ms ease-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled) {
+      scale: 0.96;
+    }
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-field);
+  border-radius: var(--radius-small);
+  background: var(--color-white);
+
+  &::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+}
+
+/* Marks borrowed from survey drawings, the site's own motif next to the ruler and the paper grid. */
+
+/* Corner marks around an icon, like the registration marks of a plan. */
+@utility icon-frame {
+  --mark: linear-gradient(var(--color-gold) 0 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-gold-dark);
+  background:
+    var(--mark) 0 0 / 8px 1px, var(--mark) 0 0 / 1px 8px,
+    var(--mark) 100% 0 / 8px 1px, var(--mark) 100% 0 / 1px 8px,
+    var(--mark) 0 100% / 8px 1px, var(--mark) 0 100% / 1px 8px,
+    var(--mark) 100% 100% / 8px 1px, var(--mark) 100% 100% / 1px 8px;
+  background-repeat: no-repeat;
+}
+
+/* A dimension line under a figure: a rule closed by a tick at each end. */
+@utility dimension-line {
+  --mark: linear-gradient(var(--color-gold) 0 0);
+  padding-bottom: 1rem;
+  background:
+    var(--mark) 0 calc(100% - 5px) / 100% 1px, var(--mark) 0 100% / 1px 11px, var(--mark) 100% 100% / 1px 11px;
+  background-repeat: no-repeat;
+}
+
+/* A hairline that keeps pale photos from bleeding into the page. */
+@utility photo-edge {
+  outline: 1px solid rgb(0 0 0 / 0.1);
+  outline-offset: -1px;
 }
 
 /* Font family and weight in one class, as the templates use them. */
@@ -62,23 +146,20 @@
 }
 
 @utility link {
-  color: var(--color-black);
-  text-decoration: none;
-  transition: color 0.1s ease-in-out;
-  font-family: var(--font-inter);
   font-weight: var(--font-weight-medium);
 
+  /* The faint line marks it as a link at rest; hover brings it to full strength. */
   &::after {
     content: "";
     display: block;
-    width: 0;
     height: 2px;
-    background: var(--color-black);
-    transition: width 0.1s ease-in-out;
+    background: currentColor;
+    opacity: 0.25;
+    transition: opacity 0.15s ease-out;
   }
 
   &:hover::after {
-    width: 100%;
+    opacity: 1;
   }
 }
 
@@ -121,5 +202,7 @@
 }
 
 @utility animate-spin-circle {
-  animation: spin-circle 6s linear infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spin-circle 6s linear infinite;
+  }
 }

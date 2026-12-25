@@ -7,17 +7,17 @@ import { DOT_LINKS, activeDotPath } from '../lib/navigation.js';
 const active = activeDotPath(Astro.url.pathname);
 const menuLinks = [{ path: '/', label: 'Accueil' }, ...DOT_LINKS, { path: '/contact', label: 'Contact' }];
 ---
-<header class="site-header fixed top-0 w-screen flex items-center h-[90px] md:border-b md:border-gray md:bg-white md:shadow-lg z-200">
+<header class="site-header fixed top-0 w-full flex items-center h-[90px] md:border-b md:border-gray md:bg-white z-200">
   <nav class="px-x-default flex items-center w-full justify-between max-w-default m-auto">
     <div class="flex items-center gap-10">
       <a href="/" aria-label="Logo de l'entreprise BEL">
-        <Logo class="stroke-gold hover:stroke-gray transition-colors" />
+        <Logo class="stroke-gold hover:stroke-gold-dark transition-colors" />
       </a>
       <div class="hidden md:flex gap-10 self-stretch">
         {DOT_LINKS.map(({ path, label }) => (
           <a
             href={path}
-            class="relative flex items-center uppercase hover:text-gray transition-colors font-inter-semi-bold"
+            class="relative flex items-center hover:text-gold-dark transition-colors font-inter-medium"
             aria-current={path === active ? 'page' : undefined}
           >
             {label}
@@ -32,7 +32,7 @@ const menuLinks = [{ path: '/', label: 'Accueil' }, ...DOT_LINKS, { path: '/cont
     </button>
     <a
       href="/contact"
-      class="hidden md:block bg-gold-dark hover:bg-black active:scale-[0.96] transition-[background-color,transform] duration-150 ease-out px-10 text-white! py-1 rounded-small uppercase font-inter-semi-bold"
+      class="button hidden md:inline-flex bg-gold-dark hover:bg-black text-white"
     >
       Contact
     </a>
@@ -41,11 +41,11 @@ const menuLinks = [{ path: '/', label: 'Accueil' }, ...DOT_LINKS, { path: '/cont
 <div
   id="mobile-menu"
   inert
-  class="md:hidden w-screen h-screen fixed bg-white left-0 z-110 transition-transform duration-500 ease-entrance motion-reduce:duration-0 border-b border-gray shadow-lg -translate-y-[calc(100vh-90px)] data-open:translate-y-0"
+  class="md:hidden w-full h-screen fixed bg-white left-0 z-110 transition-transform duration-500 ease-entrance motion-reduce:duration-0 border-b border-gray -translate-y-[calc(100vh-90px)] data-open:translate-y-0"
 >
   <div class="flex flex-col items-center justify-center h-full gap-y-4">
     {menuLinks.map(({ path, label }) => (
-      <a href={path} class="text-black font-inter-medium text-4xl min-[380px]:text-5xl mb-4 uppercase">{label}</a>
+      <a href={path} class="font-inter-medium text-4xl min-[380px]:text-5xl mb-4">{label}</a>
     ))}
   </div>
 </div>

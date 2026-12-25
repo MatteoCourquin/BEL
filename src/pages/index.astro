@@ -69,7 +69,7 @@ const advantages = [
   },
   {
     title: 'Responsabilité',
-    description: 'Nous accompagnons le maître d’ouvrage du début à la fin de chaque projet dans un soucis constant d’exécuter chaque tâche dans les règles de l’Art.',
+    description: 'Nous accompagnons le maître d’ouvrage du début à la fin de chaque projet dans un souci constant d’exécuter chaque tâche dans les règles de l’Art.',
     icon: '/icons/flexibility.svg',
     size: [33, 33],
   },
@@ -116,7 +116,7 @@ const missions = [
       <p class="hero-in w-full sm:w-2/3 pb-8" style="--i: 2">
         BEL – Bureau d'Études Legavre est un bureau d'études VRD (voirie et réseaux divers) basé à Theix-Noyalo, près de
         Vannes. Depuis 1988, nous assurons la maîtrise d'œuvre des infrastructures VRD pour l'aménagement des territoires
-        morbihannais, bretons et limitrophes : aménagements urbains, habitat, zones d'activités, espaces publics
+        morbihannais, bretons et limitrophes&nbsp;: aménagements urbains, habitat, zones d'activités, espaces publics
         paysagers et voiries communales.
       </p>
       <ButtonScroll href="#domaines" class="hero-in" style="--i: 3" />
@@ -129,21 +129,20 @@ const missions = [
   </section>
 
   <Section id="domaines" variant="h3" title="Domaines d'intervention">
-    <ol class="px-x-default max-w-default mx-auto border-t border-gray">
-      {services.map((service, index) => (
+    <ol class="px-x-default max-w-default mx-auto [&>*:first-child]:border-t">
+      {services.map((service) => (
         <li class="reveal border-b border-gray">
           <a
             href={serviceLink(service.title)}
-            class="group grid grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] md:grid-cols-[3rem_minmax(0,18rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-8 gap-y-2 items-baseline py-6"
+            class="group grid grid-cols-[minmax(0,1fr)_1.5rem] md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-10 gap-y-3 items-start py-7"
           >
-            <span class="font-michroma text-sm! text-gold-dark tabular-nums">{String(index + 1).padStart(2, '0')}</span>
-            <!-- The title's first line is the row's baseline; the icon sits centred on that line, not on the whole block. -->
-            <h3 class="flex items-baseline gap-3 text-lg! md:text-xl! leading-snug! font-inter-bold transition-colors duration-200 group-hover:text-gold-dark">
-              <span class="self-start shrink-0 h-[1lh] flex items-center"><ServiceIcon name={service.icon} /></span>
-              <span>{service.title}</span>
+            <!-- The framed icon is 40px tall: the other cells are padded so their first line is centred on it. -->
+            <h3 class="title flex items-start gap-4 transition-colors duration-200 group-hover:text-gold-dark">
+              <ServiceIcon name={service.icon} />
+              <span class="pt-1.5">{service.title}</span>
             </h3>
-            <span class="col-start-3 row-start-1 md:col-start-4 justify-self-end text-gold-dark transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
-            <p class="col-start-2 col-span-2 md:col-start-3 md:col-span-1 md:row-start-1 text-sm!">{service.description}</p>
+            <span class="col-start-2 row-start-1 md:col-start-3 pt-2 justify-self-end text-gold-dark transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
+            <p class="col-span-2 md:col-start-2 md:col-span-1 md:row-start-1 md:pt-2 text-muted">{service.description}</p>
           </a>
         </li>
       ))}
@@ -154,8 +153,8 @@ const missions = [
     <dl class="px-x-default max-w-default mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
       {figures.map((figure) => (
         <div class="reveal flex flex-col gap-2">
-          <dt class="text-sm!">{figure.label}</dt>
-          <dd class="order-first font-michroma text-3xl md:text-5xl text-gold-dark whitespace-nowrap tabular-nums" data-figure={figure.value}>
+          <dt class="text-sm text-muted">{figure.label}</dt>
+          <dd class="order-first dimension-line font-michroma text-3xl md:text-5xl text-gold-dark whitespace-nowrap tabular-nums" data-figure={figure.value}>
             {figure.value}{figure.suffix}
           </dd>
         </div>
@@ -183,8 +182,8 @@ const missions = [
               />
             )}
             <div class="absolute bottom-0 h-1/2 w-full bg-linear-to-t from-black to-transparent flex flex-col justify-end p-4 rounded-bl-small">
-              <h3 class="h4 text-white! pb-2 md:pb-4 whitespace-nowrap overflow-hidden text-ellipsis">{project.title}</h3>
-              <p class="text-gray! md:pb-2 whitespace-nowrap overflow-hidden text-ellipsis">#{project.tags}</p>
+              <h3 class="h4 text-white pb-2 md:pb-4 whitespace-nowrap overflow-hidden text-ellipsis">{project.title}</h3>
+              <p class="text-white/80 md:pb-2 whitespace-nowrap overflow-hidden text-ellipsis">#{project.tags}</p>
             </div>
           </a>
         </div>
@@ -197,12 +196,14 @@ const missions = [
   </Section>
 
   <Section variant="h3" title="valeurs">
-    <div class="px-x-default max-w-default mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+    <div class="px-x-default max-w-default mx-auto grid grid-cols-1 lg:grid-cols-3">
       {advantages.map((advantage) => (
-        <div class="reveal border border-gold rounded-medium p-8 md:p-10 sm:last-of-type:col-span-2 lg:last-of-type:col-span-1">
-          <img src={advantage.icon} alt={`icone pour ${advantage.title}`} loading="lazy" width={advantage.size[0]} height={advantage.size[1]} />
-          <h3 class="py-4 text-gold-dark! text-xl! font-inter-bold">{advantage.title}</h3>
-          <p class="text-gold-dark! text-sm!">{advantage.description}</p>
+        <div class="reveal border-t border-field py-8 lg:px-8 lg:pb-2 lg:first:pl-0 lg:last:pr-0 lg:not-first:border-l lg:not-first:border-l-gray">
+          <div class="icon-frame size-12">
+            <img src={advantage.icon} alt="" loading="lazy" width={advantage.size[0]} height={advantage.size[1]} class="size-6 object-contain" />
+          </div>
+          <h3 class="h4 pt-6 pb-2">{advantage.title}</h3>
+          <p class="text-muted">{advantage.description}</p>
         </div>
       ))}
     </div>
@@ -210,7 +211,7 @@ const missions = [
 
   <Section variant="h3" title="Nos clients">
     <div class="max-w-[1920px] mx-auto">
-      <div class="overflow-hidden partners-mask flex flex-col gap-10 pt-10">
+      <div data-marquee class="overflow-hidden partners-mask flex flex-col gap-10 pt-10">
         {[1, 2].map((row) => (
           <div class:list={['marquee-track flex w-max', row === 2 && 'marquee-reverse']}>
             {[1, 2].map((copy) => (
@@ -225,18 +226,21 @@ const missions = [
           </div>
         ))}
       </div>
+      <div class="flex justify-center pt-8 motion-reduce:hidden">
+        <button type="button" data-marquee-toggle class="link text-sm text-muted">Mettre le défilement en pause</button>
+      </div>
     </div>
   </Section>
 
   <Section variant="h3" title="Questions fréquentes">
-    <div class="px-x-default max-w-default mx-auto flex flex-col border-t border-gray">
+    <div class="px-x-default max-w-default mx-auto flex flex-col [&>*:first-child]:border-t">
       {HOME_FAQ.map((item) => (
         <details class="faq reveal border-b border-gray group">
           <summary class="w-full flex justify-between items-center gap-4 py-5 text-left cursor-pointer list-none">
-            <h3 class="text-xl! leading-snug! font-inter-bold transition-colors duration-300 group-hover:text-gold-dark group-open:text-gold-dark">{item.question}</h3>
+            <h3 class="title transition-colors duration-300 group-hover:text-gold-dark group-open:text-gold-dark">{item.question}</h3>
             <span class="text-gold-dark text-2xl leading-none transition-transform duration-300 group-open:rotate-45" aria-hidden="true">+</span>
           </summary>
-          <p class="pb-5 w-full md:w-2/3">{item.answer}</p>
+          <p class="pb-5 w-full md:w-2/3 text-muted">{item.answer}</p>
         </details>
       ))}
     </div>
@@ -246,20 +250,20 @@ const missions = [
     <div class="px-x-default max-w-default mx-auto">
       <p class="pb-8 w-full md:w-2/3">
         Nous accompagnons le maître d'ouvrage du début à la fin de chaque projet, selon les étapes de la maîtrise
-        d'œuvre publique :
+        d'œuvre publique&nbsp;:
       </p>
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="border-b border-gold">
-            <th scope="col" class="py-3 pr-4 font-michroma text-sm! text-gold-dark w-1/3">Mission</th>
-            <th scope="col" class="py-3 font-michroma text-sm! text-gold-dark">Contenu</th>
+          <tr class="border-b border-field">
+            <th scope="col" class="py-3 pr-4 font-michroma text-sm font-normal text-muted w-1/3">Mission</th>
+            <th scope="col" class="py-3 font-michroma text-sm font-normal text-muted">Contenu</th>
           </tr>
         </thead>
         <tbody>
           {missions.map(([name, content]) => (
             <tr class="reveal border-b border-gray align-top">
               <th scope="row" class="py-3 pr-4 font-inter-bold">{name}</th>
-              <td class="py-3">{content}</td>
+              <td class="py-3 text-muted">{content}</td>
             </tr>
           ))}
         </tbody>
@@ -271,6 +275,10 @@ const missions = [
 <style>
   .marquee-track {
     animation: marquee 60s linear infinite;
+  }
+
+  [data-marquee][data-paused] .marquee-track {
+    animation-play-state: paused;
   }
 
   .marquee-reverse {
@@ -318,6 +326,13 @@ const missions = [
 
 <script>
   import { countUpValue } from '../lib/countUp.js';
+
+  // Content that moves on its own for more than 5 seconds needs a way to stop it (WCAG 2.2.2).
+  const marqueeToggle = document.querySelector('[data-marquee-toggle]');
+  marqueeToggle.addEventListener('click', () => {
+    const paused = document.querySelector('[data-marquee]').toggleAttribute('data-paused');
+    marqueeToggle.textContent = paused ? 'Reprendre le défilement' : 'Mettre le défilement en pause';
+  });
 
   // Figures count up when they scroll into view; the HTML already holds the final values for crawlers,
   // so figures visible at load, and visitors who prefer reduced motion, see them as they are.
