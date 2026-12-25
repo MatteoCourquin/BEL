@@ -1,11 +1,23 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { bodyIntro } from '../../lib/blogPost.js';
 import { formatDate } from '../../lib/formatDate.js';
+import { contentfulImage, contentfulSrcset } from '../../lib/image.js';
 import { blogPath } from '../../lib/seo.js';
 import { getBlogPosts } from '../../lib/siteContent.js';
 
 const posts = await getBlogPosts();
 // An empty list is a thin page: kept out of the index (and of the sitemap) until the first article is published.
+
+// 640 px at most: sharp enough for a card on a phone, about half the weight of the full 3x size.
+const COVER_WIDTHS = [240, 480, 640];
+const coverSources = ({ url }) => ({
+  src: contentfulImage(url, { width: 480, ratio: 16 / 9, quality: 60 }),
+  srcset: contentfulSrcset(url, COVER_WIDTHS, { ratio: 16 / 9, quality: 60 }),
+  avifSrcset: contentfulSrcset(url, COVER_WIDTHS, { ratio: 16 / 9, quality: 45, format: 'avif' }),
+  sizes: '(min-width: 768px) 240px, 84vw',
+});
+const items = posts.map((post) => ({ ...post, intro: bodyIntro(post.body) || post.metaDescription, cover: post.cover && coverSources(post.cover) }));
 ---
 <BaseLayout
   path="/blog"
@@ -17,15 +29,56 @@ const posts = await getBlogPosts();
     <h1 class="hero-in h3 pb-10">Le blog de BEL</h1>
     {posts.length === 0 && <p class="hero-in">Les premiers articles arrivent bientôt.</p>}
     <ul class="flex flex-col gap-10 w-full lg:w-2/3">
-      {posts.map((post) => (
-        <li class="reveal">
-          <a href={blogPath(post.slug)} class="group block">
-            <time datetime={post.publishedAt} class="text-sm">{formatDate(post.publishedAt)}</time>
-            <h2 class="text-2xl! py-2 group-hover:text-gold-dark transition-colors">{post.title}</h2>
-            <p>{post.metaDescription}</p>
+      {items.map((post, index) => (
+        <li class="post reveal">
+          <a href={blogPath(post.slug)} class:list={['group grid gap-4 md:gap-6', post.cover ? 'md:grid-cols-[240px_1fr_auto]' : 'md:grid-cols-[1fr_auto]']}>
+            {post.cover && (
+              <picture>
+                <source type="image/avif" srcset={post.cover.avifSrcset} sizes={post.cover.sizes} />
+                <!-- Empty alt: the title in the same link already names the article. -->
+                <img
+                  src={post.cover.src}
+                  srcset={post.cover.srcset}
+                  sizes={post.cover.sizes}
+                  width="480"
+                  height="270"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : 'auto'}
+                  decoding="async"
+                  style={{ backgroundColor: post.color }}
+                  alt=""
+                  class="w-full h-auto aspect-video object-cover rounded-small"
+                />
+              </picture>
+            )}
+            <div>
+              <time datetime={post.publishedAt} class="text-sm">{formatDate(post.publishedAt)}</time>
+              <h2 class="text-2xl! py-2 group-hover:text-gold-dark transition-colors">{post.title}</h2>
+              <p class="line-clamp-2" set:html={post.intro} />
+            </div>
+            <!-- Same arrow as Circle.astro; it slides in while the card is hovered or focused. -->
+            <svg width="19" height="22" viewBox="0 0 19 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+              class="hidden md:block self-center w-4 h-4 -rotate-90 opacity-0 -translate-x-3 transition-[translate,opacity] duration-300 ease-out group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 motion-reduce:transition-none">
+              <path d="M17 12.6096L9.5 20M9.5 20L2 12.6096M9.5 20L9.5 1" class="stroke-gold-dark" stroke-width="2" stroke-linecap="round" />
+            </svg>
           </a>
         </li>
       ))}
     </ul>
   </section>
 </BaseLayout>
+
+<style>
+  /* The browser skips layout and paint of articles far from the screen, so a long list costs the same as a short one.
+     `auto` remembers each real height once rendered; the length is only the first guess. */
+  .post {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 400px;
+  }
+
+  @media (min-width: 768px) {
+    .post {
+      contain-intrinsic-size: auto 180px;
+    }
+  }
+</style>

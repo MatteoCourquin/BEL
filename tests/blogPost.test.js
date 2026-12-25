@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blogPostMeta, lazyBodyImages, linkPublisher } from '../src/lib/blogPost.js';
+import { blogPostMeta, bodyIntro, lazyBodyImages, linkPublisher } from '../src/lib/blogPost.js';
 
 const blogPosting = {
   '@type': 'BlogPosting',
@@ -48,4 +48,11 @@ test('linkPublisher points a publisher on the site domain at the site Organizati
 test('lazyBodyImages defers body images and keeps an explicit loading attribute', () => {
   assert.equal(lazyBodyImages('<p><img src="a.jpg" alt="A"></p>'), '<p><img loading="lazy" decoding="async" src="a.jpg" alt="A"></p>');
   assert.equal(lazyBodyImages('<img loading="eager" src="a.jpg">'), '<img loading="eager" src="a.jpg">');
+});
+
+test('bodyIntro returns the first paragraph with text, without its tags', () => {
+  const html = '<h2>Titre</h2><p><img src="a.jpg" alt="A"></p>\n<p>Un <a href="/x"><strong>projet</strong></a> R&amp;D.</p><p>Suite</p>';
+  assert.equal(bodyIntro(html), 'Un projet R&amp;D.');
+  assert.equal(bodyIntro('<h2>Titre</h2>'), '');
+  assert.equal(bodyIntro(undefined), '');
 });

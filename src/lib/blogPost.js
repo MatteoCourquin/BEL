@@ -34,3 +34,8 @@ export const linkPublisher = (jsonLd, { siteUrl, organizationId }) => {
 
 // Body images come as plain <img> tags from the Markdown: below the title they are never the LCP element, so they wait.
 export const lazyBodyImages = (html = '') => html.replace(/<img(?![^>]*\sloading=)/g, '<img loading="lazy" decoding="async"');
+
+// The article's opening paragraph as inline text for the list: tags go (a link cannot sit inside the card's link),
+// HTML entities stay encoded. Paragraphs holding only an image are skipped.
+export const bodyIntro = (html = '') =>
+  [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map(([, inner]) => inner.replace(/<[^>]*>/g, '').trim()).find(Boolean) ?? '';

@@ -102,6 +102,14 @@ test('blog posts are empty until the blogPost content type exists', async () => 
   assert.deepEqual(await store.getBlogPosts(), []);
 });
 
+test('blog posts carry the average colour of their cover, and none without a cover', async () => {
+  const asset = { fields: { file: { url: '//images.ctfassets.net/s/a/h/cover.webp', details: {} } } };
+  const items = [{ sys: {}, fields: { slug: 'a', cover: asset } }, { sys: {}, fields: { slug: 'b' } }];
+  const store = createContentStore(() => ({ getEntries: async () => ({ items }) }), { averageColor: async () => '#a7904a' });
+  const posts = await store.getBlogPosts();
+  assert.deepEqual(posts.map(({ slug, color }) => [slug, color]), [['a', '#a7904a'], ['b', undefined]]);
+});
+
 test('any other blog query error still fails the build', async () => {
   const store = createContentStore(() => ({ getEntries: async () => { throw contentfulError('invalidField'); } }));
   await assert.rejects(store.getBlogPosts(), /invalidField/);

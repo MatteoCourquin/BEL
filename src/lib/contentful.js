@@ -107,7 +107,9 @@ export const createContentStore = (getClient, { averageColor = defaultAverageCol
   const getBlogPosts = once(async (client) => {
     try {
       const { items } = await client.getEntries({ content_type: 'blogPost', order: '-fields.publishedAt', limit: 1000 });
-      return items.map(blogPostFromEntry);
+      const posts = items.map(blogPostFromEntry);
+      const colors = await Promise.all(posts.map((post) => post.cover && averageColor(post.cover.url)));
+      return posts.map((post, index) => ({ ...post, color: colors[index] }));
     } catch (error) {
       // The blogPost type is created once by scripts/create-blog-content-type.mjs (ADR 0005); until then, no posts.
       if (isUnknownContentType(error)) return [];
