@@ -13,6 +13,7 @@
       <div
         class="border-image m-4 relative w-full sm:w-[30vw] h-52  min-w-[250px] sm:h-[30vh] min-h-[150px]">
         <img src="/images/architect.webp" alt="illustration d'architecture"
+          width="640" height="797"
           class="rounded-small object-cover w-full h-full" />
       </div>
     </div>
@@ -41,7 +42,14 @@
             variant="project"></Circle>
           <img
             class="absolute top-0 left-0 w-full h-full object-cover z-0 rounded-bl-small rounded-tr-small overflow-hidden grayscale group-hover:grayscale-0 transition-all duration-500"
-            :src="'https:' + project.photos[0]" :alt="'Illustration du projet ' + project.title">
+            :src="projectCardSrc(project.photos[0])"
+            :srcset="projectCardSrcset(project.photos[0])"
+            sizes="(min-width: 1024px) 448px, (min-width: 640px) 50vw, 75vw"
+            width="448"
+            height="448"
+            loading="lazy"
+            decoding="async"
+            :alt="'Illustration du projet ' + project.title">
           <div
             class="absolute bottom-0 h-1/2 w-full bg-gradient-to-t from-black to-transparent flex flex-col justify-end p-4 rounded-bl-small">
             <h4 class="!text-white pb-2 md:pb-4 whitespace-nowrap overflow-hidden text-ellipsis">{{ project.title }}</h4>
@@ -59,7 +67,7 @@
     <div class="px-x-default max-w-default mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10 ">
       <div v-for="(advantage, index) in advantages" :key="index"
         class="border border-gold rounded-medium p-8 md:p-10 lg:last-of-type:col-start-auto lg:last-of-type:col-end-auto last-of-type:col-start-auto last-of-type:col-end-auto sm:last-of-type:col-start-1 sm:last-of-type:col-end-3">
-        <img :src="'icons' + advantage.logo" :alt="'icone pour ' + advantage.title">
+        <img :src="'icons' + advantage.logo" :alt="'icone pour ' + advantage.title" loading="lazy" decoding="async">
         <p class="py-4 !text-gold !text-xl font-inter-bold">{{ advantage.title }}</p>
         <p class="!text-gold !text-sm">{{ advantage.description }}</p>
       </div>
@@ -73,6 +81,7 @@
             class="right flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
             <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
               <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
+                width="112" height="112" loading="lazy" decoding="async"
                 :alt="partenaire.name" />
             </div>
           </div>
@@ -80,6 +89,7 @@
             class="right flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
             <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
               <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
+                width="112" height="112" loading="lazy" decoding="async"
                 :alt="partenaire.name" />
             </div>
           </div>
@@ -89,6 +99,7 @@
             class="left flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
             <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
               <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
+                width="112" height="112" loading="lazy" decoding="async"
                 :alt="partenaire.name" />
             </div>
           </div>
@@ -96,6 +107,7 @@
             class="left flex flex-nowrap gap-8 md:gap-14 pt-10 min-w-max pr-8 md:pr-14">
             <div class="shrink-0" v-for="(partenaire, index) in partenaires" :key="index">
               <img class="w-20 h-20 md:w-28 md:h-28 object-contain" :src="'/images/partenaires/' + partenaire.img"
+                width="112" height="112" loading="lazy" decoding="async"
                 :alt="partenaire.name" />
             </div>
           </div>
@@ -108,6 +120,13 @@
 <script>
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  PROJECT_CARD_IMAGE,
+  PROJECT_CARD_IMAGE_2X,
+  PROJECT_CARD_IMAGE_3X,
+  contentfulImageSrcset,
+  contentfulImageUrl,
+} from "../utils/contentfulImage.js";
 gsap.registerPlugin(ScrollTrigger);
 
 export default {
@@ -231,6 +250,12 @@ export default {
     };
   },
   methods: {
+    projectCardSrc(photo) {
+      return contentfulImageUrl(photo, PROJECT_CARD_IMAGE);
+    },
+    projectCardSrcset(photo) {
+      return contentfulImageSrcset(photo, [PROJECT_CARD_IMAGE, PROJECT_CARD_IMAGE_2X, PROJECT_CARD_IMAGE_3X]);
+    },
     scrollRight() {
       const container = this.$refs.slider;
       this.paddingProjects = window.innerWidth >= 768 ? 56 : 32;
