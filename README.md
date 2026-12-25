@@ -8,6 +8,7 @@ Website of BEL, a civil engineering office in Theix-Noyalo (Morbihan).
 
 - [Astro](https://docs.astro.build) in static output: every page is HTML built at deploy time, with no framework runtime in the browser.
 - [Tailwind CSS 4](https://tailwindcss.com/docs) through `@tailwindcss/vite`, configured in CSS: design tokens in `src/styles/theme.css` (`@theme`), element defaults in `@layer base`, class helpers as `@utility`. No Sass.
+- Visual rules in [ADR 0006](docs/adr/0006-use-one-type-scale-and-gold-as-an-accent.md): one type scale and the shared `button`, `field` and `icon-frame` classes in `src/styles/utilities.css`. `tests/contrast.test.js` checks the colour tokens against WCAG AA.
 - Content from Contentful at build time; framework-free helpers in `src/lib/`.
 - Hosting on Vercel (`@astrojs/vercel`), Yarn 4.
 
