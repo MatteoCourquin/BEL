@@ -9,7 +9,7 @@ const { title, variant = 'h2', tag: Tag = 'h2', id } = Astro.props;
         <Tag class:list={['uppercase text-center md:text-left inline-block', variant]}>{title}</Tag>
       </div>
     </div>
-    <img src="/images/meter.svg" alt="" loading="lazy" class="-z-10 absolute left-0 top-1/2 -translate-y-1/2 w-screen opacity-50" />
+    <img src="/images/meter.svg" alt="" loading="lazy" class="-z-10 absolute left-0 top-1/2 -translate-y-1/2 w-full opacity-50" />
   </div>
   <div class="relative">
     <slot />

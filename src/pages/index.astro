@@ -129,21 +129,20 @@ const missions = [
   </section>
 
   <Section id="domaines" variant="h3" title="Domaines d'intervention">
-    <ol class="px-x-default max-w-default mx-auto border-t border-gray">
-      {services.map((service, index) => (
+    <ol class="px-x-default max-w-default mx-auto [&>*:first-child]:border-t">
+      {services.map((service) => (
         <li class="reveal border-b border-gray">
           <a
             href={serviceLink(service.title)}
-            class="group grid grid-cols-[minmax(0,1fr)_1.5rem] md:grid-cols-[2rem_minmax(0,20rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-8 gap-y-3 items-start py-6"
+            class="group grid grid-cols-[minmax(0,1fr)_1.5rem] md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_1.5rem] gap-x-4 md:gap-x-10 gap-y-3 items-start py-7"
           >
-            <span class="hidden md:block pt-2.5 font-michroma text-sm text-muted tabular-nums">{String(index + 1).padStart(2, '0')}</span>
             <!-- The framed icon is 40px tall: the other cells are padded so their first line is centred on it. -->
             <h3 class="title flex items-start gap-4 transition-colors duration-200 group-hover:text-gold-dark">
               <ServiceIcon name={service.icon} />
               <span class="pt-1.5">{service.title}</span>
             </h3>
-            <span class="col-start-2 row-start-1 md:col-start-4 pt-2 justify-self-end text-gold-dark transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
-            <p class="col-span-2 md:col-start-3 md:col-span-1 md:row-start-1 md:pt-2 text-muted">{service.description}</p>
+            <span class="col-start-2 row-start-1 md:col-start-3 pt-2 justify-self-end text-gold-dark transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true">→</span>
+            <p class="col-span-2 md:col-start-2 md:col-span-1 md:row-start-1 md:pt-2 text-muted">{service.description}</p>
           </a>
         </li>
       ))}
@@ -155,7 +154,7 @@ const missions = [
       {figures.map((figure) => (
         <div class="reveal flex flex-col gap-2">
           <dt class="text-sm text-muted">{figure.label}</dt>
-          <dd class="order-first font-michroma text-3xl md:text-5xl text-gold-dark whitespace-nowrap tabular-nums" data-figure={figure.value}>
+          <dd class="order-first dimension-line font-michroma text-3xl md:text-5xl text-gold-dark whitespace-nowrap tabular-nums" data-figure={figure.value}>
             {figure.value}{figure.suffix}
           </dd>
         </div>
@@ -197,13 +196,13 @@ const missions = [
   </Section>
 
   <Section variant="h3" title="valeurs">
-    <div class="px-x-default max-w-default mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+    <div class="px-x-default max-w-default mx-auto grid grid-cols-1 lg:grid-cols-3">
       {advantages.map((advantage) => (
-        <div class="reveal bg-surface rounded-medium p-8 md:p-10 sm:last-of-type:col-span-2 lg:last-of-type:col-span-1">
+        <div class="reveal border-t border-field py-8 lg:px-8 lg:pb-2 lg:first:pl-0 lg:last:pr-0 lg:not-first:border-l lg:not-first:border-l-gray">
           <div class="icon-frame size-12">
             <img src={advantage.icon} alt="" loading="lazy" width={advantage.size[0]} height={advantage.size[1]} class="size-6 object-contain" />
           </div>
-          <h3 class="title pt-6 pb-2">{advantage.title}</h3>
+          <h3 class="h4 pt-6 pb-2">{advantage.title}</h3>
           <p class="text-muted">{advantage.description}</p>
         </div>
       ))}
@@ -234,7 +233,7 @@ const missions = [
   </Section>
 
   <Section variant="h3" title="Questions fréquentes">
-    <div class="px-x-default max-w-default mx-auto flex flex-col border-t border-gray">
+    <div class="px-x-default max-w-default mx-auto flex flex-col [&>*:first-child]:border-t">
       {HOME_FAQ.map((item) => (
         <details class="faq reveal border-b border-gray group">
           <summary class="w-full flex justify-between items-center gap-4 py-5 text-left cursor-pointer list-none">

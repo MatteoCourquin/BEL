@@ -23,8 +23,9 @@ We will keep the identity and use gold as an accent only, on top of one type sca
 
 - Text colour is set on `html` and inherited.
 - `h1` to `h4` and `title` are defined once in `src/styles/utilities.css`; the element defaults apply those classes.
-- Secondary text uses `text-muted`, black at 70% opacity. It is the floor: lower values fail 4.5:1 on the light surfaces.
-- Cards sit on `--color-surface` without a frame. Every icon sits in an `icon-frame`.
+- Secondary text uses `text-muted`, black at 70% opacity. At 65% the text drops to 4.27:1 on white, below the 4.5:1 minimum.
+- Decoration comes from survey drawings, like the existing ruler and paper grid: corner marks around icons (`icon-frame`), dimension lines under figures (`dimension-line`), hairlines between cells and near-square corners. No tinted rounded tiles or grey cards, which read as a template.
+- Lists are numbered only when their order matters.
 - Buttons and form fields share the `button` and `field` classes.
 
 ## Options considered

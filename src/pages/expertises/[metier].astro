@@ -19,7 +19,7 @@ const otherExpertises = EXPERTISES.filter((item) => item.slug !== expertise.slug
   jsonLd={[expertiseGraph(expertise, projects)]}
 >
   <section class="min-h-screen-header max-w-default py-y-default px-x-default mx-auto">
-    <p class="hero-in font-michroma text-sm text-gold-dark pb-4">Maîtrise d'œuvre VRD · {expertise.name}</p>
+    <p class="hero-in font-michroma text-sm text-gold-dark pb-4">{expertise.name}</p>
     <h1 class="hero-in h3 pb-8" style="--i: 1">{expertise.title}</h1>
     {expertise.intro.map((paragraph, index) => (
       <p class="hero-in w-full md:w-2/3 pb-6 text-muted" style={`--i: ${index + 2}`}>{paragraph}</p>
@@ -27,7 +27,7 @@ const otherExpertises = EXPERTISES.filter((item) => item.slug !== expertise.slug
     <a href="/contact" class="hero-in button bg-gold-dark hover:bg-black text-white mt-2" style="--i: 4">Parler de votre projet</a>
   </section>
   <Section variant="h3" title="Ce que nous prenons en charge">
-    <ul class="px-x-default max-w-default mx-auto border-t border-gray">
+    <ul class="px-x-default max-w-default mx-auto [&>*:first-child]:border-t">
       {expertise.scope.map((item) => <li class="reveal border-b border-gray py-4">{item}</li>)}
     </ul>
   </Section>
@@ -39,7 +39,7 @@ const otherExpertises = EXPERTISES.filter((item) => item.slug !== expertise.slug
     </Section>
   )}
   <Section variant="h3" title="Questions fréquentes">
-    <dl class="px-x-default max-w-default mx-auto border-t border-gray">
+    <dl class="px-x-default max-w-default mx-auto [&>*:first-child]:border-t">
       {expertise.faq.map((item) => (
         <div class="reveal border-b border-gray py-5">
           <dt class="title pb-2">{item.question}</dt>

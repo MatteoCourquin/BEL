@@ -71,15 +71,31 @@
   }
 }
 
-/* The tinted square every icon sits in. */
+/* Marks borrowed from survey drawings, the site's own motif next to the ruler and the paper grid. */
+
+/* Corner marks around an icon, like the registration marks of a plan. */
 @utility icon-frame {
+  --mark: linear-gradient(var(--color-gold) 0 0);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 10px;
-  background: var(--color-gold-soft);
   color: var(--color-gold-dark);
+  background:
+    var(--mark) 0 0 / 8px 1px, var(--mark) 0 0 / 1px 8px,
+    var(--mark) 100% 0 / 8px 1px, var(--mark) 100% 0 / 1px 8px,
+    var(--mark) 0 100% / 8px 1px, var(--mark) 0 100% / 1px 8px,
+    var(--mark) 100% 100% / 8px 1px, var(--mark) 100% 100% / 1px 8px;
+  background-repeat: no-repeat;
+}
+
+/* A dimension line under a figure: a rule closed by a tick at each end. */
+@utility dimension-line {
+  --mark: linear-gradient(var(--color-gold) 0 0);
+  padding-bottom: 1rem;
+  background:
+    var(--mark) 0 calc(100% - 5px) / 100% 1px, var(--mark) 0 100% / 1px 11px, var(--mark) 100% 100% / 1px 11px;
+  background-repeat: no-repeat;
 }
 
 /* A hairline that keeps pale photos from bleeding into the page. */

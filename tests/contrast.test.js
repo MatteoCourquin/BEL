@@ -19,8 +19,8 @@ const mutedOpacity = Number(theme.match(/--color-muted: color-mix\(in srgb, var\
 
 test('text tokens reach 4.5:1 on every background they are used on (WCAG 1.4.3)', () => {
   for (const [text, background, opacity] of [
-    ['black', 'white'], ['gold-dark', 'white'], ['gold-dark', 'gold-soft'], ['white', 'gold-dark'], ['error', 'white'],
-    ['gold-light', 'black'], ['black', 'white', mutedOpacity], ['black', 'surface', mutedOpacity],
+    ['black', 'white'], ['gold-dark', 'white'], ['white', 'gold-dark'], ['error', 'white'],
+    ['gold-light', 'black'], ['black', 'white', mutedOpacity],
   ]) {
     const ratio = contrast(hex(text), hex(background), opacity);
     assert.ok(ratio >= 4.5, `${text} on ${background}: ${ratio.toFixed(2)}`);
