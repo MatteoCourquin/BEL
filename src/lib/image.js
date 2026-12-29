@@ -44,10 +44,3 @@ export const averageColor = (url, fetcher = fetch) => {
   }
   return colorCache.get(url);
 };
-
-// Contentful serves videos untouched (here 4K H.264 High 10, which Safari and Firefox cannot decode).
-// When re-encoded copies are hosted under `baseUrl`, named by Contentful asset id, use them instead.
-export const videoUrl = (url, baseUrl) => {
-  const assetId = url.split('/')[4];
-  return baseUrl && assetId ? `${baseUrl.replace(/\/$/, '')}/${assetId}.mp4` : `https:${url}`;
-};

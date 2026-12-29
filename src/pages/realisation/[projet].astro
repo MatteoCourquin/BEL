@@ -6,9 +6,10 @@ import ProjectTile from '../../components/ProjectTile.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { EXPERTISES } from '../../lib/content.js';
 import { formatDate } from '../../lib/formatDate.js';
-import { contentfulImage, contentfulSrcset, videoUrl } from '../../lib/image.js';
+import { contentfulImage, contentfulSrcset } from '../../lib/image.js';
 import { expertiseForTag, expertisePath, projectDescription, projectGraph } from '../../lib/seo.js';
 import { getProjects } from '../../lib/siteContent.js';
+import { videoUrl } from '../../lib/video.js';
 
 export const getStaticPaths = async () => {
   const projects = await getProjects();

@@ -32,6 +32,14 @@ yarn build      # static output in .vercel/output/static
 yarn preview    # serve the build locally
 ```
 
+## Project videos
+
+The site serves its own copies of the project videos, from `public/videos/`: Contentful's free plan stops at 50 GB of downloads a month. A video without a copy plays from Contentful. After adding or replacing a video in Contentful, refresh the copies and commit them:
+
+```bash
+yarn videos
+```
+
 ## Tests
 
 Unit tests use the Node.js built-in test runner (see [ADR 0002](docs/adr/0002-use-node-test-runner-for-unit-tests.md)):
