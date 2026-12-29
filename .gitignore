@@ -29,3 +29,6 @@ logs
 # Astro build outputs
 .astro
 .vercel
+
+# Originals saved by scripts/optimize-contentful-assets.mjs
+contentful-backup/

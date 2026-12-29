@@ -1624,6 +1624,7 @@ __metadata:
     astro: "npm:^7.5.1"
     contentful: "npm:^10.15.2"
     marked: "npm:^18.4.2"
+    sharp: "npm:^0.35.4"
     tailwindcss: "npm:^4.3.5"
   languageName: unknown
   linkType: soft
