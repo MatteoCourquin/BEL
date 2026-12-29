@@ -7,9 +7,8 @@ import Lightbox from '../../components/Lightbox.astro';
 import { EXPERTISES } from '../../lib/content.js';
 import { formatDate } from '../../lib/formatDate.js';
 import { contentfulImage, contentfulSrcset } from '../../lib/image.js';
-import { expertiseForTag, expertisePath, projectDescription, projectGraph } from '../../lib/seo.js';
+import { absoluteAssetUrl, expertiseForTag, expertisePath, projectDescription, projectGraph } from '../../lib/seo.js';
 import { getProjects } from '../../lib/siteContent.js';
-import { videoUrl } from '../../lib/video.js';
 
 export const getStaticPaths = async () => {
   const projects = await getProjects();
@@ -75,7 +74,7 @@ const photoAlt = `photos du projet ${project.title}`;
           playsinline
           muted
           preload="none"
-          src={videoUrl(project.video)}
+          src={absoluteAssetUrl(project.video)}
         ></video>
       </div>
       {project.description && <div style="--i: 2" class="hero-in w-full md:w-2/3" set:html={project.description} />}

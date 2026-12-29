@@ -32,13 +32,9 @@ yarn build      # static output in .vercel/output/static
 yarn preview    # serve the build locally
 ```
 
-## Project videos
+## Contentful quota
 
-The site serves its own copies of the project videos, from `public/videos/`: Contentful's free plan stops at 50 GB of downloads a month. A video without a copy plays from Contentful. After adding or replacing a video in Contentful, refresh the copies and commit them:
-
-```bash
-yarn videos
-```
+Photos and videos are served by Contentful, whose free plan stops at 50 GB of downloads a month. Usage grows with the size of the stored photo, even though pages request small renditions: in December 2026 the 30 heaviest files were all 6-13 MB photos, 94 GB out of 125. Shrink new photos with `scripts/optimize-contentful-assets.mjs`. Videos play from their Contentful original.
 
 ## Tests
 

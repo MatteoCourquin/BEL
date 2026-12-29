@@ -3,7 +3,7 @@
   "buildCommand": "astro build",
   "headers": [
     {
-      "source": "/(fonts|videos)/(.*)",
+      "source": "/fonts/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
